@@ -8,7 +8,7 @@
 
 | 现状 | 结论 | 落点 |
 |---|---|---|
-| 派生函数注册名没有清单，未注册名返回空字符串 | 注册名固定为三个；未注册名改为校验错误 | 枚举契约已约束；未注册名报错 M3 随原型收口 |
+| 派生函数注册名没有清单，未注册名返回空字符串 | 注册名固定为三个；未注册名改为校验错误 | `FieldOwner.derived` 枚举契约已约束；`ValueRule.derived` 枚举与未注册名报错 M3 随原型收口 |
 | `FieldOwner` 的 `value`、`template`、`fallback` 没有和 `mode` 绑定 | 六种 `mode` 各自允许的属性写定，`fallback` 只允许一层 | 契约已约束；原型未实现 `const`、`template`，M3 随原型收口 |
 | 派生关系规则三处写法不同，原型把终点写死为 `service` | 目标形状见第 3 节，任何实体类型对都能用 | M3 随原型收口（契约与 `membership()` 一起改） |
 
@@ -19,11 +19,11 @@
 | 注册名 | 输入 | 输出类型 | 缺值结果 | 落点 |
 |---|---|---|---|---|
 | `identityStatus` | 归一后的业务键；是否存在 CMDB 完整候选；合成规则里的服务名单 | string | 不缺值：CMDB 提供 → `verified`；名单内 → `mapped`；否则 → `discovered` | 契约已约束（`FieldOwner.derived` 枚举）；原型已实现 |
-| `alertStatus` | 代表记录是否已恢复：`is_recovered` 为 1 或 `recover_time` 非零 | string | 不缺值：`recovered` 或 `active` | 契约已约束（枚举）；用于告警字段映射的 `ValueRule.derived`，原型已实现 |
-| `correlationStatus` | 代表记录是否命中服务标签候选键 | string | 不缺值：`service_label` 或 `unmatched` | 契约已约束（枚举）；同上 |
+| `alertStatus` | 代表记录是否已恢复：`is_recovered` 为 1 或 `recover_time` 非零 | string | 不缺值：`recovered` 或 `active` | `FieldOwner.derived` 枚举已约束；实际使用处 `ValueRule.derived` 仍为自由字符串，枚举 **M3 随原型收口**；用于告警字段映射，原型已实现 |
+| `correlationStatus` | 代表记录是否命中服务标签候选键 | string | 不缺值：`service_label` 或 `unmatched` | `FieldOwner.derived` 枚举已约束；实际使用处 `ValueRule.derived` 仍为自由字符串，枚举 **M3 随原型收口**；同上 |
 | 未注册名 | 无 | 无 | 不允许：保存配置时校验报错并定位到字段，不静默为空字符串 | M3 随原型收口（原型 `derivedValue` 现返回 `''`） |
 
-说明：`alertStatus`、`correlationStatus` 的输入来自告警 episode 的代表记录，只在告警字段映射里有意义；在合成规则的 `FieldOwner` 里引用它们时输入不存在，M3 收口为校验错误而不是返回常量。
+说明：`alertStatus`、`correlationStatus` 的输入来自告警 episode 的代表记录，只在告警字段映射里有意义；在合成规则的 `FieldOwner` 里引用它们时输入不存在，M3 收口为校验错误而不是返回常量。M0 只约束了 `FieldOwner.derived` 的枚举；这两个函数真正的使用处 `ValueRule.derived` 在契约里仍是 `minLength/maxLength` 的自由字符串，`ValueRule.derived` 增加同名枚举（三个注册名）与未注册名校验属于 M3 待办，M0 不改 `ValueRule` 的 schema。
 
 ## 2. FieldOwner：mode 与允许的属性
 
