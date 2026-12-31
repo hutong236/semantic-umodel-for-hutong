@@ -1,0 +1,5 @@
+# 文档与契约检查工具（docs/development/checks/contracts.py 与 OpenAPI 结构校验）。平台运行时不依赖 Python。
+# 安装：python3 -m pip install --user -r docs/development/checks/requirements.txt
+PyYAML>=6.0
+jsonschema>=4.19
+openapi-spec-validator>=0.7
