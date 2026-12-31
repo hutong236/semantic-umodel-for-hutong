@@ -35,7 +35,7 @@ openapi:
 	@if $(PYTHON) -c 'import openapi_spec_validator' 2>/dev/null; then \
 		$(PYTHON) -m openapi_spec_validator $(OPENAPI) && echo "OpenAPI structure: valid (openapi-spec-validator)"; \
 	elif [ -n "$$OPENAPI_VALIDATOR_REQUIRED" ]; then \
-		echo '未安装 openapi-spec-validator，请先执行 python3 -m pip install --prefix "$$HOME/.local" -r $(CHECKS)/requirements.txt' >&2; exit 1; \
+		echo '未安装 openapi-spec-validator，请先执行 python3 -m pip install --prefix "$$HOME/.local" --ignore-installed -r $(CHECKS)/requirements.txt' >&2; exit 1; \
 	else \
 		echo "未安装 openapi-spec-validator，回退 @redocly/cli lint；CI 必须安装该包（见 scripts/ci.sh）" >&2; \
 		npx --yes @redocly/cli lint $(OPENAPI); \

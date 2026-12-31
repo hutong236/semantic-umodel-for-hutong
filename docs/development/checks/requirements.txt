@@ -1,6 +1,7 @@
 # 文档与契约检查工具（docs/development/checks/contracts.py 与 OpenAPI 结构校验）。平台运行时不依赖 Python。
-# 安装：python3 -m pip install --prefix "$HOME/.local" -r docs/development/checks/requirements.txt
-# 用 --prefix 而不是 --user：系统 Python 带 PEP 668 EXTERNALLY-MANAGED 标记时，pip 只对 --prefix 等选项跳过检查（与 scripts/ci.sh 一致）。
+# 安装：python3 -m pip install --prefix "$HOME/.local" --ignore-installed -r docs/development/checks/requirements.txt
+# 用 --prefix 而不是 --user：系统 Python 带 PEP 668 EXTERNALLY-MANAGED 标记时，pip 只对 --prefix 等选项跳过检查；
+# 加 --ignore-installed：pip 即使带 --prefix 也会对照已安装包，升级发行版安装的无 RECORD 文件的包时会以 uninstall-no-record-file 失败（与 scripts/ci.sh 一致）。
 PyYAML>=6.0
 jsonschema>=4.19
 openapi-spec-validator>=0.7
