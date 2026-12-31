@@ -46,7 +46,7 @@
 
 ## 本地核验
 
-从项目根目录执行。`make contract` 是契约校验的单一入口：原型离线回归、OpenAPI 结构校验、`contracts.py`、空库 DDL 核验、夹具摘要与凭据扫描，任一步失败即失败；它只写内存，不访问业务系统。依赖为 Node、Python 3（`python3 -m pip install --prefix "$HOME/.local" --ignore-installed -r docs/development/checks/requirements.txt`）与 `sqlite3`；本地未安装 `openapi-spec-validator` 时回退 `@redocly/cli lint`，CI 不允许回退。
+从项目根目录执行。`make contract` 是契约校验的单一入口：原型离线回归、OpenAPI 结构校验、`contracts.py`、空库 DDL 核验、夹具摘要与凭据扫描，任一步失败即失败；它只写内存，不访问业务系统。依赖为 Node、Python 3（`python3 -m pip install --target "$(python3 -m site --user-site)" --ignore-installed -r docs/development/checks/requirements.txt`）与 `sqlite3`；本地未安装 `openapi-spec-validator` 时回退 `@redocly/cli lint`，CI 不允许回退。
 
 ```sh
 make contract
