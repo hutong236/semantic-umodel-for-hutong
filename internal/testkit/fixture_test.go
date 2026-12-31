@@ -107,33 +107,35 @@ func TestExpectedCountsMatchFixtures(t *testing.T) {
 	}
 }
 
+// copyFixtures 把四个带清单的夹具目录复制到临时目录并返回它；返回值既可作 testdata 根，也可作 repoRoot。
+func copyFixtures(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	for _, d := range fixtureDirs {
+		if err := os.CopyFS(filepath.Join(dir, d), os.DirFS(filepath.Join(testdataRoot(t), d))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+// rewriteFixture 用 edit 的返回值改写 path。
+func rewriteFixture(t *testing.T, path string, edit func(data []byte) []byte) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, edit(data), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // 篡改夹具后清单校验必须失败并指出路径；校验对象是复制到临时目录的副本，不动仓库里的文件。
 func TestTamperedFixtureIsRejected(t *testing.T) {
-	root := testdataRoot(t)
-	copyFixtures := func(t *testing.T) string {
-		t.Helper()
-		dir := t.TempDir()
-		for _, d := range fixtureDirs {
-			if err := os.CopyFS(filepath.Join(dir, d), os.DirFS(filepath.Join(root, d))); err != nil {
-				t.Fatal(err)
-			}
-		}
-		return dir
-	}
-	rewrite := func(t *testing.T, path string, edit func(data []byte) []byte) {
-		t.Helper()
-		data, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(path, edit(data), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-
 	t.Run("数据文件改一字节", func(t *testing.T) {
 		dir := copyFixtures(t)
-		rewrite(t, filepath.Join(dir, "aiops", "graph.json"), func(data []byte) []byte {
+		rewriteFixture(t, filepath.Join(dir, "aiops", "graph.json"), func(data []byte) []byte {
 			data[len(data)/2] ^= 0x01
 			return data
 		})
@@ -144,12 +146,59 @@ func TestTamperedFixtureIsRejected(t *testing.T) {
 	})
 	t.Run("清单记录数被改", func(t *testing.T) {
 		dir := copyFixtures(t)
-		rewrite(t, filepath.Join(dir, "aiops", "manifest.json"), func(data []byte) []byte {
+		rewriteFixture(t, filepath.Join(dir, "aiops", "manifest.json"), func(data []byte) []byte {
 			return []byte(strings.Replace(string(data), `"dangling": 0`, `"dangling": 1`, 1))
 		})
 		err := verifyDir(filepath.Join(dir, "aiops"), dir)
 		if err == nil || !strings.Contains(err.Error(), "记录数") {
 			t.Fatalf("应指出记录数不符，实际: %v", err)
+		}
+	})
+}
+
+// Load 按最近的祖先清单校验：登记在父目录清单里的子目录文件（如 aiops/convert/*.json）不能跳过校验；
+// 祖先清单存在但未登记时必须报错；没有任何祖先清单的文件保持不校验。篡改对象是临时副本，不动仓库里的文件。
+func TestLoadVerifiesFilesListedInAncestorManifest(t *testing.T) {
+	const alert = "aiops/convert/alert.json"
+	t.Run("子目录文件按父目录清单校验后返回", func(t *testing.T) {
+		f := Load(t, alert)
+		entry, ok := f.Manifest.entry("convert/alert.json")
+		Expect(t, []any{ok, len(f.Data)}, []any{true, entry.Bytes})
+	})
+	t.Run("子目录文件改一字节", func(t *testing.T) {
+		dir := copyFixtures(t)
+		rewriteFixture(t, filepath.Join(dir, filepath.FromSlash(alert)), func(data []byte) []byte {
+			data[len(data)/2] ^= 0x01
+			return data
+		})
+		_, err := load(dir, alert)
+		if err == nil || !strings.Contains(err.Error(), filepath.FromSlash(alert)) || !strings.Contains(err.Error(), "SHA-256") {
+			t.Fatalf("应指出 %s 的 SHA-256 不符，实际: %v", alert, err)
+		}
+	})
+	t.Run("祖先清单存在但未登记该文件", func(t *testing.T) {
+		dir := copyFixtures(t)
+		if err := os.WriteFile(filepath.Join(dir, "aiops", "convert", "extra.json"), []byte("{}\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_, err := load(dir, "aiops/convert/extra.json")
+		if err == nil || !strings.Contains(err.Error(), "未登记") || !strings.Contains(err.Error(), "aiops/convert/extra.json") {
+			t.Fatalf("应指出清单未登记 aiops/convert/extra.json，实际: %v", err)
+		}
+	})
+	t.Run("没有任何祖先清单的文件不校验", func(t *testing.T) {
+		dir := copyFixtures(t)
+		for _, name := range []string{"README.md", "id-vectors.json", "third/README.md"} {
+			path := filepath.Join(dir, filepath.FromSlash(name))
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte("不是 JSON"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := load(dir, name); err != nil {
+				t.Fatalf("%s 不在任何清单目录下，不应校验，实际: %v", name, err)
+			}
 		}
 	})
 }

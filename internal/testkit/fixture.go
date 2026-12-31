@@ -15,16 +15,17 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	json "encoding/json/v2"
 )
 
-// Fixture 是 testdata/ 下的一个夹具文件。所在目录带 manifest.json 时，Load 已校验它的摘要、字节数与记录数。
+// Fixture 是 testdata/ 下的一个夹具文件。所属目录或最近的祖先目录带 manifest.json 时，Load 已按该清单校验它的摘要、字节数与记录数。
 type Fixture struct {
 	Name     string   // 相对 testdata/ 的路径，如 aiops/graph.json
 	Data     []byte   // 文件原始字节
-	Manifest Manifest // 所在目录的清单；目录没有清单时为零值
+	Manifest Manifest // 所属清单：最近的祖先目录的 manifest.json；没有任何祖先目录带清单时为零值
 }
 
 // JSON 把夹具内容解码到 v。
@@ -55,44 +56,84 @@ type FileEntry struct {
 	Records map[string]int `json:"records"`
 }
 
-// Load 读取 testdata/<name>。所在目录有 manifest.json 时，先按清单校验这个文件，不一致即终止测试；
-// 没有清单的目录（如 testdata/id-vectors.json）按原始字节返回。
+// Load 读取 testdata/<name>。文件所属目录或最近的祖先目录带 manifest.json 时，先按该清单校验这个文件
+// （按相对清单目录的路径定位条目，登记在父目录清单里的子目录文件同样校验）：不一致即终止测试，
+// 祖先清单存在但没有登记该文件也终止测试，不静默跳过。没有任何祖先清单的文件（如 testdata/id-vectors.json）按原始字节返回。
 func Load(t *testing.T, name string) Fixture {
 	t.Helper()
-	root := testdataRoot(t)
+	f, err := load(testdataRoot(t), name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f
+}
+
+// load 是 Load 的可出错版本：读取 root/<name>，文件位于 root 之内时按最近的祖先清单校验。
+func load(root, name string) (Fixture, error) {
 	path := filepath.Join(root, filepath.FromSlash(name))
 	data, err := os.ReadFile(path)
 	if err != nil {
-		t.Fatalf("读取夹具 %s: %v", name, err)
+		return Fixture{}, fmt.Errorf("读取夹具 %s: %w", name, err)
 	}
 	f := Fixture{Name: name, Data: data}
-	manifestPath := filepath.Join(filepath.Dir(path), "manifest.json")
-	raw, err := os.ReadFile(manifestPath)
+	if !within(root, path) {
+		return f, nil
+	}
+	manifestDir, raw, err := nearestManifest(root, filepath.Dir(path))
 	switch {
 	case err == nil:
-		if err := json.Unmarshal(raw, &f.Manifest); err != nil {
-			t.Fatalf("解析清单 %s: %v", manifestPath, err)
-		}
-		base, err := filepath.Rel(filepath.Dir(path), path)
-		if err != nil {
-			t.Fatalf("定位夹具 %s: %v", name, err)
-		}
-		if base == "manifest.json" {
-			return f // 清单本身不在清单内，直接返回
-		}
-		entry, ok := f.Manifest.entry(filepath.ToSlash(base))
-		if !ok {
-			t.Fatalf("清单 %s 未登记 %s", manifestPath, name)
-		}
-		if err := entry.verify(path); err != nil {
-			t.Fatalf("夹具校验失败: %v", err)
-		}
 	case errors.Is(err, fs.ErrNotExist):
-		// 目录没有清单
+		return f, nil // 没有任何祖先目录带清单
 	default:
-		t.Fatalf("读取清单 %s: %v", manifestPath, err)
+		return Fixture{}, fmt.Errorf("读取清单: %w", err)
 	}
-	return f
+	manifestPath := filepath.Join(manifestDir, "manifest.json")
+	if err := json.Unmarshal(raw, &f.Manifest); err != nil {
+		return Fixture{}, fmt.Errorf("解析清单 %s: %w", manifestPath, err)
+	}
+	if path == manifestPath {
+		return f, nil // 清单本身不在清单内，直接返回
+	}
+	base, err := filepath.Rel(manifestDir, path)
+	if err != nil {
+		return Fixture{}, fmt.Errorf("定位夹具 %s: %w", name, err)
+	}
+	entry, ok := f.Manifest.entry(filepath.ToSlash(base))
+	if !ok {
+		return Fixture{}, fmt.Errorf("清单 %s 未登记 %s", manifestPath, name)
+	}
+	if err := entry.verify(path); err != nil {
+		return Fixture{}, fmt.Errorf("夹具校验失败: %w", err)
+	}
+	return f, nil
+}
+
+// nearestManifest 自 dir 起向上查找（含 dir，止于 limit）最近的 manifest.json，返回其所在目录与内容；
+// 范围内没有清单时返回 fs.ErrNotExist。
+func nearestManifest(limit, dir string) (string, []byte, error) {
+	for {
+		raw, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+		if err == nil {
+			return dir, raw, nil
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			return "", nil, err
+		}
+		if dir == limit {
+			return "", nil, fs.ErrNotExist
+		}
+		dir = filepath.Dir(dir)
+	}
+}
+
+// within 报告 path 是否位于 base 目录之内（含 base 本身）。
+func within(base, path string) bool {
+	rel, err := filepath.Rel(base, path)
+	if err != nil {
+		return false
+	}
+	rest, escaped := strings.CutPrefix(rel, "..")
+	return !escaped || (rest != "" && !strings.HasPrefix(rest, string(filepath.Separator)))
 }
 
 func (m Manifest) entry(path string) (FileEntry, bool) {
