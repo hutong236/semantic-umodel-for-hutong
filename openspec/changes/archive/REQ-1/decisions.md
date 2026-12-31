@@ -17,7 +17,7 @@
 | 11 | `Composition` 根参数 | 登记为 M3 契约变更（泛化为 `params`），M0 不改；模板变量命名空间同一决定 | 待确认事项 2 |
 | 12 | `perSource` | 清单写定「按目标字段同名从各来源的完整候选读取」，原型在 M3 泛化 | 待确认事项 3 |
 | 13 | A-01 两套 | 1,056 条有输入（`snapshot/alert.json`）；1,058 条只登记 536/524，标注 M4d 补齐输入 | 待确认事项 4 |
-| 14 | CI 依赖 | `scripts/ci.sh` 用 `python3 -m pip install --user` 安装三个包；`make contract` 在 CI 设置 `OPENAPI_VALIDATOR_REQUIRED=1`，不允许回退 `@redocly/cli`；本地未安装时允许回退 | 待确认事项 6 |
+| 14 | CI 依赖 | `scripts/ci.sh` 用 `python3 -m pip install --prefix "$HOME/.local" -r docs/development/checks/requirements.txt` 安装三个包：GitHub `ubuntu-latest` 的系统 Python 3.12 带 PEP 668 `EXTERNALLY-MANAGED` 标记，pip 只对 `--root`、`--target`、`--prefix`、`--dry-run --report` 跳过检查，初版的 `--user` 会在远端 PR 检查以 `externally-managed-environment` 失败（本机 anaconda Python 无该标记，本地跑通是假阴性）；`--prefix "$HOME/.local"` 的安装位置就是默认用户 site 目录，不用 `--break-system-packages`（旧 pip 不识别）也不依赖 venv。`make contract` 在 CI 设置 `OPENAPI_VALIDATOR_REQUIRED=1`，不允许回退 `@redocly/cli`；本地未安装时允许回退 | 待确认事项 6；返工第 1 轮 Reviewer Blocker |
 | 15 | 顶层 `tests/` 陷阱 | 不创建顶层 `tests/`、`pyproject.toml`、`pytest.ini`，避免 PR 脚本触发 pytest 探测 | Gate A 已知风险 4 |
 | 16 | 凭据扫描 | 以 `scan-fixtures.js` 扫描 `testdata/` 全部文件，模式清单只放在脚本内，`testdata/README.md` 不重复列出以免自触发 | 规格 `test-fixtures` 凭据场景 |
 | 17 | 计划文档复选框 | M0 小节实际有六个复选框（brief 写四个），全部由本单完成，全部勾选 | 本单交付范围 |

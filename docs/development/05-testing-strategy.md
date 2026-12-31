@@ -2,7 +2,7 @@
 
 ## 文档和原型回归
 
-在仓库根目录执行。单一入口是 `make contract`，依次跑原型离线回归、OpenAPI 结构校验、`contracts.py`、空库 DDL 核验与夹具摘要及凭据扫描，任一步失败即失败。Node 使用内置测试运行器，`contracts.py` 也调用它读取原型默认配置。Python 只用于文档工具，需要带 STRICT 和 JSON 函数的 SQLite、PyYAML、jsonschema、openapi-spec-validator（`python3 -m pip install --user -r docs/development/checks/requirements.txt`）。浏览器检查另需 Playwright 及 Chromium。脚本不访问业务系统。
+在仓库根目录执行。单一入口是 `make contract`，依次跑原型离线回归、OpenAPI 结构校验、`contracts.py`、空库 DDL 核验与夹具摘要及凭据扫描，任一步失败即失败。Node 使用内置测试运行器，`contracts.py` 也调用它读取原型默认配置。Python 只用于文档工具，需要带 STRICT 和 JSON 函数的 SQLite、PyYAML、jsonschema、openapi-spec-validator（`python3 -m pip install --prefix "$HOME/.local" -r docs/development/checks/requirements.txt`）。浏览器检查另需 Playwright 及 Chromium。脚本不访问业务系统。
 
 ```sh
 make contract                                                          # 契约校验单一入口
