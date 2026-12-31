@@ -15,6 +15,7 @@ Go + Vue 3 + SQLite 是已选方案。下表将分散在各子系统的建议整
 | T1、T5 | 采样仅留推导所需字段。calls 的观测时间用采集时刻，最后交互写 last_interaction_time | 查证据中两种时间 |
 | A1–A4 | 当前与历史按页码采集，事件增量入库，恢复优先，未恢复的 recover_time 为 0 | [数据生命周期](data-lifecycle.md)，验证重叠与失败恢复 |
 | 规则对齐 | 原型默认映射与合成规则须通过 OpenAPI 的 `Mapping`、`Composition` 校验。CMDB 的界面固定项不写入配置；夜莺字段用 `paths` 和标签块 `tags`；派生关系的属性与关系映射同为字段规则 | [原型规则与契约对齐](../development/09-contract-alignment.md)，`contracts.py` 的原型默认规则校验 |
+| 派生规则 | 派生函数注册名固定为 `identityStatus`、`alertStatus`、`correlationStatus`；`FieldOwner` 按 `mode` 分支，`fallback` 只允许一层，`'*'` 为整体替换的默认规则；`derivedRelations[]` 的目标形状、根参数泛化、`perSource` 取值与字段目录 M3 随原型收口 | [派生规则清单](derived-rules.md)，`FieldOwner` 正反例由 `contracts.py` 校验 |
 
 ## 开发与验收顺序
 

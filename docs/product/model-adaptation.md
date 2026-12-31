@@ -111,6 +111,8 @@
 
 aiops 的合成规则是默认值，随产品发布；换模型后在页签里改，不改代码。
 
+派生函数注册名、`FieldOwner` 各 `mode` 允许的属性与 `'*'` 通配、`derivedRelations[]` 的目标形状与字段目录，以[派生规则清单](derived-rules.md)为准。其中 `FieldOwner` 按 `mode` 分支、`fallback` 只允许一层、派生函数名枚举已由契约约束；`derivedRelations[]` 的 `dst`、根参数泛化为 `params`、`perSource` 按目标字段同名取值与字段目录在 M3 随原型收口，本节示例的 `src`/`when` 写法是 M3 的目标形状而非现行契约。
+
 ## 5. 默认映射（aiops）
 
 把现在五份工程化文档里的预填配置改写成第 3、4 节的统一结构，作为 aiops 模型的默认映射随产品发布：

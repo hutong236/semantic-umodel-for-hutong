@@ -2,7 +2,7 @@
 
 [开发导航](README.md) · [OpenAPI 契约](openapi.yaml) · [模型适配](../product/model-adaptation.md) · [执行规则](../product/mapping-rule-spec.md) · [分阶段计划](04-roadmap.md)
 
-**原型随包发布的默认映射与合成规则已按 OpenAPI 收口，并由 `contracts.py` 持续校验。** 收口前它们不通过契约的 `Mapping`、`Composition` 校验，而当时的三项检查都没有覆盖这一项。剩余事项是 M3 前写定派生规则清单，见第 5 节。本文记录 2026-12-31 的实测结果、处理方式和复核方法。
+**原型随包发布的默认映射与合成规则已按 OpenAPI 收口，并由 `contracts.py` 持续校验。** 收口前它们不通过契约的 `Mapping`、`Composition` 校验，而当时的三项检查都没有覆盖这一项。M3 前要写定的派生规则清单已在 M0 写定，见[派生规则清单](../product/derived-rules.md)；第 5 节保留当时的现状记录。本文记录 2026-12-31 的实测结果、处理方式和复核方法。
 
 ## 1. 收口前的实测结果
 
@@ -48,6 +48,8 @@ python3 docs/development/checks/contracts.py
 第 3 节的校验并入 `contracts.py` 后，这个缺口已补上。
 
 ## 5. M3 前：派生规则清单
+
+**M0 结论（2027-01-01）**：四张清单已写入[派生规则清单](../product/derived-rules.md)，逐项标注落点。其中 `FieldOwner` 的 `mode` 分支、`FieldFallback` 只允许一层、派生函数注册名枚举、`'*'` 通配语义与派生关系 `attrs` 为**契约已约束**，`contracts.py` 校验原型默认规则仍是 12 项通过；`derivedRelations[]` 的目标形状（起点与终点各带实体类型与键来源、条件键引用根参数名、端点按模型关系元素校验）、`Composition` 根参数泛化为 `params`、`perSource` 取值语义、未注册派生名报错与字段目录为**M3 随原型收口**。以下是写定前记录的三处现状。
 
 需要先写定的三处现状：
 
