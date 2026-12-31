@@ -38,9 +38,9 @@ test('ID-01 实体 ID 与 umodel-model.md 第 7 节七组向量逐字节一致',
     ['dataset','log:app-log-*','d1e6294d6c9e5b5a9c59787316ae0503'],
   ];
   for (const [kind,key,id] of vectors) assert.equal(E.entityId('ymall','prod',kind,key),id,kind+'/'+key);
-  // 中文与非 ASCII 原样进入序列化；<> & 不转义（与参考工程一致）
+  // 中文与非 ASCII 原样进入序列化；<> & 不转义（与参考工程一致，期望值同 testdata/id-vectors.json 的 html-chars 向量）
   assert.equal(E.entityId('ymall','prod','dataset','log:电子商城-日志'),'94a8905480345128a9c0962fbfadd2eb');
-  assert.match(E.entityId('ymall','prod','service','<>&'),/^[0-9a-f]{32}$/);
+  assert.equal(E.entityId('ymall','prod','service','<>&'),'13c187f15d1e5a3fac41dc04549805cd');
   assert.notEqual(E.entityId('ymall-test','prod','service','yshop-mall'),E.entityId('ymall','prod','service','yshop-mall'));
 });
 test('独立补充样本只新增一条可达业务告警',()=>{

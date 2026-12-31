@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DIR = path.resolve(__dirname, '..', '..', '..', 'testdata');
-// 键名按不区分大小写匹配子串；值模式匹配认证头与密钥块的常见形态
+// 键名按不区分大小写匹配子串；值模式匹配认证头、JWT 与密钥块的常见形态
 const PATTERNS = [
   ['authorization', /authorization/gi],
   ['cookie', /cookie/gi],
@@ -21,6 +21,11 @@ const PATTERNS = [
   ['password', /password/gi],
   ['passwd', /passwd/gi],
   ['pem-block', /-----BEGIN/gi],
+  // 补充：无键名的 JWT 值（header 以 base64url 的 {" 即 eyJ 开头，后接 . 与 payload 段）与常见键名
+  ['jwt', /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g],
+  ['secret', /secret/gi],
+  ['x-api-key', /x-api-key/gi],
+  ['session_id', /session_?id/gi],
 ];
 
 const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true })
