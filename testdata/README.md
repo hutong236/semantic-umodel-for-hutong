@@ -53,9 +53,9 @@ episode 键为 `episode:{rule_id}:{hash}:{trigger_time}`；三元组任一缺失
 ## 再生成
 
 ```sh
-make fixtures                                   # 导出全部夹具并改写清单
-make fixtures && git status --porcelain testdata  # 连续两次后应无输出
-node docs/development/checks/export-fixtures.js --check   # 只比对
+make fixtures                                                       # 导出全部夹具并改写清单
+make fixtures && make fixtures && git status --porcelain testdata   # 重复导出无差异：两次导出后 git status 应无输出
+node docs/development/checks/export-fixtures.js --check             # 只比对
 ```
 
 脚本在 Node `vm` 上下文里按 `data.js`、`business-fixture.js`、`adapt.js`、`model.js`、`engine.js` 的顺序加载原型，用 `MODEL.defaultSettings()` 与 `MODEL.defaultSubsystems(SAMPLE.collectedAt)` 跑五源转换与合成，并把引擎输出与 `expected.json` 中的文档期望逐项比对，不一致即非零退出。脚本不读时钟、不访问网络、不引用绝对路径。修改原型后必须重新导出并一并提交。

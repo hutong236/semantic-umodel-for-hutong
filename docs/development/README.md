@@ -50,8 +50,8 @@
 
 ```sh
 make contract
-make fixtures && git status --porcelain testdata   # 连续两次导出后应无输出
-bash scripts/ci.sh                                 # 与 PR 检查同源：安装 Python 依赖后 make contract 与 go test ./...
+make fixtures && make fixtures && git status --porcelain testdata   # 重复导出无差异：两次导出后 git status 应无输出
+bash scripts/ci.sh                                                  # 与 PR 检查同源：安装 Python 依赖后 make contract 与 go test ./...
 sqlite3 -bail :memory: '.read docs/development/001-init.sql' 'PRAGMA integrity_check; PRAGMA foreign_key_check; PRAGMA user_version;'
 ```
 

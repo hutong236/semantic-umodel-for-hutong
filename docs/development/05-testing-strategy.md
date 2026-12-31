@@ -6,7 +6,7 @@
 
 ```sh
 make contract                                                          # 契约校验单一入口
-make fixtures && git status --porcelain testdata                       # 重新导出三层夹具，连续两次后应无输出
+make fixtures && make fixtures && git status --porcelain testdata      # 重新导出三层夹具；重复导出无差异
 go test ./...                                                          # 含 internal/testkit 的夹具摘要校验
 bash scripts/ci.sh                                                     # 与 PR 检查同源：安装 Python 依赖、make contract、go test ./...
 node --test docs/development/checks/prototype.test.js                  # make contract 第 1 步，可单独执行
