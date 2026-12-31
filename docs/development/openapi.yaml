@@ -1,0 +1,5634 @@
+openapi: 3.0.3
+info:
+  title: uModel 同步平台 API
+  version: 1.0.0
+  description: 设计契约。权限见 x-roles，凭据字段只写。错误码和跨字段校验见 03-api.md。
+servers:
+- url: /api/v1
+security:
+- SessionCookie: []
+paths:
+  /healthz:
+    get:
+      operationId: healthz
+      summary: 存活检查
+      x-roles: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      security: []
+      servers:
+      - url: /
+  /readyz:
+    get:
+      operationId: readyz
+      summary: 就绪检查
+      x-roles: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      security: []
+      servers:
+      - url: /
+  /session:
+    post:
+      operationId: login
+      summary: 登录
+      x-roles: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: 签发 HttpOnly 会话
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+    get:
+      operationId: getSession
+      summary: 当前会话
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+    delete:
+      operationId: logout
+      summary: 注销
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '204':
+          description: 成功，无正文
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+  /me/password:
+    post:
+      operationId: changePassword
+      summary: 本人修改密码并注销
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '204':
+          description: 成功，无正文
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+  /users:
+    get:
+      operationId: listUsers
+      summary: 账号列表
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+    post:
+      operationId: createUser
+      summary: 创建账号
+      x-roles:
+      - admin
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+  /users/{user_id}:
+    patch:
+      operationId: editUser
+      summary: 修改角色、禁用或重置密码
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserEdit'
+  /audit:
+    get:
+      operationId: listAudit
+      summary: 审计记录
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: target_id
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: actor_id
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+  /workspaces/check:
+    post:
+      operationId: checkEndpoint
+      summary: 检查 uModel 并列出远端空间
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Workspace'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndpointCheck'
+  /workspaces:
+    post:
+      operationId: createWorkspace
+      summary: 创建远端空间
+      x-roles:
+      - admin
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Idem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceCreate'
+  /targets:
+    get:
+      operationId: listTargets
+      summary: 登记的本地目标
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TargetPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+    post:
+      operationId: createTarget
+      summary: 登记本地目标
+      x-roles:
+      - admin
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Target'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TargetCreate'
+  /targets/{target_id}:
+    get:
+      operationId: getTarget
+      summary: 读取目标与当前修订
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Target'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/activate:
+    post:
+      operationId: activate
+      summary: 切换活动目标并暂停调度
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Target'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Activate'
+  /targets/{target_id}/storage:
+    get:
+      operationId: getStorage
+      summary: 空间用量和保留参数
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Storage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/versions:
+    get:
+      operationId: listVersions
+      summary: 非秘密配置修订历史
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - name: component
+        in: query
+        required: false
+        schema:
+          type: string
+  /targets/{target_id}/settings:
+    get:
+      operationId: getSettings
+      summary: 读取目标与启用来源
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    put:
+      operationId: setSettings
+      summary: 保存目标与启用来源
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+  /targets/{target_id}/schedule:
+    get:
+      operationId: getSchedule
+      summary: 读取调度策略
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    put:
+      operationId: setSchedule
+      summary: 保存调度策略
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Schedule'
+  /targets/{target_id}/composition:
+    get:
+      operationId: getComposition
+      summary: 读取合成规则
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Composition'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    put:
+      operationId: setComposition
+      summary: 保存合成规则
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      - $ref: '#/components/parameters/ModelMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Composition'
+  /targets/{target_id}/sources/{source}/connection:
+    get:
+      operationId: getConnection
+      summary: 读取连接及读取参数
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connection'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+    put:
+      operationId: setConnection
+      summary: 保存连接及读取参数
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Connection'
+  /targets/{target_id}/sources/{source}/selection:
+    get:
+      operationId: getSelection
+      summary: 读取采集配置
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Selection'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+    put:
+      operationId: setSelection
+      summary: 保存采集配置
+      x-roles:
+      - admin
+      - designer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Selection'
+  /targets/{target_id}/sources/{source}/mapping:
+    get:
+      operationId: getMapping
+      summary: 读取映射配置
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mapping'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+    put:
+      operationId: setMapping
+      summary: 保存映射配置
+      x-roles:
+      - admin
+      - designer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      - $ref: '#/components/parameters/ModelMatch'
+      - $ref: '#/components/parameters/SnapshotMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mapping'
+  /targets/{target_id}/credentials/{owner}:
+    get:
+      operationId: credentialStatus
+      summary: 仅查看凭据设置状态
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CredentialStatus'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: owner
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - umodel
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+    put:
+      operationId: saveCredential
+      summary: 写入或轮换凭据
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: owner
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - umodel
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecretInput'
+    delete:
+      operationId: clearCredential
+      summary: 删除凭据
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: owner
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - umodel
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+  /targets/{target_id}/sources/{source}/test:
+    post:
+      operationId: testConnection
+      summary: 测试表单连接，不保存
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - $ref: '#/components/parameters/CSRF'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionTest'
+  /targets/{target_id}/sources/{source}/collections:
+    post:
+      operationId: collect
+      summary: 独立采集
+      x-roles:
+      - admin
+      - operator
+      responses:
+        '202':
+          description: 任务已受理
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      description: 异步执行，按 run_id 查询结果。202 仅表示受理。
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      - $ref: '#/components/parameters/Idem'
+  /targets/{target_id}/sources/{source}/snapshot:
+    get:
+      operationId: getSnapshot
+      summary: 读取当前快照和字段目录
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Snapshot'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+  /targets/{target_id}/sources/{source}/snapshots/{snapshot_id}/records:
+    get:
+      operationId: listRecords
+      summary: 脱敏原始数据
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  next_cursor:
+                    type: string
+                additionalProperties: false
+                required:
+                - items
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - name: snapshot_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: filter
+        in: query
+        required: false
+        schema:
+          type: string
+  /targets/{target_id}/sources/{source}/preview:
+    post:
+      operationId: preview
+      summary: 草稿转换预览
+      x-roles:
+      - admin
+      - designer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preview'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewInput'
+  /targets/{target_id}/model:
+    get:
+      operationId: getModel
+      summary: 读取线上模型，失败返回标记的缓存
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Model'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/model/check:
+    get:
+      operationId: checkModel
+      summary: 模型体检和引用检查
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/model/export:
+    get:
+      operationId: exportModel
+      summary: 下载模型 JSON
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/model/drafts:
+    post:
+      operationId: createDraft
+      summary: 从向导、文件或其他目标生成草稿
+      x-roles:
+      - admin
+      - designer
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Draft'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      description: designer 仅允许 wizard。import、copy 仅 admin。
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftInput'
+  /targets/{target_id}/model/drafts/{draft_id}:
+    get:
+      operationId: getDraft
+      summary: 草稿与变更差异
+      x-roles:
+      - admin
+      - designer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Draft'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: draft_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/model/drafts/{draft_id}/validate:
+    post:
+      operationId: validateDraft
+      summary: 调用远端校验
+      x-roles:
+      - admin
+      - designer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: draft_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+  /targets/{target_id}/model/drafts/{draft_id}/apply:
+    post:
+      operationId: applyDraft
+      summary: 确认逐元素提交草稿
+      x-roles:
+      - admin
+      responses:
+        '202':
+          description: 任务已受理
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      description: 异步执行，按 run_id 查询结果。202 仅表示受理。
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: draft_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      - $ref: '#/components/parameters/Idem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Activate'
+  /targets/{target_id}/trials:
+    post:
+      operationId: trial
+      summary: 试算已保存配置
+      x-roles:
+      - admin
+      - designer
+      - operator
+      responses:
+        '202':
+          description: 任务已受理
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      description: 异步执行，按 run_id 查询结果。202 仅表示受理。
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      - $ref: '#/components/parameters/Idem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrialInput'
+  /targets/{target_id}/sync-runs:
+    post:
+      operationId: sync
+      summary: 触发正式全量同步
+      x-roles:
+      - admin
+      - operator
+      responses:
+        '202':
+          description: 任务已受理
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      description: 异步执行，按 run_id 查询结果。202 仅表示受理。
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      - $ref: '#/components/parameters/Idem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncInput'
+  /targets/{target_id}/runs:
+    get:
+      operationId: listRuns
+      summary: 运行历史
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - collection
+          - trial
+          - sync
+          - model_apply
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - partial
+          - unknown
+          - skipped
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+  /targets/{target_id}/runs/{run_id}:
+    get:
+      operationId: getRun
+      summary: 运行详情和试算有效性
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/runs/{run_id}/steps:
+    get:
+      operationId: listSteps
+      summary: 步骤
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StepPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+  /targets/{target_id}/runs/{run_id}/batches:
+    get:
+      operationId: listBatches
+      summary: 批次
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+  /targets/{target_id}/runs/{run_id}/issues:
+    get:
+      operationId: listIssues
+      summary: 提示与错误
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuePage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+  /targets/{target_id}/runs/{run_id}/lineage:
+    get:
+      operationId: listLineage
+      summary: 字段来源
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LineagePage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: object_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: field
+        in: query
+        required: false
+        schema:
+          type: string
+  /targets/{target_id}/runs/{run_id}/results:
+    get:
+      operationId: listResults
+      summary: 候选或合成结果
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  next_cursor:
+                    type: string
+                additionalProperties: false
+                required:
+                - items
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: part
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - entities
+          - relations
+          - elements
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: entity_type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: object_id
+        in: query
+        required: false
+        schema:
+          type: string
+  /targets/{target_id}/runs/{run_id}/diff:
+    get:
+      operationId: listDiff
+      summary: 变更记录
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangePage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: against
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - baseline
+          - trial
+  /targets/{target_id}/runs/{run_id}/export:
+    get:
+      operationId: exportRun
+      summary: 试算或成功轮次脱敏 JSON
+      x-roles:
+      - admin
+      - designer
+      - operator
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Graph'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/overview:
+    get:
+      operationId: overview
+      summary: 目标总览和完整基线
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overview'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/schedule/status:
+    get:
+      operationId: scheduleStatus
+      summary: 调度与下一节拍
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleView'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/versions/diff:
+    get:
+      operationId: configDiff
+      summary: 比较同一组件两个修订
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionDiff'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: component
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+      - name: from_revision
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: to_revision
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /targets/{target_id}/versions/restore:
+    post:
+      operationId: restoreVersion
+      summary: 恢复为新版本，合成规则仅管理员
+      x-roles:
+      - admin
+      - designer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: 带双引号的修订号
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      - $ref: '#/components/parameters/Idem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Restore'
+  /targets/{target_id}/quality:
+    get:
+      operationId: qualityList
+      summary: 质量问题及处置状态
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QualityPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - trace
+          - metric
+          - alert
+          - global
+      - name: level
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - info
+          - warning
+          - error
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - open
+          - ignored
+          - resolved
+  /targets/{target_id}/quality/{issue_id}/actions:
+    post:
+      operationId: qualityAction
+      summary: 忽略或重新打开，不能忽略错误
+      x-roles:
+      - admin
+      - designer
+      - operator
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quality'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      - $ref: '#/components/parameters/Idem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Disposition'
+  /targets/{target_id}/runs/{run_id}/neighbors:
+    get:
+      operationId: neighbors
+      summary: 从指定实体查一跳邻居
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NeighborPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: object_id
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: direction
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - in
+          - out
+      - name: relation
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /targets/{target_id}/runs/{run_id}/reviews:
+    get:
+      operationId: reviews
+      summary: 异常核查记录
+      x-roles:
+      - admin
+      - designer
+      - operator
+      - viewer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewPage'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+    post:
+      operationId: appendReview
+      summary: 追加核查或结案，原运行不变
+      x-roles:
+      - admin
+      - operator
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        default:
+          $ref: '#/components/responses/Failure'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '410':
+          $ref: '#/components/responses/Failure'
+        '412':
+          $ref: '#/components/responses/Failure'
+        '422':
+          $ref: '#/components/responses/Failure'
+        '428':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - $ref: '#/components/parameters/CSRF'
+      - $ref: '#/components/parameters/Revision'
+      - $ref: '#/components/parameters/Idem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: umodel_session
+  parameters:
+    Revision:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        example: '"12"'
+    CSRF:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+    Idem:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+    ModelMatch:
+      name: If-Model-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+    SnapshotMatch:
+      name: If-Snapshot-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+  responses:
+    Failure:
+      description: 错误码见 03-api.md
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        message:
+          type: string
+        request_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        details:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      example:
+        code: TRIAL_STALE
+        message: 原始数据已更新，请重新试算
+        request_id: req_9
+        details:
+          source: cmdb
+    Issue:
+      type: object
+      properties:
+        level:
+          type: string
+          enum:
+          - info
+          - warning
+          - error
+        source:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        message:
+          type: string
+        path:
+          type: string
+        record:
+          type: string
+      additionalProperties: false
+      required:
+      - level
+      - code
+      - message
+    Check:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+        latency_ms:
+          type: integer
+          minimum: 0
+        details:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - ok
+      - issues
+    Login:
+      type: object
+      properties:
+        login:
+          type: string
+          minLength: 1
+          maxLength: 128
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+      additionalProperties: false
+      required:
+      - login
+      - password
+    PasswordChange:
+      type: object
+      properties:
+        current_password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+      additionalProperties: false
+      required:
+      - current_password
+      - new_password
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        login:
+          type: string
+          minLength: 1
+          maxLength: 128
+        role:
+          type: string
+          enum:
+          - admin
+          - designer
+          - operator
+          - viewer
+        enabled:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - id
+      - login
+      - role
+      - enabled
+      - version
+    UserCreate:
+      type: object
+      properties:
+        login:
+          type: string
+          minLength: 1
+          maxLength: 128
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+        role:
+          type: string
+          enum:
+          - admin
+          - designer
+          - operator
+          - viewer
+      additionalProperties: false
+      required:
+      - login
+      - password
+      - role
+    UserEdit:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+          - admin
+          - designer
+          - operator
+          - viewer
+        enabled:
+          type: boolean
+        new_password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+      additionalProperties: false
+      minProperties: 1
+    Session:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        expires_at:
+          type: string
+          format: date-time
+        csrf_token:
+          type: string
+          minLength: 1
+          maxLength: 128
+        active_target_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+      additionalProperties: false
+      required:
+      - user
+      - expires_at
+      - csrf_token
+    Target:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        endpoint:
+          type: string
+          format: uri
+        workspace:
+          type: string
+          minLength: 1
+          maxLength: 128
+        environment:
+          type: string
+          minLength: 1
+          maxLength: 128
+        domain:
+          type: string
+          minLength: 1
+          maxLength: 128
+        formal:
+          type: boolean
+        active:
+          type: boolean
+        revision:
+          type: integer
+          minimum: 1
+        locked_at:
+          type: string
+          format: date-time
+        execution_revision:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - id
+      - endpoint
+      - workspace
+      - environment
+      - domain
+      - formal
+      - active
+      - revision
+    TargetCreate:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          format: uri
+        workspace:
+          type: string
+          minLength: 1
+          maxLength: 128
+        environment:
+          type: string
+          minLength: 1
+          maxLength: 128
+        domain:
+          type: string
+          minLength: 1
+          maxLength: 128
+        formal:
+          type: boolean
+        token:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+      additionalProperties: false
+      required:
+      - endpoint
+      - workspace
+      - environment
+      - domain
+      - formal
+    Activate:
+      type: object
+      properties:
+        confirm_workspace:
+          type: string
+          minLength: 1
+          maxLength: 128
+      additionalProperties: false
+      required:
+      - confirm_workspace
+    EndpointCheck:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          format: uri
+        token:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+        target_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+      additionalProperties: false
+      required:
+      - endpoint
+    WorkspaceCreate:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          format: uri
+        token:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+        workspace:
+          type: string
+          minLength: 1
+          maxLength: 128
+        name:
+          type: string
+          minLength: 1
+          maxLength: 128
+        description:
+          type: string
+      additionalProperties: false
+      required:
+      - endpoint
+      - workspace
+      - name
+    Workspace:
+      type: object
+      properties:
+        workspace:
+          type: string
+          minLength: 1
+          maxLength: 128
+        name:
+          type: string
+        state:
+          type: string
+      additionalProperties: false
+      required:
+      - workspace
+      - name
+      - state
+    Revision:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - revision
+    Settings:
+      type: object
+      properties:
+        domain:
+          type: string
+          minLength: 1
+          maxLength: 128
+        formal:
+          type: boolean
+        batch_size:
+          type: integer
+          minimum: 1
+        history_retention_days:
+          type: integer
+          minimum: 1
+        enabled_sources:
+          type: array
+          items:
+            type: string
+            enum:
+            - cmdb
+            - log
+            - metric
+            - trace
+            - alert
+          uniqueItems: true
+        umodel_auth:
+          type: string
+          enum:
+          - none
+          - token
+        umodel_timeout_seconds:
+          type: integer
+          minimum: 1
+        umodel_retries:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - domain
+      - formal
+      - batch_size
+      - history_retention_days
+      - enabled_sources
+      - umodel_auth
+      - umodel_timeout_seconds
+      - umodel_retries
+    Schedule:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        sync_interval_seconds:
+          type: integer
+          minimum: 60
+          default: 300
+        sync_retry_count:
+          type: integer
+          minimum: 0
+          default: 0
+        sync_retry_delay_seconds:
+          type: integer
+          minimum: 1
+          default: 60
+      additionalProperties: false
+      required:
+      - enabled
+      - sync_interval_seconds
+      - sync_retry_count
+      - sync_retry_delay_seconds
+      example:
+        enabled: false
+        sync_interval_seconds: 300
+        sync_retry_count: 0
+        sync_retry_delay_seconds: 60
+    SecretInput:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+        token:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+      additionalProperties: false
+      minProperties: 1
+      oneOf:
+      - required:
+        - username
+        - password
+        not:
+          required:
+          - token
+      - required:
+        - token
+        not:
+          anyOf:
+          - required:
+            - username
+          - required:
+            - password
+    CredentialStatus:
+      type: object
+      properties:
+        configured:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - configured
+    ReadOptions:
+      type: object
+      properties:
+        login_path:
+          type: string
+        token_path:
+          type: string
+        api_prefix:
+          type: string
+        index_pattern:
+          type: string
+        service_field:
+          type: string
+        time_field:
+          type: string
+        services_path:
+          type: string
+        dependencies_path:
+          type: string
+        traces_path:
+          type: string
+        active_path:
+          type: string
+        history_path:
+          type: string
+        page_param:
+          type: string
+        lookback_seconds:
+          type: integer
+          minimum: 1
+        max_fields:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+        max_pages:
+          type: integer
+          minimum: 1
+        max_response_bytes:
+          type: integer
+          minimum: 1
+        max_series:
+          type: integer
+          minimum: 1
+        max_metrics:
+          type: integer
+          minimum: 1
+        max_services:
+          type: integer
+          minimum: 1
+        trace_limit_per_service:
+          type: integer
+          minimum: 1
+        read_metadata:
+          type: boolean
+        fallback_to_spans:
+          type: boolean
+        collect_active:
+          type: boolean
+        collect_history:
+          type: boolean
+        overlap_seconds:
+          type: integer
+          minimum: 0
+        selectors:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+        query_labels:
+          type: object
+          additionalProperties:
+            type: string
+        filters:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+                minLength: 1
+                maxLength: 128
+              value:
+                type: string
+            additionalProperties: false
+            required:
+            - key
+            - value
+        paths:
+          type: object
+          additionalProperties:
+            type: string
+      additionalProperties: false
+    Connection:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        auth:
+          type: string
+          enum:
+          - none
+          - basic
+          - login
+          - bearer
+        timeout_seconds:
+          type: integer
+          minimum: 1
+        retries:
+          type: integer
+          minimum: 0
+        options:
+          $ref: '#/components/schemas/ReadOptions'
+      additionalProperties: false
+      required:
+      - url
+      - auth
+      - timeout_seconds
+      - retries
+      - options
+      example:
+        url: https://cmdb.example.test
+        auth: login
+        timeout_seconds: 20
+        retries: 3
+        options:
+          page_size: 100
+    ConnectionTest:
+      type: object
+      properties:
+        connection:
+          $ref: '#/components/schemas/Connection'
+        credentials:
+          $ref: '#/components/schemas/SecretInput'
+      additionalProperties: false
+      required:
+      - connection
+    Selection:
+      oneOf:
+      - type: object
+        properties:
+          include_device_ids:
+            type: array
+            items:
+              type: integer
+              minimum: 1
+            minItems: 1
+            uniqueItems: true
+        additionalProperties: false
+        required:
+        - include_device_ids
+      - type: object
+        properties:
+          exclude_services:
+            type: array
+            items:
+              type: string
+              minLength: 1
+              maxLength: 128
+            uniqueItems: true
+        additionalProperties: false
+        required:
+        - exclude_services
+      - type: object
+        properties:
+          exclude_rules:
+            type: array
+            items:
+              type: string
+              minLength: 1
+              maxLength: 128
+            uniqueItems: true
+        additionalProperties: false
+        required:
+        - exclude_rules
+      example:
+        include_device_ids:
+        - 54
+        - 59
+        - 60
+        - 55
+        - 56
+        - 57
+        - 58
+    ValueRule:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 128
+        mode:
+          type: string
+          enum:
+          - paths
+          - key
+          - rawKey
+          - template
+          - derived
+          - const
+          - block
+        required:
+          type: boolean
+        paths:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+          minItems: 1
+        normalize:
+          type: boolean
+        template:
+          type: string
+          minLength: 1
+          maxLength: 128
+        derived:
+          type: string
+          minLength: 1
+          maxLength: 128
+        value: {}
+        block:
+          type: string
+          minLength: 1
+          maxLength: 128
+        default: {}
+      additionalProperties: false
+      required:
+      - mode
+      oneOf:
+      - properties:
+          mode:
+            type: string
+            enum:
+            - paths
+        required:
+        - paths
+      - properties:
+          mode:
+            type: string
+            enum:
+            - key
+            - rawKey
+      - properties:
+          mode:
+            type: string
+            enum:
+            - template
+        required:
+        - template
+      - properties:
+          mode:
+            type: string
+            enum:
+            - derived
+        required:
+        - derived
+      - properties:
+          mode:
+            type: string
+            enum:
+            - const
+        required:
+        - value
+      - properties:
+          mode:
+            type: string
+            enum:
+            - block
+        required:
+        - block
+    EntityMapping:
+      type: object
+      properties:
+        record:
+          type: string
+          minLength: 1
+          maxLength: 128
+        entityType:
+          type: string
+      additionalProperties: false
+      required:
+      - record
+      - entityType
+    RelationMapping:
+      type: object
+      properties:
+        from:
+          type: string
+          minLength: 1
+          maxLength: 128
+        type:
+          type: string
+        attrs:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ValueRule'
+        params:
+          type: object
+          additionalProperties: true
+        enabled:
+          type: boolean
+      additionalProperties: false
+      required:
+      - from
+      - type
+    Mapping:
+      type: object
+      properties:
+        entities:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntityMapping'
+        keys:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ValueRule'
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/ValueRule'
+        relations:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelationMapping'
+        params:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - entities
+      - keys
+      - fields
+      - relations
+      example:
+        entities:
+        - record: '22'
+          entityType: application
+        keys:
+          application:
+            mode: template
+            template: cmdb:{id}
+        fields:
+          application:
+          - name: app_code
+            required: true
+            mode: paths
+            paths:
+            - field_values.app_code
+        relations: []
+    Composition:
+      type: object
+      properties:
+        providers:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+              enum:
+              - cmdb
+              - log
+              - metric
+              - trace
+              - alert
+            uniqueItems: true
+        fields:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/FieldOwner'
+        derivedRelations:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                minLength: 1
+                maxLength: 128
+              src:
+                type: object
+                additionalProperties: true
+              when:
+                type: object
+                additionalProperties: true
+              attrs:
+                type: object
+                additionalProperties:
+                  $ref: '#/components/schemas/ValueRule'
+            additionalProperties: false
+            required:
+            - type
+            - src
+            - when
+        keepAlive:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 1
+        serviceKeys:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+          uniqueItems: true
+        aliases:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 128
+        applicationCmdbId:
+          type: string
+      additionalProperties: false
+      required:
+      - providers
+      - fields
+      - derivedRelations
+      - keepAlive
+    FieldOwner:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+          - source
+          - perSource
+          - derived
+          - key
+        source:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+        derived:
+          type: string
+          minLength: 1
+          maxLength: 128
+        value: {}
+        template:
+          type: string
+        fallback:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - mode
+    Model:
+      type: object
+      properties:
+        fingerprint:
+          type: string
+          minLength: 1
+          maxLength: 128
+        compatibility:
+          type: string
+          minLength: 1
+          maxLength: 128
+        read_at:
+          type: string
+          format: date-time
+        cached:
+          type: boolean
+        document:
+          type: object
+          additionalProperties: true
+        changes:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      additionalProperties: false
+      required:
+      - fingerprint
+      - compatibility
+      - read_at
+      - cached
+      - document
+    DraftInput:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+          - import
+          - copy
+          - wizard
+        base_fingerprint:
+          type: string
+          minLength: 1
+          maxLength: 128
+        document:
+          type: object
+          additionalProperties: true
+        source_target_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        choices:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - mode
+      - base_fingerprint
+      oneOf:
+      - properties:
+          mode:
+            type: string
+            enum:
+            - import
+        required:
+        - document
+      - properties:
+          mode:
+            type: string
+            enum:
+            - copy
+        required:
+        - source_target_id
+      - properties:
+          mode:
+            type: string
+            enum:
+            - wizard
+        required:
+        - choices
+    Draft:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        target_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        base_fingerprint:
+          type: string
+          minLength: 1
+          maxLength: 128
+        document:
+          type: object
+          additionalProperties: true
+        diff:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        validation:
+          $ref: '#/components/schemas/Check'
+      additionalProperties: false
+      required:
+      - id
+      - target_id
+      - base_fingerprint
+      - document
+    Snapshot:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        source:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+        generation:
+          type: integer
+          minimum: 1
+        observed_at:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+        catalog:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        meta:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - id
+      - source
+      - generation
+      - observed_at
+      - current
+      - catalog
+      - meta
+    PreviewInput:
+      type: object
+      properties:
+        snapshot_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        selection:
+          $ref: '#/components/schemas/Selection'
+        mapping:
+          $ref: '#/components/schemas/Mapping'
+        record:
+          type: string
+      additionalProperties: false
+      required:
+      - snapshot_id
+      - selection
+      - mapping
+    Preview:
+      type: object
+      properties:
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        examples:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+      additionalProperties: false
+      required:
+      - counts
+      - examples
+      - issues
+    TrialInput:
+      type: object
+      properties:
+        sources:
+          type: array
+          items:
+            type: string
+            enum:
+            - cmdb
+            - log
+            - metric
+            - trace
+            - alert
+          uniqueItems: true
+          minItems: 1
+      additionalProperties: false
+      required:
+      - sources
+      example:
+        sources:
+        - cmdb
+        - log
+        - metric
+        - trace
+        - alert
+    SyncInput:
+      oneOf:
+      - type: object
+        properties:
+          entry:
+            type: string
+            enum:
+            - manual
+          confirm_workspace:
+            type: string
+            minLength: 1
+            maxLength: 128
+        additionalProperties: false
+        required:
+        - entry
+        - confirm_workspace
+      - type: object
+        properties:
+          entry:
+            type: string
+            enum:
+            - input
+          confirm_workspace:
+            type: string
+            minLength: 1
+            maxLength: 128
+          trial_id:
+            type: string
+            minLength: 1
+            maxLength: 128
+        additionalProperties: false
+        required:
+        - entry
+        - confirm_workspace
+        - trial_id
+      example:
+        entry: input
+        confirm_workspace: ymall-test
+        trial_id: tr_8
+    Accepted:
+      type: object
+      properties:
+        run_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        target_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+      additionalProperties: false
+      required:
+      - run_id
+      - target_id
+      - status
+      example:
+        run_id: r_9
+        target_id: t1
+        status: queued
+    SourceResult:
+      type: object
+      properties:
+        source:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+        generation:
+          type: integer
+          minimum: 1
+        snapshot_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        observed_at:
+          type: string
+          format: date-time
+        ok:
+          type: boolean
+        count:
+          type: integer
+          minimum: 0
+        detail:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - source
+      - generation
+    Run:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        target_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        workspace:
+          type: string
+          minLength: 1
+          maxLength: 128
+        environment:
+          type: string
+          minLength: 1
+          maxLength: 128
+        revision:
+          type: integer
+          minimum: 1
+        model_fingerprint:
+          type: string
+          minLength: 1
+          maxLength: 128
+        actor_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        trigger_type:
+          type: string
+          enum:
+          - manual
+          - schedule
+          - retry
+        kind:
+          type: string
+          enum:
+          - collection
+          - trial
+          - sync
+          - model_apply
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - partial
+          - unknown
+          - skipped
+        phase:
+          type: string
+          enum:
+          - queued
+          - collect
+          - convert
+          - compose
+          - check
+          - write
+          - finish
+        write_state:
+          type: string
+          enum:
+          - none
+          - complete
+          - partial
+          - unknown
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceResult'
+        trial_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        parent_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        eligible:
+          type: boolean
+        error_code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        summary:
+          $ref: '#/components/schemas/RunSummary'
+        execution_revision:
+          type: integer
+          minimum: 1
+        compatibility:
+          type: string
+          minLength: 1
+          maxLength: 128
+        review_state:
+          type: string
+          enum:
+          - pending
+          - inspected
+          - closed
+      additionalProperties: false
+      required:
+      - id
+      - target_id
+      - workspace
+      - environment
+      - revision
+      - kind
+      - status
+      - phase
+      - write_state
+      - created_at
+      - trigger_type
+      example:
+        id: r_9
+        target_id: t1
+        workspace: ymall-test
+        environment: prod
+        revision: 12
+        kind: sync
+        trigger_type: manual
+        status: partial
+        phase: finish
+        write_state: partial
+        created_at: '2026-12-31T12:00:00Z'
+        finished_at: '2026-12-31T12:00:32Z'
+        error_code: BATCH_REJECTED
+        summary:
+          planned_batches: 13
+          confirmed_batches: 10
+          failed_seq: 11
+    Step:
+      type: object
+      properties:
+        seq:
+          type: integer
+          minimum: 1
+        phase:
+          type: string
+          enum:
+          - queued
+          - collect
+          - convert
+          - compose
+          - check
+          - write
+          - finish
+        status:
+          type: string
+        source:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+        detail:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - seq
+      - phase
+      - status
+      - started_at
+    Batch:
+      type: object
+      properties:
+        seq:
+          type: integer
+          minimum: 1
+        kind:
+          type: string
+          enum:
+          - model
+          - entities
+          - relations
+        state:
+          type: string
+          enum:
+          - planned
+          - sending
+          - accepted
+          - rejected
+          - partial
+          - unknown
+        planned:
+          type: integer
+          minimum: 1
+        confirmed:
+          type: integer
+          minimum: 0
+        error_code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        sent_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - seq
+      - kind
+      - state
+      - planned
+      - confirmed
+    Evidence:
+      type: object
+      properties:
+        source:
+          type: string
+          minLength: 1
+          maxLength: 128
+        record:
+          type: string
+        path:
+          type: string
+        observed_at:
+          type: string
+          format: date-time
+        revision:
+          type: integer
+          minimum: 1
+        snapshot_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+      additionalProperties: false
+      required:
+      - source
+      - record
+      - path
+      - observed_at
+      - revision
+    Lineage:
+      type: object
+      properties:
+        object_id:
+          type: string
+        field:
+          type: string
+          minLength: 1
+          maxLength: 128
+        rule:
+          type: string
+          minLength: 1
+          maxLength: 128
+        inputs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+      additionalProperties: false
+      required:
+      - object_id
+      - field
+      - rule
+      - inputs
+    Graph:
+      type: object
+      properties:
+        workspace:
+          type: string
+          minLength: 1
+          maxLength: 128
+        environment:
+          type: string
+          minLength: 1
+          maxLength: 128
+        run_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        entities:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        relations:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        elements:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      additionalProperties: false
+      required:
+      - workspace
+      - environment
+      - run_id
+      - entities
+      - relations
+      - elements
+    Version:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        component:
+          type: string
+          minLength: 1
+          maxLength: 128
+        source:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+        compatibility:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+          minLength: 1
+          maxLength: 128
+        body:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - revision
+      - component
+      - created_at
+    Audit:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        target_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        actor_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        request_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        action:
+          type: string
+          minLength: 1
+          maxLength: 128
+        resource:
+          type: string
+        outcome:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        detail:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - id
+      - action
+      - resource
+      - outcome
+      - created_at
+      - request_id
+    Storage:
+      type: object
+      properties:
+        bytes:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        retention_days:
+          type: integer
+          minimum: 1
+        last_cleanup:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - bytes
+      - retention_days
+    Health:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      additionalProperties: false
+      required:
+      - ok
+    Change:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - entity
+          - relation
+          - model
+        object_id:
+          type: string
+        action:
+          type: string
+          enum:
+          - added
+          - changed
+          - removed
+        field:
+          type: string
+        before: {}
+        after: {}
+      additionalProperties: false
+      required:
+      - kind
+      - object_id
+      - action
+    RunSummary:
+      type: object
+      properties:
+        entity_counts:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        relation_counts:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        planned_batches:
+          type: integer
+          minimum: 0
+        confirmed_batches:
+          type: integer
+          minimum: 0
+        confirmed_records:
+          type: integer
+          minimum: 0
+        failed_seq:
+          type: integer
+          minimum: 1
+        skipped:
+          type: integer
+          minimum: 0
+        warnings:
+          type: integer
+          minimum: 0
+        errors:
+          type: integer
+          minimum: 0
+        stale_reasons:
+          type: array
+          items:
+            type: string
+        has_baseline:
+          type: boolean
+      additionalProperties: false
+    UserPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    AuditPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    TargetPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Target'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    VersionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Version'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    RunPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Run'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    StepPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Step'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    BatchPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Batch'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    IssuePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    LineagePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lineage'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    ChangePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Change'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    ScheduleView:
+      type: object
+      properties:
+        policy:
+          $ref: '#/components/schemas/Schedule'
+        next_at:
+          type: string
+          format: date-time
+        last_skip_reason:
+          type: string
+      additionalProperties: false
+      required:
+      - policy
+    Overview:
+      type: object
+      properties:
+        target:
+          $ref: '#/components/schemas/Target'
+        schedule:
+          $ref: '#/components/schemas/ScheduleView'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceResult'
+        latest:
+          $ref: '#/components/schemas/Run'
+        baseline:
+          $ref: '#/components/schemas/Run'
+        open_issues:
+          type: integer
+          minimum: 0
+        pending_reviews:
+          type: integer
+          minimum: 0
+        stale:
+          type: boolean
+        model_read_at:
+          type: string
+          format: date-time
+        offline:
+          type: boolean
+      additionalProperties: false
+      required:
+      - target
+      - schedule
+      - sources
+      - open_issues
+      - pending_reviews
+      - stale
+    Neighbor:
+      type: object
+      properties:
+        direction:
+          type: string
+          enum:
+          - in
+          - out
+        relation:
+          type: string
+          minLength: 1
+          maxLength: 128
+        object_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        entity_type:
+          type: string
+          minLength: 1
+          maxLength: 128
+        fields:
+          type: object
+          additionalProperties: true
+        attributes:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - direction
+      - relation
+      - object_id
+      - entity_type
+      - fields
+    Restore:
+      type: object
+      properties:
+        component:
+          type: string
+          enum:
+          - selection
+          - mapping
+          - composition
+        source:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+        revision:
+          type: integer
+          minimum: 1
+        snapshot_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        model_fingerprint:
+          type: string
+          minLength: 1
+          maxLength: 128
+      additionalProperties: false
+      required:
+      - component
+      - revision
+      example:
+        component: mapping
+        revision: 2
+        source: log
+        snapshot_id: snap1
+        model_fingerprint: fp2
+    ConfigDelta:
+      type: object
+      properties:
+        path:
+          type: string
+        change:
+          type: string
+          enum:
+          - add
+          - remove
+          - replace
+        before: {}
+        after: {}
+      additionalProperties: false
+      required:
+      - path
+      - change
+    VersionDiff:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConfigDelta'
+        restorable:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+      required:
+      - changes
+      - restorable
+      - reasons
+    Quality:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        version:
+          type: integer
+          minimum: 1
+        source:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - trace
+          - metric
+          - alert
+          - global
+        level:
+          type: string
+          enum:
+          - info
+          - warning
+          - error
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        object_key:
+          type: string
+        path:
+          type: string
+        message:
+          type: string
+        state:
+          type: string
+          enum:
+          - open
+          - ignored
+          - resolved
+        first_run:
+          type: string
+          minLength: 1
+          maxLength: 128
+        last_run:
+          type: string
+          minLength: 1
+          maxLength: 128
+        occurrences:
+          type: integer
+          minimum: 1
+        execution_revision:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: \S
+        updated_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - version
+      - source
+      - level
+      - code
+      - object_key
+      - path
+      - message
+      - state
+      - first_run
+      - last_run
+      - occurrences
+      - execution_revision
+      - updated_at
+    Disposition:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - ignore
+          - recheck
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: \S
+        version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - action
+      - reason
+      - version
+      example:
+        action: recheck
+        reason: 已调整候选路径
+        version: 1
+    ReviewInput:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - inspect
+          - close
+        evidence:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: \S
+        followup_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+      additionalProperties: false
+      required:
+      - action
+      - evidence
+      example:
+        action: inspect
+        evidence: 测试目标回读记录 E-11
+    Review:
+      type: object
+      properties:
+        seq:
+          type: integer
+          minimum: 1
+        action:
+          type: string
+          enum:
+          - inspect
+          - close
+        evidence:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: \S
+        followup_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        actor_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        created_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - seq
+      - action
+      - evidence
+      - actor_id
+      - created_at
+    QualityPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quality'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    NeighborPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Neighbor'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
+    ReviewPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+        next_cursor:
+          type: string
+      additionalProperties: false
+      required:
+      - items
