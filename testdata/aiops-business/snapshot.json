@@ -1,0 +1,31 @@
+{
+  "base": "../snapshot",
+  "collected_at": 1798473797,
+  "note": "补充样本 = 第 1 层默认快照 + 本文件追加的一条模拟事件及其标签组合（来源 business-fixture.js）",
+  "alert": {
+    "events_append": [
+      [
+        900001,
+        900001,
+        "验收样例 · 商城请求超时",
+        2,
+        0,
+        1798473677,
+        0,
+        "fixture-mall-001",
+        1,
+        8
+      ]
+    ],
+    "tag_combos_append": [
+      [
+        [
+          "service_name"
+        ],
+        {
+          "service_name": "yshop-mall"
+        }
+      ]
+    ]
+  }
+}

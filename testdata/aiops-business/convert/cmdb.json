@@ -1,0 +1,296 @@
+{
+  "source": "cmdb",
+  "observedAt": 1798473797,
+  "entities": [
+    {
+      "kind": "application",
+      "key": "cmdb:54",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "54",
+        "display_name": "电子商城",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "version": "v1.0",
+        "app_code": "mall"
+      }
+    },
+    {
+      "kind": "resource",
+      "key": "cmdb:59",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "59",
+        "display_name": "jm-poc",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "version": "",
+        "resource_type": "k8s",
+        "hostname": "",
+        "ip_address": ""
+      }
+    },
+    {
+      "kind": "resource",
+      "key": "cmdb:60",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "60",
+        "display_name": "电子商城数据库01",
+        "status": "online",
+        "owner": "<已脱敏>",
+        "department": "<已脱敏>",
+        "version": "8.0.46",
+        "resource_type": "database",
+        "hostname": "<已脱敏>",
+        "ip_address": ""
+      }
+    },
+    {
+      "kind": "resource",
+      "key": "cmdb:55",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "55",
+        "display_name": "softc-yk-001",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "version": "",
+        "resource_type": "server",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>"
+      }
+    },
+    {
+      "kind": "resource",
+      "key": "cmdb:56",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "56",
+        "display_name": "softc-yk-002",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "version": "",
+        "resource_type": "server",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>"
+      }
+    },
+    {
+      "kind": "resource",
+      "key": "cmdb:57",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "57",
+        "display_name": "softc-yk-003",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "version": "",
+        "resource_type": "server",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>"
+      }
+    },
+    {
+      "kind": "resource",
+      "key": "cmdb:58",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "58",
+        "display_name": "softc-yk-004",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "version": "",
+        "resource_type": "server",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "srcKind": "resource",
+      "srcKey": "cmdb:60",
+      "type": "belongs_to",
+      "dstKind": "application",
+      "dstKey": "cmdb:54",
+      "source": "cmdb",
+      "fields": {
+        "evidence_url": "http://cmdb.observe.io/devices/60"
+      }
+    },
+    {
+      "srcKind": "resource",
+      "srcKey": "cmdb:60",
+      "type": "runs_on",
+      "dstKind": "resource",
+      "dstKey": "cmdb:59",
+      "source": "cmdb",
+      "fields": {
+        "evidence_url": "http://cmdb.observe.io/devices/60"
+      }
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "runs_on",
+      "dstKind": "resource",
+      "dstKey": "cmdb:59",
+      "source": "cmdb",
+      "fields": {
+        "evidence_url": "http://cmdb.observe.io/devices/54"
+      }
+    },
+    {
+      "srcKind": "resource",
+      "srcKey": "cmdb:59",
+      "type": "runs_on",
+      "dstKind": "resource",
+      "dstKey": "cmdb:58",
+      "source": "cmdb",
+      "fields": {
+        "evidence_url": "http://cmdb.observe.io/devices/59"
+      }
+    },
+    {
+      "srcKind": "resource",
+      "srcKey": "cmdb:59",
+      "type": "runs_on",
+      "dstKind": "resource",
+      "dstKey": "cmdb:57",
+      "source": "cmdb",
+      "fields": {
+        "evidence_url": "http://cmdb.observe.io/devices/59"
+      }
+    },
+    {
+      "srcKind": "resource",
+      "srcKey": "cmdb:59",
+      "type": "runs_on",
+      "dstKind": "resource",
+      "dstKey": "cmdb:56",
+      "source": "cmdb",
+      "fields": {
+        "evidence_url": "http://cmdb.observe.io/devices/59"
+      }
+    },
+    {
+      "srcKind": "resource",
+      "srcKey": "cmdb:59",
+      "type": "runs_on",
+      "dstKind": "resource",
+      "dstKey": "cmdb:55",
+      "source": "cmdb",
+      "fields": {
+        "evidence_url": "http://cmdb.observe.io/devices/59"
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "id": 117,
+      "type": "belongs_to",
+      "typeName": "隶属",
+      "src": 54,
+      "dst": 53,
+      "srcName": "电子商城",
+      "dstName": "后市场",
+      "reason": "另一端不在采集范围内",
+      "detail": "设备 53 不在采集范围内"
+    }
+  ],
+  "hints": [],
+  "errors": [],
+  "warnings": [
+    {
+      "level": "warning",
+      "type": "field-structure",
+      "object": "jm-poc（59）",
+      "field": "version",
+      "paths": [
+        "field_values.version"
+      ],
+      "text": "设备 59（K8s 集群）在 CMDB 里没有“版本”这个字段，同步后版本会是空的"
+    },
+    {
+      "level": "warning",
+      "type": "field-structure",
+      "object": "jm-poc（59）",
+      "field": "hostname",
+      "paths": [
+        "field_values.hostname"
+      ],
+      "text": "设备 59（K8s 集群）在 CMDB 里没有“主机名”这个字段，同步后主机名会是空的"
+    },
+    {
+      "level": "warning",
+      "type": "field-structure",
+      "object": "jm-poc（59）",
+      "field": "ip_address",
+      "paths": [
+        "field_values.ip_address",
+        "field_values.IP"
+      ],
+      "text": "设备 59（K8s 集群）在 CMDB 里没有“IP 地址”这个字段，同步后IP 地址会是空的"
+    },
+    {
+      "level": "warning",
+      "type": "field-structure",
+      "object": "softc-yk-001（55）",
+      "field": "version",
+      "paths": [
+        "field_values.version"
+      ],
+      "text": "设备 55（虚拟机）在 CMDB 里没有“版本”这个字段，同步后版本会是空的"
+    },
+    {
+      "level": "warning",
+      "type": "field-structure",
+      "object": "softc-yk-002（56）",
+      "field": "version",
+      "paths": [
+        "field_values.version"
+      ],
+      "text": "设备 56（虚拟机）在 CMDB 里没有“版本”这个字段，同步后版本会是空的"
+    },
+    {
+      "level": "warning",
+      "type": "field-structure",
+      "object": "softc-yk-003（57）",
+      "field": "version",
+      "paths": [
+        "field_values.version"
+      ],
+      "text": "设备 57（虚拟机）在 CMDB 里没有“版本”这个字段，同步后版本会是空的"
+    },
+    {
+      "level": "warning",
+      "type": "field-structure",
+      "object": "softc-yk-004（58）",
+      "field": "version",
+      "paths": [
+        "field_values.version"
+      ],
+      "text": "设备 58（虚拟机）在 CMDB 里没有“版本”这个字段，同步后版本会是空的"
+    }
+  ],
+  "summary": {
+    "scope": 7,
+    "byKind": {
+      "application": 1,
+      "resource": 6
+    },
+    "relations": {
+      "belongs_to": 1,
+      "runs_on": 6
+    },
+    "relationsWritten": 7,
+    "skipped": 1
+  }
+}

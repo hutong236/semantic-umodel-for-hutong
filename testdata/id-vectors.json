@@ -1,0 +1,253 @@
+{
+  "$comment": "实体 ID（UUIDv5）兼容向量。expected 由参考工程 ymall_aiops/semantics.py 的 stable_id 生成（只读运行 python3 -I 导入该模块，2027-01-01）；serialized 是 Python json.dumps(parts, ensure_ascii=False) 的原样输出。算法与规格见 docs/product/umodel-model.md 第 7 节。",
+  "algorithm": "uuid.uuid5(uuid.NAMESPACE_URL, json.dumps([workspace, environment, kind, key], ensure_ascii=False)).hex",
+  "regenerate": "python3 -c 'import json, uuid; p=[\"ymall\", \"prod\", \"service\", \"yshop-mall\"]; print(json.dumps(p, ensure_ascii=False), uuid.uuid5(uuid.NAMESPACE_URL, json.dumps(p, ensure_ascii=False)).hex)'  # 对每个向量替换 p 的四个分量",
+  "groups": {
+    "documented": "docs/product/umodel-model.md 第 7 节的 7 组向量（workspace=ymall，environment=prod）",
+    "extra": "中文、引号、反斜杠、制表符、换行、<> &、U+2028/U+2029、非 BMP、控制字符与分量变化"
+  },
+  "vectors": [
+    {
+      "name": "doc-application-54",
+      "group": "documented",
+      "note": "umodel-model.md 第 7 节",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "application",
+      "key": "cmdb:54",
+      "serialized": "[\"ymall\", \"prod\", \"application\", \"cmdb:54\"]",
+      "id": "0f597b3349a35192a0f5439db2fe0558"
+    },
+    {
+      "name": "doc-service-yshop-mall",
+      "group": "documented",
+      "note": "umodel-model.md 第 7 节",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "yshop-mall",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"yshop-mall\"]",
+      "id": "09b8876149a55f0ab669e7a37c861d48"
+    },
+    {
+      "name": "doc-service-yshop-gateway",
+      "group": "documented",
+      "note": "umodel-model.md 第 7 节",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "yshop-gateway",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"yshop-gateway\"]",
+      "id": "0457c7cc2f565f019f52a67618e54bf2"
+    },
+    {
+      "name": "doc-resource-60",
+      "group": "documented",
+      "note": "umodel-model.md 第 7 节",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "resource",
+      "key": "cmdb:60",
+      "serialized": "[\"ymall\", \"prod\", \"resource\", \"cmdb:60\"]",
+      "id": "43a55cb814f851c5b9db8ada20f8d848"
+    },
+    {
+      "name": "doc-resource-59",
+      "group": "documented",
+      "note": "umodel-model.md 第 7 节",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "resource",
+      "key": "cmdb:59",
+      "serialized": "[\"ymall\", \"prod\", \"resource\", \"cmdb:59\"]",
+      "id": "90a90748c048567ea4bea7ac38f4c949"
+    },
+    {
+      "name": "doc-dataset-metric",
+      "group": "documented",
+      "note": "umodel-model.md 第 7 节",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "dataset",
+      "key": "metric:service-metrics",
+      "serialized": "[\"ymall\", \"prod\", \"dataset\", \"metric:service-metrics\"]",
+      "id": "90d9640ed4615dd58cfb06f9a6bd789a"
+    },
+    {
+      "name": "doc-dataset-log",
+      "group": "documented",
+      "note": "umodel-model.md 第 7 节",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "dataset",
+      "key": "log:app-log-*",
+      "serialized": "[\"ymall\", \"prod\", \"dataset\", \"log:app-log-*\"]",
+      "id": "d1e6294d6c9e5b5a9c59787316ae0503"
+    },
+    {
+      "name": "chinese",
+      "group": "extra",
+      "note": "非 ASCII 原样输出（ensure_ascii=False）",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "dataset",
+      "key": "log:电子商城-日志",
+      "serialized": "[\"ymall\", \"prod\", \"dataset\", \"log:电子商城-日志\"]",
+      "id": "94a8905480345128a9c0962fbfadd2eb"
+    },
+    {
+      "name": "double-quote",
+      "group": "extra",
+      "note": "只转义 \" \\ \\b \\f \\n \\r \\t",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "a\"b",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"a\\\"b\"]",
+      "id": "9a6aafcfcb16595b9c3f7ac745ba742e"
+    },
+    {
+      "name": "backslash",
+      "group": "extra",
+      "note": "反斜杠转义",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "a\\b",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"a\\\\b\"]",
+      "id": "dc1104ee53cc586389860e2fdc145c47"
+    },
+    {
+      "name": "tab",
+      "group": "extra",
+      "note": "制表符写 \\t",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "a\tb",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"a\\tb\"]",
+      "id": "b85d58ba63ed50aaa441265132af0f02"
+    },
+    {
+      "name": "newline",
+      "group": "extra",
+      "note": "换行写 \\n",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "a\nb",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"a\\nb\"]",
+      "id": "07f6b24376495b11bf45addf79449497"
+    },
+    {
+      "name": "short-escapes",
+      "group": "extra",
+      "note": "退格写 \\b、换页写 \\f、回车写 \\r",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "a\bb\fc\rd",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"a\\bb\\fc\\rd\"]",
+      "id": "6be9ada54c155290b26fb934b1d76d35"
+    },
+    {
+      "name": "html-chars",
+      "group": "extra",
+      "note": "< > & 不转义（Go 默认 JSON 会写成 \\u003c 等，本算法不得沿用）",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "<>&",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"<>&\"]",
+      "id": "13c187f15d1e5a3fac41dc04549805cd"
+    },
+    {
+      "name": "line-separator",
+      "group": "extra",
+      "note": "U+2028 原样输出",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "a\u2028b",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"a\u2028b\"]",
+      "id": "b884b92ce6f25db7bea544a7296e1896"
+    },
+    {
+      "name": "paragraph-separator",
+      "group": "extra",
+      "note": "U+2029 原样输出",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "a\u2029b",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"a\u2029b\"]",
+      "id": "796bd6346b2c54ffae6acd2e13b41e39"
+    },
+    {
+      "name": "non-bmp",
+      "group": "extra",
+      "note": "非 BMP 字符按 UTF-8 四字节原样输出",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "a𝄞b",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"a𝄞b\"]",
+      "id": "65f1485a31bb5978b5f9281d5bc390b1"
+    },
+    {
+      "name": "control-chars",
+      "group": "extra",
+      "note": "U+0001 与 U+001F 写小写 \\u00xx",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "service",
+      "key": "a\u0001b\u001fc",
+      "serialized": "[\"ymall\", \"prod\", \"service\", \"a\\u0001b\\u001fc\"]",
+      "id": "bb9a159d15dd5e59850297a1b0a0d8f3"
+    },
+    {
+      "name": "empty-parts",
+      "group": "extra",
+      "note": "四个分量都为空",
+      "workspace": "",
+      "environment": "",
+      "kind": "",
+      "key": "",
+      "serialized": "[\"\", \"\", \"\", \"\"]",
+      "id": "bded91209cfb5a22869ac065fd895504"
+    },
+    {
+      "name": "workspace-ymall-test",
+      "group": "extra",
+      "note": "工作空间参与身份：同一业务键换工作空间后 ID 不同；与 testdata/aiops/graph.json 的 yshop-mall 服务 ID 相同",
+      "workspace": "ymall-test",
+      "environment": "prod",
+      "kind": "service",
+      "key": "yshop-mall",
+      "serialized": "[\"ymall-test\", \"prod\", \"service\", \"yshop-mall\"]",
+      "id": "de690a01100f5ea19457c4999f9ed78d"
+    },
+    {
+      "name": "environment-differs",
+      "group": "extra",
+      "note": "环境参与身份",
+      "workspace": "ymall",
+      "environment": "test",
+      "kind": "service",
+      "key": "yshop-mall",
+      "serialized": "[\"ymall\", \"test\", \"service\", \"yshop-mall\"]",
+      "id": "fe52528a96b1531abd3f736a657dc153"
+    },
+    {
+      "name": "kind-differs",
+      "group": "extra",
+      "note": "实体类型短名参与身份",
+      "workspace": "ymall",
+      "environment": "prod",
+      "kind": "resource",
+      "key": "yshop-mall",
+      "serialized": "[\"ymall\", \"prod\", \"resource\", \"yshop-mall\"]",
+      "id": "788072586e6656589c18f81bfb03cb51"
+    }
+  ]
+}

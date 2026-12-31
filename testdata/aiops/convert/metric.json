@@ -1,0 +1,554 @@
+{
+  "source": "metric",
+  "observedAt": 1798473797,
+  "entities": [
+    {
+      "kind": "dataset",
+      "key": "metric:service-metrics",
+      "source": "metric",
+      "fields": {
+        "display_name": "service-metrics",
+        "fields": {
+          "app_id": {
+            "type": "string"
+          },
+          "container": {
+            "type": "string"
+          },
+          "env": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "pod": {
+            "type": "string"
+          },
+          "service_name": {
+            "type": "string"
+          }
+        },
+        "metric_names": [
+          "app:container_cpu_limit:cores",
+          "app:container_cpu_usage:cores",
+          "app:container_memory_limit:bytes",
+          "app:container_memory_working_set:bytes",
+          "app:container_network_transmit:rate_bytes",
+          "app:container_restarts:total",
+          "app:pod_status:ready"
+        ],
+        "endpoint": "http://vmauth.observe.io",
+        "dataset_kind": "metric",
+        "model_name": "aiops.metric.service"
+      }
+    },
+    {
+      "kind": "service",
+      "key": "yshop-h5",
+      "source": "metric",
+      "fields": {
+        "service_key": "yshop-h5",
+        "display_name": "yshop-h5",
+        "service_name_metric": "yshop-h5",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-h5",
+      "errors": [],
+      "rowCount": 7
+    },
+    {
+      "kind": "application",
+      "key": "cmdb:54",
+      "source": "metric",
+      "idOnly": true,
+      "fields": {}
+    },
+    {
+      "kind": "service",
+      "key": "yshop-gateway",
+      "source": "metric",
+      "fields": {
+        "service_key": "yshop-gateway",
+        "display_name": "yshop-gateway",
+        "service_name_metric": "yshop-gateway",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-gateway",
+      "errors": [],
+      "rowCount": 7
+    },
+    {
+      "kind": "service",
+      "key": "yshop-gen",
+      "source": "metric",
+      "fields": {
+        "service_key": "yshop-gen",
+        "display_name": "yshop-gen",
+        "service_name_metric": "yshop-gen",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-gen",
+      "errors": [],
+      "rowCount": 7
+    },
+    {
+      "kind": "service",
+      "key": "yshop-upms",
+      "source": "metric",
+      "fields": {
+        "service_key": "yshop-upms",
+        "display_name": "yshop-upms",
+        "service_name_metric": "yshop-upms",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-upms",
+      "errors": [],
+      "rowCount": 7
+    },
+    {
+      "kind": "service",
+      "key": "yshop-mall",
+      "source": "metric",
+      "fields": {
+        "service_key": "yshop-mall",
+        "display_name": "yshop-mall",
+        "service_name_metric": "yshop-mall",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-mall",
+      "errors": [],
+      "rowCount": 7
+    },
+    {
+      "kind": "service",
+      "key": "yshop-weixin",
+      "source": "metric",
+      "fields": {
+        "service_key": "yshop-weixin",
+        "display_name": "yshop-weixin",
+        "service_name_metric": "yshop-weixin",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-weixin",
+      "errors": [],
+      "rowCount": 7
+    },
+    {
+      "kind": "service",
+      "key": "yshop-monitor",
+      "source": "metric",
+      "fields": {
+        "service_key": "yshop-monitor",
+        "display_name": "yshop-monitor",
+        "service_name_metric": "yshop-monitor",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-monitor",
+      "errors": [],
+      "rowCount": 7
+    },
+    {
+      "kind": "service",
+      "key": "yshop-xxljob",
+      "source": "metric",
+      "fields": {
+        "service_key": "yshop-xxljob",
+        "display_name": "yshop-xxljob",
+        "service_name_metric": "yshop-xxljob",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-xxljob",
+      "errors": [],
+      "rowCount": 7
+    },
+    {
+      "kind": "service",
+      "key": "yshop-auth",
+      "source": "metric",
+      "fields": {
+        "service_key": "yshop-auth",
+        "display_name": "yshop-auth",
+        "service_name_metric": "yshop-auth",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-auth",
+      "errors": [],
+      "rowCount": 7
+    }
+  ],
+  "relations": [
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-h5",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "metric:service-metrics",
+      "source": "metric",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-h5",
+      "source": "metric",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-gateway",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "metric:service-metrics",
+      "source": "metric",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-gateway",
+      "source": "metric",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-gen",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "metric:service-metrics",
+      "source": "metric",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-gen",
+      "source": "metric",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-upms",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "metric:service-metrics",
+      "source": "metric",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-upms",
+      "source": "metric",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-mall",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "metric:service-metrics",
+      "source": "metric",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-mall",
+      "source": "metric",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-weixin",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "metric:service-metrics",
+      "source": "metric",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-weixin",
+      "source": "metric",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "metric:service-metrics",
+      "source": "metric",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-monitor",
+      "source": "metric",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-xxljob",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "metric:service-metrics",
+      "source": "metric",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-xxljob",
+      "source": "metric",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-auth",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "metric:service-metrics",
+      "source": "metric",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-auth",
+      "source": "metric",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "name": "aiops.metric.service",
+      "labels": {
+        "keys": [
+          {
+            "name": "service_name",
+            "type": "string"
+          }
+        ],
+        "dynamic": true
+      },
+      "query_type": "prom",
+      "needs_processing": false,
+      "metrics": [
+        {
+          "name": "app:container_cpu_limit:cores",
+          "display_name": {
+            "zh_cn": "app:container_cpu_limit:cores",
+            "en_us": "app:container_cpu_limit:cores"
+          },
+          "type": "gauge",
+          "query_mode": "range",
+          "golden_metric": false,
+          "generator": "app:container_cpu_limit:cores{service_name=\"$service_name\",app_id=\"mall\",env=\"prod\",namespace=\"shopping\"}"
+        },
+        {
+          "name": "app:container_cpu_usage:cores",
+          "display_name": {
+            "zh_cn": "app:container_cpu_usage:cores",
+            "en_us": "app:container_cpu_usage:cores"
+          },
+          "type": "gauge",
+          "query_mode": "range",
+          "golden_metric": false,
+          "generator": "app:container_cpu_usage:cores{service_name=\"$service_name\",app_id=\"mall\",env=\"prod\",namespace=\"shopping\"}"
+        },
+        {
+          "name": "app:container_memory_limit:bytes",
+          "display_name": {
+            "zh_cn": "app:container_memory_limit:bytes",
+            "en_us": "app:container_memory_limit:bytes"
+          },
+          "type": "gauge",
+          "query_mode": "range",
+          "golden_metric": false,
+          "generator": "app:container_memory_limit:bytes{service_name=\"$service_name\",app_id=\"mall\",env=\"prod\",namespace=\"shopping\"}"
+        },
+        {
+          "name": "app:container_memory_working_set:bytes",
+          "display_name": {
+            "zh_cn": "app:container_memory_working_set:bytes",
+            "en_us": "app:container_memory_working_set:bytes"
+          },
+          "type": "gauge",
+          "query_mode": "range",
+          "golden_metric": false,
+          "generator": "app:container_memory_working_set:bytes{service_name=\"$service_name\",app_id=\"mall\",env=\"prod\",namespace=\"shopping\"}"
+        },
+        {
+          "name": "app:container_network_transmit:rate_bytes",
+          "display_name": {
+            "zh_cn": "app:container_network_transmit:rate_bytes",
+            "en_us": "app:container_network_transmit:rate_bytes"
+          },
+          "type": "gauge",
+          "query_mode": "range",
+          "golden_metric": false,
+          "generator": "app:container_network_transmit:rate_bytes{service_name=\"$service_name\",app_id=\"mall\",env=\"prod\",namespace=\"shopping\"}"
+        },
+        {
+          "name": "app:container_restarts:total",
+          "display_name": {
+            "zh_cn": "app:container_restarts:total",
+            "en_us": "app:container_restarts:total"
+          },
+          "type": "gauge",
+          "query_mode": "range",
+          "golden_metric": false,
+          "generator": "app:container_restarts:total{service_name=\"$service_name\",app_id=\"mall\",env=\"prod\",namespace=\"shopping\"}"
+        },
+        {
+          "name": "app:pod_status:ready",
+          "display_name": {
+            "zh_cn": "app:pod_status:ready",
+            "en_us": "app:pod_status:ready"
+          },
+          "type": "gauge",
+          "query_mode": "range",
+          "golden_metric": false,
+          "generator": "app:pod_status:ready{service_name=\"$service_name\",app_id=\"mall\",env=\"prod\",namespace=\"shopping\"}"
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "hints": [
+    {
+      "level": "hint",
+      "type": "metadata",
+      "object": "指标类型",
+      "text": "指标类型元数据关闭，发现的 series 一律按 gauge"
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "excluded": [],
+  "summary": {
+    "services": 9,
+    "byKind": {
+      "dataset": 1,
+      "service": 9,
+      "application": 1
+    },
+    "relations": {
+      "has_dataset": 9,
+      "contains": 9
+    },
+    "metrics": 7,
+    "excluded": 0
+  }
+}

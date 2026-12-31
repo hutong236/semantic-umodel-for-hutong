@@ -1,0 +1,595 @@
+{
+  "source": "log",
+  "observedAt": 1798473797,
+  "entities": [
+    {
+      "kind": "dataset",
+      "key": "log:app-log-*",
+      "source": "log",
+      "fields": {
+        "display_name": "app-log-*",
+        "fields": {
+          "kubernetes": [
+            [
+              "object",
+              false,
+              false
+            ]
+          ],
+          "stream.keyword": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "_index": [
+            [
+              "_index",
+              true,
+              true
+            ]
+          ],
+          "_feature": [
+            [
+              "_feature",
+              false,
+              false
+            ]
+          ],
+          "_ignored": [
+            [
+              "_ignored",
+              true,
+              false
+            ]
+          ],
+          "stream": [
+            [
+              "text",
+              true,
+              false
+            ]
+          ],
+          "_data_stream_timestamp": [
+            [
+              "_data_stream_timestamp",
+              false,
+              false
+            ]
+          ],
+          "env.keyword": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "kubernetes.container_image": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "kubernetes.host": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "app_id": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "_version": [
+            [
+              "_version",
+              false,
+              false
+            ]
+          ],
+          "timestamp": [
+            [
+              "date",
+              true,
+              true
+            ]
+          ],
+          "severity": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "_routing": [
+            [
+              "_routing",
+              true,
+              false
+            ]
+          ],
+          "trace_id": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "_doc_count": [
+            [
+              "long",
+              false,
+              false
+            ]
+          ],
+          "span_id": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "service_name": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "kubernetes.container_name": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "env": [
+            [
+              "text",
+              true,
+              false
+            ]
+          ],
+          "message": [
+            [
+              "text",
+              true,
+              false
+            ]
+          ],
+          "kubernetes.namespace_name": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "_seq_no": [
+            [
+              "_seq_no",
+              true,
+              true
+            ]
+          ],
+          "@timestamp": [
+            [
+              "date",
+              true,
+              true
+            ]
+          ],
+          "_nested_path": [
+            [
+              "_nested_path",
+              true,
+              false
+            ]
+          ],
+          "_field_names": [
+            [
+              "_field_names",
+              true,
+              false
+            ]
+          ],
+          "attributes": [
+            [
+              "flat_object",
+              true,
+              false
+            ]
+          ],
+          "kubernetes.pod_name": [
+            [
+              "keyword",
+              true,
+              true
+            ]
+          ],
+          "_source": [
+            [
+              "_source",
+              false,
+              false
+            ]
+          ],
+          "stack_trace": [
+            [
+              "text",
+              true,
+              false
+            ]
+          ],
+          "_id": [
+            [
+              "_id",
+              true,
+              true
+            ]
+          ]
+        },
+        "endpoint": "http://log.observe.io",
+        "dataset_kind": "log",
+        "model_name": "aiops.log.service"
+      }
+    },
+    {
+      "kind": "service",
+      "key": "xxl-job-admin",
+      "source": "log",
+      "fields": {
+        "service_key": "xxl-job-admin",
+        "display_name": "xxl-job-admin",
+        "service_name_log": "xxl-job-admin",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_metric": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "xxl-job-admin",
+      "errors": [],
+      "docCount": 258
+    },
+    {
+      "kind": "service",
+      "key": "yshop-auth",
+      "source": "log",
+      "fields": {
+        "service_key": "yshop-auth",
+        "display_name": "yshop-auth",
+        "service_name_log": "yshop-auth",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_metric": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-auth",
+      "errors": [],
+      "docCount": 187
+    },
+    {
+      "kind": "application",
+      "key": "cmdb:54",
+      "source": "log",
+      "idOnly": true,
+      "fields": {}
+    },
+    {
+      "kind": "service",
+      "key": "yshop-gateway",
+      "source": "log",
+      "fields": {
+        "service_key": "yshop-gateway",
+        "display_name": "yshop-gateway",
+        "service_name_log": "yshop-gateway",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_metric": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-gateway",
+      "errors": [],
+      "docCount": 16200
+    },
+    {
+      "kind": "service",
+      "key": "yshop-gen",
+      "source": "log",
+      "fields": {
+        "service_key": "yshop-gen",
+        "display_name": "yshop-gen",
+        "service_name_log": "yshop-gen",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_metric": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-gen",
+      "errors": [],
+      "docCount": 154
+    },
+    {
+      "kind": "service",
+      "key": "yshop-mall",
+      "source": "log",
+      "fields": {
+        "service_key": "yshop-mall",
+        "display_name": "yshop-mall",
+        "service_name_log": "yshop-mall",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_metric": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-mall",
+      "errors": [],
+      "docCount": 105853
+    },
+    {
+      "kind": "service",
+      "key": "yshop-monitor",
+      "source": "log",
+      "fields": {
+        "service_key": "yshop-monitor",
+        "display_name": "yshop-monitor",
+        "service_name_log": "yshop-monitor",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_metric": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-monitor",
+      "errors": [],
+      "docCount": 307
+    },
+    {
+      "kind": "service",
+      "key": "yshop-upms",
+      "source": "log",
+      "fields": {
+        "service_key": "yshop-upms",
+        "display_name": "yshop-upms",
+        "service_name_log": "yshop-upms",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_metric": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-upms",
+      "errors": [],
+      "docCount": 440
+    },
+    {
+      "kind": "service",
+      "key": "yshop-weixin",
+      "source": "log",
+      "fields": {
+        "service_key": "yshop-weixin",
+        "display_name": "yshop-weixin",
+        "service_name_log": "yshop-weixin",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_metric": "",
+        "service_name_trace": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-weixin",
+      "errors": [],
+      "docCount": 355
+    }
+  ],
+  "relations": [
+    {
+      "srcKind": "service",
+      "srcKey": "xxl-job-admin",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "log:app-log-*",
+      "source": "log",
+      "fields": {}
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-auth",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "log:app-log-*",
+      "source": "log",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-auth",
+      "source": "log",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-gateway",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "log:app-log-*",
+      "source": "log",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-gateway",
+      "source": "log",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-gen",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "log:app-log-*",
+      "source": "log",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-gen",
+      "source": "log",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-mall",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "log:app-log-*",
+      "source": "log",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-mall",
+      "source": "log",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "log:app-log-*",
+      "source": "log",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-monitor",
+      "source": "log",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-upms",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "log:app-log-*",
+      "source": "log",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-upms",
+      "source": "log",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-weixin",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "log:app-log-*",
+      "source": "log",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-weixin",
+      "source": "log",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    }
+  ],
+  "skipped": [],
+  "hints": [],
+  "errors": [],
+  "warnings": [],
+  "excluded": [],
+  "summary": {
+    "services": 8,
+    "byKind": {
+      "dataset": 1,
+      "service": 8,
+      "application": 1
+    },
+    "relations": {
+      "has_dataset": 8,
+      "contains": 7
+    },
+    "excluded": 0
+  }
+}

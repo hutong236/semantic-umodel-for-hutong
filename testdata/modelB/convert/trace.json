@@ -1,0 +1,785 @@
+{
+  "source": "trace",
+  "observedAt": 1798473797,
+  "entities": [
+    {
+      "kind": "dataset",
+      "key": "trace:service-traces",
+      "source": "trace",
+      "fields": {
+        "display_name": "service-traces",
+        "dataset_kind": "trace",
+        "model_name": "aiops.trace.service",
+        "endpoint": "http://jaeger.observe.io"
+      }
+    },
+    {
+      "kind": "service",
+      "key": "yshop-mall",
+      "source": "trace",
+      "fields": {
+        "service_key": "yshop-mall",
+        "display_name": "yshop-mall",
+        "service_name_trace": "yshop-mall",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_metric": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-mall",
+      "errors": []
+    },
+    {
+      "kind": "application",
+      "key": "cmdb:54",
+      "source": "trace",
+      "idOnly": true,
+      "fields": {}
+    },
+    {
+      "kind": "service",
+      "key": "yshop-xxljob",
+      "source": "trace",
+      "fields": {
+        "service_key": "yshop-xxljob",
+        "display_name": "yshop-xxljob",
+        "service_name_trace": "yshop-xxljob",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_metric": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-xxljob",
+      "errors": []
+    },
+    {
+      "kind": "service",
+      "key": "yshop-weixin",
+      "source": "trace",
+      "fields": {
+        "service_key": "yshop-weixin",
+        "display_name": "yshop-weixin",
+        "service_name_trace": "yshop-weixin",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_metric": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-weixin",
+      "errors": []
+    },
+    {
+      "kind": "service",
+      "key": "yshop-umps",
+      "source": "trace",
+      "fields": {
+        "service_key": "yshop-umps",
+        "display_name": "yshop-umps",
+        "service_name_trace": "yshop-umps",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_metric": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-umps",
+      "errors": []
+    },
+    {
+      "kind": "service",
+      "key": "yshop-auth",
+      "source": "trace",
+      "fields": {
+        "service_key": "yshop-auth",
+        "display_name": "yshop-auth",
+        "service_name_trace": "yshop-auth",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_metric": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-auth",
+      "errors": []
+    },
+    {
+      "kind": "service",
+      "key": "yshop-gateway",
+      "source": "trace",
+      "fields": {
+        "service_key": "yshop-gateway",
+        "display_name": "yshop-gateway",
+        "service_name_trace": "yshop-gateway",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_metric": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-gateway",
+      "errors": []
+    },
+    {
+      "kind": "service",
+      "key": "yshop-gen",
+      "source": "trace",
+      "fields": {
+        "service_key": "yshop-gen",
+        "display_name": "yshop-gen",
+        "service_name_trace": "yshop-gen",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_metric": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-gen",
+      "errors": []
+    },
+    {
+      "kind": "service",
+      "key": "yshop-monitor",
+      "source": "trace",
+      "fields": {
+        "service_key": "yshop-monitor",
+        "display_name": "yshop-monitor",
+        "service_name_trace": "yshop-monitor",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_metric": "",
+        "service_name_alert": ""
+      },
+      "rawName": "yshop-monitor",
+      "errors": []
+    },
+    {
+      "kind": "service",
+      "key": "spring-petclinic",
+      "source": "trace",
+      "fields": {
+        "service_key": "spring-petclinic",
+        "display_name": "spring-petclinic",
+        "service_name_trace": "spring-petclinic",
+        "cmdb_id": "",
+        "owner": "",
+        "status": "",
+        "department": "",
+        "version": "",
+        "identity_status": "",
+        "service_name_log": "",
+        "service_name_metric": "",
+        "service_name_alert": ""
+      },
+      "rawName": "spring-petclinic",
+      "errors": []
+    }
+  ],
+  "relations": [
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-mall",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "trace:service-traces",
+      "source": "trace",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-mall",
+      "source": "trace",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-xxljob",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "trace:service-traces",
+      "source": "trace",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-xxljob",
+      "source": "trace",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-weixin",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "trace:service-traces",
+      "source": "trace",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-weixin",
+      "source": "trace",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-umps",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "trace:service-traces",
+      "source": "trace",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-umps",
+      "source": "trace",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-auth",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "trace:service-traces",
+      "source": "trace",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-auth",
+      "source": "trace",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-gateway",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "trace:service-traces",
+      "source": "trace",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-gateway",
+      "source": "trace",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-gen",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "trace:service-traces",
+      "source": "trace",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-gen",
+      "source": "trace",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "trace:service-traces",
+      "source": "trace",
+      "fields": {}
+    },
+    {
+      "srcKind": "application",
+      "srcKey": "cmdb:54",
+      "type": "contains",
+      "dstKind": "service",
+      "dstKey": "yshop-monitor",
+      "source": "trace",
+      "fields": {
+        "evidence_kind": "configured_application_membership"
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "spring-petclinic",
+      "type": "has_dataset",
+      "dstKind": "dataset",
+      "dstKey": "trace:service-traces",
+      "source": "trace",
+      "fields": {}
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "calls",
+      "dstKind": "service",
+      "dstKey": "yshop-mall",
+      "source": "trace",
+      "fields": {
+        "call_count": 6,
+        "evidence_kind": "span_parent_child",
+        "window_start": 1798387397,
+        "window_end": 1798473797,
+        "sampled": true,
+        "interaction_kind": "health_check",
+        "health_check_count": 6,
+        "evidence_trace_ids": [
+          "2f8e165e0af62b51f8871578071f731a",
+          "fa4be5615a957b115a6edc8de7ac8ef2",
+          "402aaa852b2d5030249ead485995d3cd",
+          "579ecd8abb02c492caaaca9cbdf748f4"
+        ],
+        "evidence_routes": [
+          "/actuator/health",
+          "/actuator/info"
+        ],
+        "last_interaction_time": 1798473779
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "calls",
+      "dstKind": "service",
+      "dstKey": "yshop-xxljob",
+      "source": "trace",
+      "fields": {
+        "call_count": 3,
+        "evidence_kind": "span_parent_child",
+        "window_start": 1798387397,
+        "window_end": 1798473797,
+        "sampled": true,
+        "interaction_kind": "health_check",
+        "health_check_count": 3,
+        "evidence_trace_ids": [
+          "a485a9cf43b83fe998a83011d282a151",
+          "f275e28984e3929bdb7ac6db3aa65c2c"
+        ],
+        "evidence_routes": [
+          "/xxl-job-admin/actuator/health"
+        ],
+        "last_interaction_time": 1798473779
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "calls",
+      "dstKind": "service",
+      "dstKey": "yshop-weixin",
+      "source": "trace",
+      "fields": {
+        "call_count": 13,
+        "evidence_kind": "span_parent_child",
+        "window_start": 1798387397,
+        "window_end": 1798473797,
+        "sampled": true,
+        "interaction_kind": "health_check",
+        "health_check_count": 13,
+        "evidence_trace_ids": [
+          "f914c13aca6288f3d8d0baa2f7b181a1",
+          "3f2a890e91acb7bf4c5bb5c9d5541653",
+          "957efc9465486f28277a8eb845b79e84",
+          "4fc9fe282f914d1515d8789d150688b3",
+          "fe297f652f98881324bcad2001666813"
+        ],
+        "evidence_routes": [
+          "/actuator/health",
+          "/actuator/info"
+        ],
+        "last_interaction_time": 1798473779
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "calls",
+      "dstKind": "service",
+      "dstKey": "yshop-umps",
+      "source": "trace",
+      "fields": {
+        "call_count": 16,
+        "evidence_kind": "span_parent_child",
+        "window_start": 1798387397,
+        "window_end": 1798473797,
+        "sampled": true,
+        "interaction_kind": "health_check",
+        "health_check_count": 16,
+        "evidence_trace_ids": [
+          "8f84dee55a07410d0414dac56f61d692",
+          "6e28e5a1d45cb81f3b505e61e31a2862",
+          "3e061eae74728c2690036050864d7d80",
+          "087a25f5225ef6fd8109bbf9fc475fb1",
+          "3f9bbfc26ffc4d73124a878579aafcaa"
+        ],
+        "evidence_routes": [
+          "/actuator/health",
+          "/actuator/info"
+        ],
+        "last_interaction_time": 1798473789
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "calls",
+      "dstKind": "service",
+      "dstKey": "yshop-auth",
+      "source": "trace",
+      "fields": {
+        "call_count": 14,
+        "evidence_kind": "span_parent_child",
+        "window_start": 1798387397,
+        "window_end": 1798473797,
+        "sampled": true,
+        "interaction_kind": "health_check",
+        "health_check_count": 14,
+        "evidence_trace_ids": [
+          "9c060019b9fd1324be0d59878ef5aa4d",
+          "c325b28414f6005c0fd57321a909cd1d",
+          "5f70ca40613160f9c7b4f338084166af",
+          "115b084fcb5fa8ee10fe88942b1837e2",
+          "4bae9bb4c34299e14ecd7c6ba509b237"
+        ],
+        "evidence_routes": [
+          "/actuator/health",
+          "/actuator/info"
+        ],
+        "last_interaction_time": 1798473779
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "calls",
+      "dstKind": "service",
+      "dstKey": "yshop-gateway",
+      "source": "trace",
+      "fields": {
+        "call_count": 7,
+        "evidence_kind": "span_parent_child",
+        "window_start": 1798387397,
+        "window_end": 1798473797,
+        "sampled": true,
+        "interaction_kind": "health_check",
+        "health_check_count": 7,
+        "evidence_trace_ids": [
+          "c83584520151c5594ad6969c0cac775f",
+          "6e37af3d10a85a291b825e258a74af65",
+          "4bbc8d0aa43ff329e175bbb2b8207b62",
+          "4e5902373185d33146860a16f35c2016"
+        ],
+        "evidence_routes": [
+          "/actuator/info",
+          "/actuator/health"
+        ],
+        "last_interaction_time": 1798473789
+      }
+    },
+    {
+      "srcKind": "service",
+      "srcKey": "yshop-monitor",
+      "type": "calls",
+      "dstKind": "service",
+      "dstKey": "yshop-gen",
+      "source": "trace",
+      "fields": {
+        "call_count": 13,
+        "evidence_kind": "span_parent_child",
+        "window_start": 1798387397,
+        "window_end": 1798473797,
+        "sampled": true,
+        "interaction_kind": "health_check",
+        "health_check_count": 13,
+        "evidence_trace_ids": [
+          "8fe25e84eaf9a4ab408b42483110aeba",
+          "cc2588faddb6febc3bd9256104eb6c00",
+          "4caf358778742819a1baea33b966a304",
+          "ada19d52cb61e58490ec94fdd12fecea",
+          "15a414c66f441cf9fee2d93d44dd7c2d"
+        ],
+        "evidence_routes": [
+          "/actuator/health",
+          "/actuator/info"
+        ],
+        "last_interaction_time": 1798473779
+      }
+    }
+  ],
+  "skipped": [],
+  "hints": [
+    {
+      "level": "hint",
+      "type": "fallback",
+      "object": "依赖聚合",
+      "text": "依赖聚合为空，调用关系由采样的 trace 推导"
+    },
+    {
+      "level": "hint",
+      "type": "limit",
+      "object": "yshop-mall",
+      "text": "yshop-mall 的采样达到上限 100 条，拓扑可能不完整"
+    },
+    {
+      "level": "hint",
+      "type": "limit",
+      "object": "yshop-xxljob",
+      "text": "yshop-xxljob 的采样达到上限 100 条，拓扑可能不完整"
+    },
+    {
+      "level": "hint",
+      "type": "limit",
+      "object": "yshop-weixin",
+      "text": "yshop-weixin 的采样达到上限 100 条，拓扑可能不完整"
+    },
+    {
+      "level": "hint",
+      "type": "limit",
+      "object": "yshop-umps",
+      "text": "yshop-umps 的采样达到上限 100 条，拓扑可能不完整"
+    },
+    {
+      "level": "hint",
+      "type": "limit",
+      "object": "yshop-auth",
+      "text": "yshop-auth 的采样达到上限 100 条，拓扑可能不完整"
+    },
+    {
+      "level": "hint",
+      "type": "limit",
+      "object": "yshop-gateway",
+      "text": "yshop-gateway 的采样达到上限 100 条，拓扑可能不完整"
+    },
+    {
+      "level": "hint",
+      "type": "limit",
+      "object": "yshop-gen",
+      "text": "yshop-gen 的采样达到上限 100 条，拓扑可能不完整"
+    },
+    {
+      "level": "hint",
+      "type": "limit",
+      "object": "yshop-monitor",
+      "text": "yshop-monitor 的采样达到上限 100 条，拓扑可能不完整"
+    },
+    {
+      "level": "hint",
+      "type": "all-health",
+      "object": "调用关系",
+      "text": "推导出的调用关系全部是健康检查，业务依赖没有被验证"
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "excluded": [
+    "jaeger"
+  ],
+  "edges": [
+    {
+      "src": "yshop-monitor",
+      "dst": "yshop-mall",
+      "count": 6,
+      "health": 6,
+      "routes": [
+        "/actuator/health",
+        "/actuator/info"
+      ],
+      "last": 1798473779,
+      "evidence": [
+        "2f8e165e0af62b51f8871578071f731a",
+        "fa4be5615a957b115a6edc8de7ac8ef2",
+        "402aaa852b2d5030249ead485995d3cd",
+        "579ecd8abb02c492caaaca9cbdf748f4"
+      ]
+    },
+    {
+      "src": "yshop-monitor",
+      "dst": "yshop-xxljob",
+      "count": 3,
+      "health": 3,
+      "routes": [
+        "/xxl-job-admin/actuator/health"
+      ],
+      "last": 1798473779,
+      "evidence": [
+        "a485a9cf43b83fe998a83011d282a151",
+        "f275e28984e3929bdb7ac6db3aa65c2c"
+      ]
+    },
+    {
+      "src": "yshop-monitor",
+      "dst": "yshop-weixin",
+      "count": 13,
+      "health": 13,
+      "routes": [
+        "/actuator/health",
+        "/actuator/info"
+      ],
+      "last": 1798473779,
+      "evidence": [
+        "f914c13aca6288f3d8d0baa2f7b181a1",
+        "3f2a890e91acb7bf4c5bb5c9d5541653",
+        "957efc9465486f28277a8eb845b79e84",
+        "4fc9fe282f914d1515d8789d150688b3",
+        "fe297f652f98881324bcad2001666813"
+      ]
+    },
+    {
+      "src": "yshop-monitor",
+      "dst": "yshop-umps",
+      "count": 16,
+      "health": 16,
+      "routes": [
+        "/actuator/health",
+        "/actuator/info"
+      ],
+      "last": 1798473789,
+      "evidence": [
+        "8f84dee55a07410d0414dac56f61d692",
+        "6e28e5a1d45cb81f3b505e61e31a2862",
+        "3e061eae74728c2690036050864d7d80",
+        "087a25f5225ef6fd8109bbf9fc475fb1",
+        "3f9bbfc26ffc4d73124a878579aafcaa"
+      ]
+    },
+    {
+      "src": "yshop-monitor",
+      "dst": "yshop-auth",
+      "count": 14,
+      "health": 14,
+      "routes": [
+        "/actuator/health",
+        "/actuator/info"
+      ],
+      "last": 1798473779,
+      "evidence": [
+        "9c060019b9fd1324be0d59878ef5aa4d",
+        "c325b28414f6005c0fd57321a909cd1d",
+        "5f70ca40613160f9c7b4f338084166af",
+        "115b084fcb5fa8ee10fe88942b1837e2",
+        "4bae9bb4c34299e14ecd7c6ba509b237"
+      ]
+    },
+    {
+      "src": "yshop-monitor",
+      "dst": "yshop-gateway",
+      "count": 7,
+      "health": 7,
+      "routes": [
+        "/actuator/info",
+        "/actuator/health"
+      ],
+      "last": 1798473789,
+      "evidence": [
+        "c83584520151c5594ad6969c0cac775f",
+        "6e37af3d10a85a291b825e258a74af65",
+        "4bbc8d0aa43ff329e175bbb2b8207b62",
+        "4e5902373185d33146860a16f35c2016"
+      ]
+    },
+    {
+      "src": "yshop-monitor",
+      "dst": "yshop-gen",
+      "count": 13,
+      "health": 13,
+      "routes": [
+        "/actuator/health",
+        "/actuator/info"
+      ],
+      "last": 1798473779,
+      "evidence": [
+        "8fe25e84eaf9a4ab408b42483110aeba",
+        "cc2588faddb6febc3bd9256104eb6c00",
+        "4caf358778742819a1baea33b966a304",
+        "ada19d52cb61e58490ec94fdd12fecea",
+        "15a414c66f441cf9fee2d93d44dd7c2d"
+      ]
+    }
+  ],
+  "summary": {
+    "services": 9,
+    "byKind": {
+      "dataset": 1,
+      "service": 9,
+      "application": 1
+    },
+    "relations": {
+      "has_dataset": 9,
+      "contains": 8,
+      "calls": 7
+    },
+    "excluded": 1
+  }
+}

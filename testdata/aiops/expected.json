@@ -1,0 +1,103 @@
+{
+  "sample": "default",
+  "collected_at": 1798473797,
+  "workspace": "ymall-test",
+  "environment": "prod",
+  "domain": "aiops",
+  "model": "aiops",
+  "documents": [
+    "docs/development/04-roadmap.md 第 1 节（C-01、L-01、M-01、T-01、A-01、F-01、F-11）",
+    "docs/product/acceptance-scenarios.md"
+  ],
+  "convert": {
+    "cmdb": {
+      "entities": 7,
+      "relations": 7,
+      "skipped": 1,
+      "ref": "C-01"
+    },
+    "log": {
+      "input_buckets": 8,
+      "entities": 10,
+      "relations": 15,
+      "ref": "L-01"
+    },
+    "metric": {
+      "input_rows": 63,
+      "entities": 11,
+      "relations": 18,
+      "model_elements": 1,
+      "metrics_in_element": 7,
+      "ref": "M-01"
+    },
+    "trace": {
+      "entities": 11,
+      "relations": 24,
+      "calls": 7,
+      "ref": "T-01"
+    },
+    "alert": {
+      "input_events": 1056,
+      "episodes": 533,
+      "services": 2,
+      "entities": 535,
+      "relations": 523,
+      "ref": "A-01"
+    }
+  },
+  "graph": {
+    "entities": 557,
+    "relations": 573,
+    "dangling": 0,
+    "ref": "F-01",
+    "entities_by_kind": {
+      "application": 1,
+      "service": 14,
+      "resource": 6,
+      "dataset": 3,
+      "alert": 533
+    },
+    "relations_by_type": {
+      "contains": 10,
+      "runs_on": 6,
+      "belongs_to": 1,
+      "has_dataset": 26,
+      "calls": 7,
+      "affects": 523
+    }
+  },
+  "reachability": {
+    "application": "电子商城",
+    "contains_services": 10,
+    "reachable_datasets": 3,
+    "reachable_alerts": 0,
+    "ref": "F-11 默认样本"
+  },
+  "a01": {
+    "ref": "docs/development/04-roadmap.md 第 1 节 A-01、docs/product/acceptance-scenarios.md",
+    "sets": [
+      {
+        "name": "固定快照",
+        "input": "testdata/snapshot/alert.json",
+        "input_available": true,
+        "events": 1056,
+        "episodes": 533,
+        "services": 2,
+        "entities": 535,
+        "relations": 523
+      },
+      {
+        "name": "12-28 夜莺 30 天历史实测",
+        "input": null,
+        "input_available": false,
+        "fill_at": "M4d",
+        "note": "原始事件未逐条落盘；M4d 从授权测试环境只读重采或由参考工程重跑生成后再补输入",
+        "events": 1058,
+        "episodes": 534,
+        "services": 2,
+        "entities": 536,
+        "relations": 524
+      }
+    ]
+  }
+}
