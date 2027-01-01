@@ -5,6 +5,13 @@ export type ApiPaths = paths
 
 export const API_BASE = '/api/v1'
 
+/** 每次独立确认生成新幂等键（03-api.md 第 1 节：异步提交必须携带）。 */
+export function newIdempotencyKey(): string {
+  const c = globalThis.crypto as Crypto | undefined
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID()
+  return `idem-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`
+}
+
 /** 平台错误信封（03-api.md 第 5 节）。 */
 export class ApiError extends Error {
   readonly status: number

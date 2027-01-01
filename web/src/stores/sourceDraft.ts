@@ -31,12 +31,14 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
     targetId: '',
     workspace: '',
     environment: '',
+    targetRevision: 0,
     targetsLoaded: false,
     bootstrapError: '',
 
     // 发现：连接。
     connection: null as ConnectionDTO | null,
     connectionConfigured: false,
+    connectionETag: '',
     credential: { configured: false } as CredentialStatusDTO,
 
     // 发现：快照（null = 未成功采集过）。
@@ -122,6 +124,7 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
         this.targetId = active.id
         this.workspace = active.workspace
         this.environment = active.environment
+        this.targetRevision = active.revision
         this.targetsLoaded = true
         await Promise.allSettled([
           this.loadConnection(),
@@ -139,10 +142,13 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
 
     async loadConnection(): Promise<void> {
       try {
-        this.connection = await client.get<ConnectionDTO>(`/targets/${this.targetId}/sources/${SOURCE}/connection`)
+        const { data, etag } = await getWithETag<ConnectionDTO>(`/targets/${this.targetId}/sources/${SOURCE}/connection`)
+        this.connection = data
+        this.connectionETag = etag ?? `"${this.targetRevision}"`
         this.connectionConfigured = true
       } catch {
         this.connection = null
+        this.connectionETag = ''
         this.connectionConfigured = false
       }
     },
