@@ -128,6 +128,8 @@ async function pollTrial(): Promise<void> {
 
 async function loadTrialResults(runId: string): Promise<void> {
   resultsLoading.value = true
+  // 触顶警示按本轮取并值：开始时复位，entities/relations 并发读取各自累积（不互相覆盖）。
+  resultsTruncated.value = false
   try {
     const [entityItems, relationItems, issueItems] = await Promise.all([
       fetchResults(runId, 'entities'),
@@ -161,7 +163,8 @@ async function fetchResults(runId: string, part: 'entities' | 'relations'): Prom
     cursor = result.next_cursor
     truncated = true
   }
-  resultsTruncated.value = truncated
+  // 与 CollectView 同口径：累积置位——并发分片任一触顶即警示，后完成的一方不覆盖先完成的。
+  resultsTruncated.value = resultsTruncated.value || truncated
   return items
 }
 
@@ -238,7 +241,8 @@ function copyEntitiesJson(): void {
 }
 
 function copyRelationsJson(): void {
-  void copyJson(relationJson.value, 'payload-json')
+  // 降级选中独立的关系 JSON 块（payload-json 是实体+关系合并块，选中它会带上实体部分）。
+  void copyJson(relationJson.value, 'relations-json')
 }
 
 function downloadJson(): void {
@@ -460,6 +464,8 @@ onMounted(async () => {
           <el-button size="small" data-testid="payload-download" @click="downloadJson">下载 JSON 文件</el-button>
         </div>
         <pre id="payload-json" class="json-block" data-testid="payload-json">{{ payloadJson }}</pre>
+        <h5>关系 JSON</h5>
+        <pre id="relations-json" class="json-block" data-testid="payload-relations-json">{{ relationJson }}</pre>
         <el-collapse class="payload-help">
           <el-collapse-item title="查看记录里每个键的含义" name="keys" data-testid="payload-keys-help">
             <dl class="key-help">

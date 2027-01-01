@@ -575,7 +575,11 @@ function loadRowsForKind(kind: string): Promise<Record<string, unknown>[]> {
   return Promise.resolve(kindRows.value[kind] ?? [])
 }
 
-/** loadAll 稳定引用：computed 缓存函数本体，仅页签切换时才更换引用（避免每次渲染冗余 reload）。 */
+/**
+ * loadAll 稳定引用：外层 getter 无响应式依赖（activeKindDef 在调用时才读取），computed
+ * 只求值一次、引用恒定，不会触发 CatalogTable 的 loadAll watch 重复 reload；页签切换时
+ * 由模板上的 `:key="activeKindDef.kind"` 重挂载表格，经 watch immediate 重新取数。
+ */
 const loadActiveRows = computed(() => () => loadRowsForKind(activeKindDef.value.kind))
 
 /** reloadKey：记录异步加载完成后触发表格重新取数。 */

@@ -163,4 +163,26 @@ describe('输入页', () => {
     expect(alert.exists()).toBe(true)
     expect(alert.text()).toContain('数据超过读取上限，仅显示部分数据')
   })
+
+  it('仅 entities 触顶时警示仍在（并发读取累积置位，后完成的 relations 不覆盖标记）', async () => {
+    let relationsPages = 0
+    stub = stubFetch([
+      { method: 'GET', url: 'runs/tr-1/results', respond: (call) => {
+        if (call.url.includes('part=relations')) {
+          // 与 entities 同轮数（20 页）：前 19 页带游标、末页正常取完（不触顶）。
+          relationsPages += 1
+          return relationsPages >= 20
+            ? jsonResponse(200, { items: [{ __relation_type__: 'belongs_to', __src_entity_id__: 'a', __dest_entity_id__: 'b' }], planned: true })
+            : jsonResponse(200, { items: [], planned: true, next_cursor: 'next' })
+        }
+        // entities 每页都带游标：触顶（20 页上限）。
+        return jsonResponse(200, { items: [{ __entity_type__: 'aiops.application', __entity_id__: 'e-1' }], planned: true, next_cursor: 'next' })
+      } },
+      ...m2Routes(),
+    ])
+    const { wrapper } = await mountInput()
+    await flushPromises()
+    // entities 触顶、relations 正常取完：累积置位保证警示不被后完成的 relations 覆盖为 false。
+    expect(wrapper.find('[data-testid="results-truncated"]').exists()).toBe(true)
+  })
 })

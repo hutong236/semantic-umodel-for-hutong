@@ -676,18 +676,28 @@ const previewEntityBreakdown = computed(() => {
 })
 
 /**
- * 关系候选（cmdb-ui.md 4.4 顶部汇总）：按当前草稿在客户端计算——
- * 关系类型已映射且端点组合合法、两端设备都在采集勾选范围内。零后端变更。
+ * 关系候选（cmdb-ui.md 4.4 顶部汇总）：按当前草稿在客户端逐对计算，口径对齐后端
+ * convert.go convertRelations 跳过规则——关系类型已映射；两端设备都在采集勾选范围内
+ * 且都参与转换（「不转换」端点不产生实体候选，关系随之跳过）；该设备对的实体类型组合
+ * 是模型里该关系类型的合法端点（isLegalPair 语义，逐对校验而非仅类型级合法）。零后端变更。
  */
 const relationCandidateCount = computed(() => {
   const mapped = new Map((draft.mapping?.relations ?? []).filter((r) => r.type !== '').map((r) => [r.from, r.type]))
   const chosen = new Set(draft.selectionIds.length > 0 ? draft.selectionIds : draft.savedSelectionIds)
-  const legalTypes = new Set(model.value.links.map((l) => l.type))
+  const kindOfDevice = new Map<number, string>()
+  for (const device of devices.value) kindOfDevice.set(Number(deviceText(device, 'id')), entityTypeOfDevice(device))
   let n = 0
   for (const rel of relations.value) {
     const type = mapped.get(String(rel['relation_type'] ?? ''))
-    if (!type || !legalTypes.has(type)) continue
-    if (!chosen.has(Number(rel['source_device_id'])) || !chosen.has(Number(rel['target_device_id']))) continue
+    if (!type) continue
+    const src = Number(rel['source_device_id'])
+    const dst = Number(rel['target_device_id'])
+    if (!chosen.has(src) || !chosen.has(dst)) continue
+    const srcKind = kindOfDevice.get(src)
+    const dstKind = kindOfDevice.get(dst)
+    // 「不转换」（空类型）或不在已加载记录里的端点不产生实体候选。
+    if (!srcKind || !dstKind) continue
+    if (!model.value.links.some((l) => l.type === type && shortOf(l.src) === srcKind && shortOf(l.dst) === dstKind)) continue
     n += 1
   }
   return n

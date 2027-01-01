@@ -175,4 +175,28 @@ describe('映射配置页', () => {
     expect(alert.exists()).toBe(true)
     expect(alert.text()).toContain('数据超过读取上限')
   })
+
+  it('关系候选逐对校验：「不转换」端点与端点组合不合法的设备对不计入', async () => {
+    stub = stubFetch([...m2Routes()])
+    const { wrapper } = await mountMapping()
+    const counts = (): string => wrapper.find('[data-testid="preview-counts"]').text()
+    // 基线：contains→contains 已映射，但关系 118 的终点 59 不在采集勾选范围（[54]）→ 不计入。
+    expect(counts()).toContain('关系候选 0')
+    const draft = useSourceDraftStore()
+    // 两端都勾选后逐对校验：54（应用）→ 59（资源）不是 contains 的合法端点组合
+    // （模型里 contains 只有 应用→服务），类型级合法不应多计 → 仍 0。
+    draft.selectionIds = [54, 59]
+    await flushPromises()
+    expect(counts()).toContain('关系候选 0')
+    // 映射改为 runs_on：应用→资源是模型里 runs_on 的合法组合 → 计入 1。
+    const rel = draft.mapping?.relations.find((r) => r.from === 'contains')
+    if (rel) rel.type = 'runs_on'
+    await flushPromises()
+    expect(counts()).toContain('关系候选 1')
+    // 默认行改「不转换」：59 不产生实体候选，关系随之跳过 → 回落 0。
+    const dflt = draft.mapping?.entities.find((e) => e.record === '*')
+    if (dflt) dflt.entityType = ''
+    await flushPromises()
+    expect(counts()).toContain('关系候选 0')
+  })
 })

@@ -204,24 +204,24 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
       }
     },
 
-  async loadLatestTrial(): Promise<void> {
-    try {
-      const data = await client.get<{ items: RunDTO[] }>(`/targets/${this.targetId}/runs`, { kind: 'trial', limit: 1 })
-      this.latestTrial = data.items[0] ?? null
-    } catch {
-      this.latestTrial = null
-    }
-  },
+    async loadLatestTrial(): Promise<void> {
+      try {
+        const data = await client.get<{ items: RunDTO[] }>(`/targets/${this.targetId}/runs`, { kind: 'trial', limit: 1 })
+        this.latestTrial = data.items[0] ?? null
+      } catch {
+        this.latestTrial = null
+      }
+    },
 
-  /** 最近一次采集 run（发现页页头「上次采集用时」取 started_at→finished_at）。 */
-  async loadLastCollect(): Promise<void> {
-    try {
-      const data = await client.get<{ items: RunDTO[] }>(`/targets/${this.targetId}/runs`, { kind: 'collection', limit: 1 })
-      this.lastCollect = data.items[0] ?? null
-    } catch {
-      this.lastCollect = null
-    }
-  },
+    /** 最近一次采集 run（发现页页头「上次采集用时」：最近一条 collection run，succeeded 才显示用时）。 */
+    async loadLastCollect(): Promise<void> {
+      try {
+        const data = await client.get<{ items: RunDTO[] }>(`/targets/${this.targetId}/runs`, { kind: 'collection', limit: 1 })
+        this.lastCollect = data.items[0] ?? null
+      } catch {
+        this.lastCollect = null
+      }
+    },
 
     markSelectionSaved(revision: number, ids: number[]): void {
       this.selectionETag = `"${revision}"`
