@@ -82,31 +82,67 @@ export interface RecordsPageDTO {
   next_cursor?: string
 }
 
-/** uModel 模型（GET P/model）。 */
+/** uModel 模型（GET P/model）。document 为查询响应完整副本（elements 提取见 modelElements）。 */
 export interface ModelDTO {
   fingerprint: string
   compatibility: string
   read_at: string
   cached: boolean
   document: {
-    entity_sets?: ModelEntitySetDTO[]
-    entity_set_links?: ModelLinkDTO[]
+    data?: ModelElementDTO[]
+    items?: ModelElementDTO[]
+    elements?: ModelElementDTO[]
+    result?: ModelElementDTO[]
     [key: string]: unknown
   }
 }
 
-export interface ModelEntitySetDTO {
-  name?: string
-  entity_set?: string
+export interface ModelElementDTO {
+  name: string
+  kind: string
   label?: string
+  fields?: { name: string; label?: string; type?: string }[]
+  src?: string
+  dst?: string
+  relation_type?: string
   [key: string]: unknown
 }
 
-export interface ModelLinkDTO {
-  relation_type?: string
-  src?: string
-  dst?: string
-  [key: string]: unknown
+/** 实体集/关系元素的客户端解析（与 internal/model.ParseQueryResponse 同口径）。 */
+export interface ParsedModel {
+  entitySets: { name: string; short: string; label: string; fields: { name: string; label: string; type: string }[] }[]
+  links: { name: string; type: string; src: string; dst: string }[]
+}
+
+/** 由模型副本 document 提取元素列表（data/items/elements/result 顺序兜底）。 */
+export function modelElements(model: ModelDTO | null): ModelElementDTO[] {
+  const doc = model?.document
+  if (!doc) return []
+  for (const key of ['data', 'items', 'elements', 'result'] as const) {
+    const value = doc[key]
+    if (Array.isArray(value)) return value as ModelElementDTO[]
+  }
+  return []
+}
+
+export function parseModel(model: ModelDTO | null): ParsedModel {
+  const entitySets: ParsedModel['entitySets'] = []
+  const links: ParsedModel['links'] = []
+  for (const el of modelElements(model)) {
+    if (el.kind === 'entity_set') {
+      const name = el.name ?? ''
+      const short = name.startsWith('aiops.') ? name.slice('aiops.'.length) : name
+      entitySets.push({
+        name,
+        short,
+        label: el.label ?? short,
+        fields: (el.fields ?? []).map((f) => ({ name: f.name, label: f.label ?? f.name, type: f.type ?? '' })),
+      })
+    } else if (el.kind === 'entity_set_link') {
+      links.push({ name: el.name ?? '', type: el.relation_type ?? '', src: el.src ?? '', dst: el.dst ?? '' })
+    }
+  }
+  return { entitySets, links }
 }
 
 /** 预览（POST S/preview）。 */
