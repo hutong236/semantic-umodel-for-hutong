@@ -190,7 +190,10 @@ export function installMockApi(page: Page, overrides: Partial<MockState> = {}): 
       state.sessionValid = false
       return json(204, {})
     }
-    if (state.expireNext) {
+    // expireNext 只作用于「目标请求」：排除发现页 onMounted 的尾部 records 预取——
+    // 该请求若在置位后恰好到达，会抢先消耗 401 使 SourceLayout 卸载、导航元素消失
+    // （session.spec 曾经 flaky 的根因）。用例语义不变：导航后的首个业务请求吃到 401。
+    if (state.expireNext && !path.endsWith('/records')) {
       state.expireNext = false
       return fail(401, 'LOGIN_REQUIRED', '会话已过期')
     }
