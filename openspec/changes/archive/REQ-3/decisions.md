@@ -32,13 +32,13 @@ CMDB 原始响应形状同理（testdata/README.md 已知缺口）：mock 按 cm
 1. **试算参与快照冻结进 T1**：`runs.context` 受 `run_frozen` 触发器保护不可回填，因此试算在 T1 即读取各来源 current 快照并把 snapshot_id/generation 冻结进 context（确认入口据此判定 F-04 三失效）。试算无可用快照在准入即拒绝（422）。
 2. **试算阻断错误的终态**：缺 app_code 的试算终态为 succeeded、`summary.eligible=false`、`errors=1`（试算只报告不写入）；正式任务同数据在转换阶段失败（CONVERSION_FAILED，write_state=none）。确认入口对 `eligible=false` 返回 409 TRIAL_STALE。
 3. **幂等重放返回形态**：同键同内容重放返回首次受理的运行行（status 为受理时的 queued/首次终态前状态），API 层包装为 202 Accepted DTO；同键不同内容 409 KEY_REUSED。
-4. **审计写入时机**：M1 的 audit.Recorder 自持事务，T1 事务内的受理审计在事务提交后补记（与 02-database.md 第 3 节 T1 描述略有出入，避免嵌套事务；后续如需原子可改为 InsertAuditTx）。
+4. **审计写入时机（返工第 2 轮修正）**：受理审计（action=run.trial/run.sync/run.collect，outcome=accepted）经 `storage.InsertAuditTx` 在 T1 事务内与 runs 插入原子生效，与 02-database.md 第 3 节 T1 描述一致；业务事务外的审计（失败、配置保存等）仍由 audit.Recorder 自持事务补记。
 5. **同步批次内容重建**：write_batches 只存摘要与计划数（DDL），T4 发送时从 run_outputs 的 graph 产物按计划切分重建批次记录，并以 planned 数与回执 accepted 数交叉核对，不一致判 unknown。
 6. **动态模型元素**：M2a 无指标来源，Submit 顺序为实体批 → 关系批（无 elements 提交）；umodel-writer 规格的「validate/elements」场景按「无动态元素时不发送 elements 请求」执行（Gate A 已知风险 3 的最小子集口径）。
 7. **派生关系（application contains service）**：默认配置携带规则形状（model-adaptation §4），M2a Compose 不执行派生关系（M3 落地）；C-01 固定样本不受影响（CMDB 无服务设备）。
 8. **httpclient 写语义**：POST 不自动重试（写不可重试）；GET 对网络错误与 429/5xx 按退避重试至 retries 次；重试耗尽仍为 5xx 时显式报错。
 9. **归属变化提示（D5）**：需要上一轮成功图比对，M2a 的 Convert 未实现 hints（协议字段位已留），登记 M3/M5 与差异计算一并落地。
-10. **quality_issues / run_reviews / versions/restore / quality / storage / overview** 等端点未在 M2a 实现（03-api.md 中属 M3/M5 交付范围），路由未注册，主规格无对应能力要求。
+10. **quality_issues / run_reviews / versions/restore / quality / storage / overview / targets/{id}/composition** 等端点未在 M2a 实现（03-api.md 中属 M3/M5 交付范围），路由未注册，主规格无对应能力要求。
 
 ## 4. M2b 登记项（显式登记，不在本单交付）
 
@@ -80,3 +80,53 @@ Tester#1 黑盒实测发现两个实现缺陷（单测因类型同源未拦截�
 3. mapping.ValidateRules 告警路径：`TestValidateRulesWarnings`（internal/mapping/validate_test.go）——缺 field_values 前缀、根字段带前缀、通用字段裸写、空前缀、未知路径、业务键模板占位符越界六类告警均不阻断；`TestValidateRulesErrors` 覆盖未知实体类型、关系类型不在模型、关系属性占位符越界三类阻断；`TestValidateRulesCleanRulesPass` 为零问题对照。
 4. runner 级 unknown 批次：`TestCMDBRelationsBatchUnknown`（internal/jobs/cmdb_test.go）——关系批 sending 后断连 → run 终态 unknown/write_state=unknown/WRITE_UNKNOWN、批次落 unknown、failed_seq=2、relations:write 仅发出一次（不自动重发）、基线不动。
 5. trustedProxies 与访问日志：`TestTrustedProxiesParsing`（cmd/server/main_test.go）——SYNC_TRUSTED_PROXIES 解析（空值不信任、IP/CIDR 混合、非法拒绝启动）；`TestTrustedProxiesClientIP`（internal/api/m2_rework_test.go）——默认不信任时同对端不同 XFF 计入同一限速桶（第 4 次 429）、注入可信网段后不同 XFF 各自计数、同 XFF 到阈值 429；`TestAccessLogRecordsRequestIDAndRunID`——POST collections 的访问日志行含 request_id 与 run_id。
+
+## 7. 返工第 2 轮（Reviewer#1 五个 major 与折入 minor）
+
+本轮把「受理即同步执行完再返回终态」的 M2a 临时形态收敛为契约语义：202 仅表示受理，任务由进程内执行器异步驱动。OpenAPI 与脚本、迁移、M0-M1 规格零改动。
+
+### M-1：受理成功审计补齐（T1 内原子）
+
+- **修复**：`storage.InsertAuditTx`（与 AppendAudit 共享列装配，消除嵌套事务形态），trial/sync/collection 三条受理路径在 T1 事务内与 runs 插入同事务记一条受理审计（actor、action=run.trial/run.sync/run.collect、resource=runs、outcome=accepted、request_id 随访问日志关联）；失败路径 failure 审计保持不变。§3.4 的「提交后补记」描述已按实际实现修正。
+- **测试**：`TestM2AdmissionAudits`（internal/api/m2_rework2_test.go）断言三条路径 accepted 审计与被拒路径 failure 审计。
+
+### M-2：202 异步化（Accepted schema 契约收敛）
+
+- **实现与取舍**：单写库（single_job 唯一索引保证全局至多一个活动任务）下采用「每受理任务一个执行 goroutine + WaitGroup 跟踪」的进程内执行器，而非常驻工作池——并发度天然被 T1 的活动任务唯一检查压到 1，池化只会增加空转与停机复杂度。执行 goroutine 使用 `context.WithoutCancel` 从请求上下文解出（保留取值链，HTTP 取消不波及执行）；T1 提交后立即返回受理行（status=queued），API 层把受理 status 收敛进 Accepted 枚举（queued/running 直传，终态重放回 queued——202 仅表示受理，结果按 run_id 查询）。
+- **优雅停机（M2a 简化口径）**：`Runner.Shutdown`（幂等，app.Close 与 Run 停机路径调用）先把仍在 queued/running 的任务写入终态（sync→unknown/unknown：远端生效不可证伪；collection/trial→failed/none：零远端写），错误码 RUNNER_STOPPED 并追加「进程停止中断」步骤，再等待执行 goroutine 退出；在跑任务的后续收尾写库被触发器拒绝，不产生半终态。
+- **启动恢复（minor）**：`app.Start` 迁移后调用 `storage.AbortActiveRuns`（错误码 RESTART_INTERRUPTED、步骤「进程重启中断」），消除「崩溃后永久 JOB_BUSY」。
+- **测试适配**：jobs 与 api 的等待辅助改为有界轮询（`eventually` 10s），既有终态/批次/基线断言内容全部保留；202 响应仅断言三个字段且 status=queued（`TestM2AcceptedReturnsQueued`）。
+- **变异验证**：把 202 恢复为同步终态 → `TestM2AcceptedReturnsQueued` 变红（status=succeeded ≠ queued）。
+
+### M-3：confirm_workspace 强制
+
+- **修复**：Runner 准入对 sync 强制 confirm_workspace 非空且等于目标工作空间（空串防御 + 非空比对），缺失/不匹配统一 422 INVALID_SCOPE 并记 failure 审计（处理器不再做第二处比对，避免「拒绝却无审计」的双 gate 不一致）；entry=input（试算确认入口）走同一闸门。
+- **测试**：`TestM2SyncRequiresConfirmWorkspace`——缺省被拒且无 runs 行、错误工作空间被拒、正确确认受理并完成写入。
+
+### M-4：运行单次驱动（幂等重放不重复执行）
+
+- **修复**：`BeginRunTx` 校验 RowsAffected==1，0 行（并发胜方已启动、停机/恢复已写终态）返回 `storage.ErrRunNotQueued`，execute 跳过执行；Submit 以显式 replayed 标记区分幂等重放——重放无论终态与否都只返回首次受理行，绝不二次调度。
+- **测试**：`TestCMDBConcurrentSameKey`（并发双提交恰一个 runs 行、双方同一受理）、`TestCMDBSingleDriveWhenNotQueued`（并发 execute 恰一次采集驱动）、`TestM2ConcurrentSameKeySingleDrive`（API 层并发同键恰一次采集）。
+- **变异验证**：移除 BeginRunTx 的 RowsAffected 检查 → `TestCMDBSingleDriveWhenNotQueued` 变红（采集驱动 2 次）。
+
+### M-5：Writer.Query 接入回读核对（AC13 核对载体）
+
+- **实现**：sync 全部批次确认成功后（write_state=complete、T5 事务前）执行回读核对：`Runner.verifyReadback` 经可选接口 `readbackQuerier`（umodel.Writer 实现，未实现查询的适配器按 unavailable 记录）按 `.umodel` 回读语句读取图记录，实体按 ID 集合、关系按三元组（src|type|dst）与 T3 计划集对比，结果写入 runs.summary.readback（GET runs/{id} 经 summary 可查）；status=matched/mismatched/unavailable，mismatch 附 missing/extra 清单。回读失败或不一致不影响终态与基线——「仅核对，不替代基线」；真实回读执行仍停在写入前等用户指令（Gate A scope 2 不变）。
+- **mock**：umodeltest 查询端点按语句分流——模型语句返回元素清单，其余语句返回内存图中的实体与关系记录（按 ID 升序确定性输出），并支持 `SetQueryOmitEntity` 注入回读缺失。
+- **测试**：`TestCMDBNormal` 增加 matched 断言（7 实体 7 关系）；`TestCMDBReadbackMismatch`——回读缺一个实体 → mismatched 且清单恰含该 ID，终态 succeeded、write_state=complete、基线推进不受影响；`TestQueryReadsBackWrittenRecords`/`TestQueryUnavailable`（internal/umodel）覆盖 Query 本体与故障。
+
+### minor 折入清单
+
+1. 启动恢复见 M-2；storage 单测 `TestAbortActiveRunsMarksTerminalByKind` 与 app 单测 `TestRestartRecoversInterruptedRuns`（预置 running 行 → 启动 → unknown）。
+2. `internal/mapping/convert.go` 关系跳过文案按实际原因区分（无映射 / 业务键解析失败 / 必填的业务键取不到值），并消除 missing 赋值的冗余 if/else；夹具口径（「另一端不在采集范围内」）不变。
+3. `internal/api/service_m2.go` preview 的 byKind/counts["by_kind"] 死代码删除，counts 一次性构造。
+4. `internal/jobs/runner.go` modelTarget 改收执行上下文（execCtx 派生链），不再用 context.Background()。
+5. `internal/domain/types.go` Graph.IsBaselineEligible 注释修正（原为 Source 字段注释残留）。
+6. `internal/connectors/cmdb/client.go` URL 拼接健壮化：空 query 不追加 `?`，path 已含 query 时以 `&` 续接。
+7. `internal/jobs/sync.go` 自实现 minInt 改内建 min。
+8. umodeltest 的 validate/elements 端点为协议完整性保留：M2a 无动态模型元素，写入序不含 validate/elements 请求（§3.6 同口径）。
+9. §3.10 未实现端点清单补 `/targets/{id}/composition`。
+
+### 主规格更正（沿用 REQ-2 先例：主规格是活文档、归档 delta 是审批快照）
+
+`openspec/specs/umodel-writer/spec.md`「请求序与批大小」场景原文「mock 依次收到 validate/elements、entities:write 1 批、relations:write 1 批」与实现不符：写前核对走查询接口（Writer.Check → POST /query/{ws}/execute），M2a 无动态模型元素不发送 elements 请求（§3.6）。场景文本更正为「核对模型（M2a 经查询接口）后依次收到实体批次、关系批次写入请求（无动态模型元素时不发送 elements 请求），请求体带 partial_success=false 与幂等键」，行为约束（顺序、批大小、幂等键、partial_success）不变。归档 delta 保持审批快照不回改。

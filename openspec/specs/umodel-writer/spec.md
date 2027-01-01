@@ -22,7 +22,7 @@ Writer.Submit SHALL 按动态模型元素、实体批次、关系批次顺序提
 #### Scenario: 请求序与批大小
 
 - **WHEN** 以 7 实体 7 关系执行写入（batch_size=100）
-- **THEN** mock 依次收到 validate/elements、entities:write 1 批、relations:write 1 批，请求体带 partial_success=false 与幂等键
+- **THEN** mock 在核对模型（M2a 经查询接口）后依次收到实体批次、关系批次写入请求（无动态模型元素时不发送 elements 请求），请求体带 partial_success=false 与幂等键
 
 #### Scenario: 明确拒绝
 
