@@ -56,3 +56,27 @@ CMDB 原始响应形状同理（testdata/README.md 已知缺口）：mock 按 cm
 5. 采集分页上限保护报错终止（符合契约禁止截断）。
 6. M2a 无浏览器级验证，前端联调风险后移至 M2b。
 7. 访问日志的 run_id 字段位已落（gin context），任务运行器同步执行时由处理器设置。
+
+## 6. 返工第 1 轮（Tester#1 黑盒全链路测试后）
+
+Tester#1 黑盒实测发现两个实现缺陷（单测因类型同源未拦截），另登记 5 条测试缺口；本轮返工修复并固化。
+
+### D2：diff 对基线全量误报 changed
+
+- **现象**：trial 与基线 run 的 graph 产物逐字段相等（仅首末观测时间不同），stored diff 的 baseline 分支却为 `has_baseline=true, changed=14`（7 实体 + 7 关系全部 replace）；GET `runs/{id}/diff?against=baseline` 返回 14 条 replace。违反 delta 场景「差异忽略观测时间」的真实管线语义。
+- **根因**：`internal/jobs/trial.go` diffAgainstRun 把内存图（`__keep_alive_seconds__` 为 int64、`observed_sources` 为 []string）与 gzip JSON 解码的基线图（encoding/json 全部退化为 float64/[]any）直接交给 `composition.Diff`；`internal/composition/compose.go` equalValue 按具体类型分支匹配，int64≠float64、[]string≠[]any 一律判不等。单测未拦截是因为 TestDiffIgnoresObservedTime 用 cloneGraph 克隆同一内存图，两侧类型恒一致。
+- **修复方案与依据**：在 equalValue 里做类型对称化（数值按数值比较、切片按元素递归比较、对象递归比较、其余回退 ==），Diff 签名保持不变（M3 冻结）。未选「diff 前对两侧行做 JSON 规范化往返」：宽容比较修在比较语义本身，所有调用路径统一生效，且新增的端到端类型口径单测可直接构造「内存图 vs 解码退化基线」的真实管线两侧类型（变异验证：还原严格类型匹配后该用例变红）。观测时间忽略逻辑不动（comparableFields 仍是唯一排除字段）。回归用例：`TestDiffDecodedBaselineTypeCoherence`（compose_test.go）。
+
+### D1：GET S/mapping 保存后恒回读 {}
+
+- **现象**：PUT S/mapping 成功返回 revision（config_versions 确有 mapping 行），GET `sources/cmdb/mapping` 却返回 `{}`。GET selection 正常。
+- **根因**：保存按兼容指纹落键（`internal/api/service_m2.go` saveMapping 存 `snap.Compatibility`，前缀 `fp-compat-`），GET 却按完整指纹查询（`getConfigComponent` 传 `snap.Fingerprint`，前缀 `fp-full-`）→ LatestConfig 精确匹配 ErrNotFound → 返回 `{}`；selection 恰好两侧同为空串口径所以正常。
+- **修复方案与依据（指纹口径统一决策）**：GET mapping 查询改用**兼容指纹**（`latestModelCompatibility`），理由：与保存（saveMapping 落 compat）、与 jobs 执行读取（`internal/jobs/context.go` loadSourceConfigs 以冻结上下文 `f.Compatibility` 回溯）三方同口径——读取端必须按写入端与消费端的键取数。完整指纹（`snap.Fingerprint`）只用于保存时 If-Model-Match 的在线核对（客户端从 GET P/model 读到完整指纹，口径一致），不参与配置版本键；映射模型漂移后 GET 与 jobs 同样回退为空配置，行为对称。selection 保留空串口径：保存（saveSourceConfig，compatibility=""）与读取（GET 与 jobs 均传 ""）一致，无需改动。回归用例：`TestM2MappingRoundTrip`（sources_test.go）。
+
+### 测试缺口补齐（Tester 登记 5 条）
+
+1. POST S/test 临时凭据不落库：`TestM2TestConnectionTempCredentials`（internal/api/m2_rework_test.go）——credentials 表行数不变、响应不含秘密、mock CMDB 关停后失败响应含 CONNECTION_FAILED 与定位地址。
+2. POST S/preview 只读：`TestM2PreviewReadOnly`——config_versions/snapshots 行数不变、examples ≤ 20 且与 counts.entities 一致、路径写法错误的原因随 issues 返回。
+3. mapping.ValidateRules 告警路径：`TestValidateRulesWarnings`（internal/mapping/validate_test.go）——缺 field_values 前缀、根字段带前缀、通用字段裸写、空前缀、未知路径、业务键模板占位符越界六类告警均不阻断；`TestValidateRulesErrors` 覆盖未知实体类型、关系类型不在模型、关系属性占位符越界三类阻断；`TestValidateRulesCleanRulesPass` 为零问题对照。
+4. runner 级 unknown 批次：`TestCMDBRelationsBatchUnknown`（internal/jobs/cmdb_test.go）——关系批 sending 后断连 → run 终态 unknown/write_state=unknown/WRITE_UNKNOWN、批次落 unknown、failed_seq=2、relations:write 仅发出一次（不自动重发）、基线不动。
+5. trustedProxies 与访问日志：`TestTrustedProxiesParsing`（cmd/server/main_test.go）——SYNC_TRUSTED_PROXIES 解析（空值不信任、IP/CIDR 混合、非法拒绝启动）；`TestTrustedProxiesClientIP`（internal/api/m2_rework_test.go）——默认不信任时同对端不同 XFF 计入同一限速桶（第 4 次 429）、注入可信网段后不同 XFF 各自计数、同 XFF 到阈值 429；`TestAccessLogRecordsRequestIDAndRunID`——POST collections 的访问日志行含 request_id 与 run_id。
