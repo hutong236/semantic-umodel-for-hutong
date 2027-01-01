@@ -1,6 +1,7 @@
 package composition
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/config"
@@ -191,6 +192,66 @@ func TestDiffIgnoresObservedTime(t *testing.T) {
 		}
 	}
 	res2 := Diff(graph, &changedBaseline)
+	testkit.Expect(t, len(res2.Changed), 1)
+}
+
+// decodeRows 把图行做 JSON 编解码往返，模拟 gzip 基线的解码退化
+// （int64→float64、[]string→[]any），与 stored 基线行的真实类型口径一致
+// （trial.go diffAgainstRun 用 DecodeGzipJSON 解码基线产物）。
+func decodeRows(t *testing.T, rows []map[string]any) []map[string]any {
+	t.Helper()
+	raw, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatalf("序列化图行: %v", err)
+	}
+	var out []map[string]any
+	if err := json.Unmarshal(raw, &out); err != nil {
+		t.Fatalf("解码图行: %v", err)
+	}
+	return out
+}
+
+// TestDiffDecodedBaselineTypeCoherence 是返工 D2 的端到端类型口径回归：
+// Tester 黑盒实测 trial 与基线产物逐字段相等（仅观测时间不同）时，stored diff
+// 的基线分支却全量误报 changed——根因是内存图（int64/[]string）与 gzip JSON
+// 解码基线（float64/[]any）按具体类型分支比较，同值异型判不等。本用例构造
+// 真实管线两侧的类型口径：仅观测时间不同时 changed 必须为 0。
+func TestDiffDecodedBaselineTypeCoherence(t *testing.T) {
+	candidates, edges := convertFixture(t)
+	graph, _ := Compose(candidates, edges, composeComp(), modeltest.AiopsModel(t))
+	// 基线 = 同一图经 JSON 解码退化 + 仅观测时间后移 60 秒（解码态 float64）。
+	baseline := domain.Graph{
+		Entities:  decodeRows(t, graph.Entities),
+		Relations: decodeRows(t, graph.Relations),
+	}
+	for _, e := range baseline.Entities {
+		e["__first_observed_time__"] = e["__first_observed_time__"].(float64) + 60
+		e["__last_observed_time__"] = e["__last_observed_time__"].(float64) + 60
+	}
+	for _, r := range baseline.Relations {
+		r["__first_observed_time__"] = r["__first_observed_time__"].(float64) + 60
+		r["__last_observed_time__"] = r["__last_observed_time__"].(float64) + 60
+	}
+	res := Diff(graph, &baseline)
+	testkit.Expect(t, []int{len(res.Changed), len(res.Added), len(res.Removed)}, []int{0, 0, 0})
+
+	// 解码退化基线上的真实字段变化仍必须计入（观测时间忽略不扩大为全忽略）。
+	drifted := domain.Graph{
+		Entities:  decodeRows(t, graph.Entities),
+		Relations: decodeRows(t, graph.Relations),
+	}
+	driftedOne := false
+	for _, e := range drifted.Entities {
+		if v, ok := e["version"].(string); ok && v != "" {
+			e["version"] = v + "-old"
+			driftedOne = true
+			break
+		}
+	}
+	if !driftedOne {
+		t.Fatal("夹具应存在带 version 的实体")
+	}
+	res2 := Diff(graph, &drifted)
 	testkit.Expect(t, len(res2.Changed), 1)
 }
 

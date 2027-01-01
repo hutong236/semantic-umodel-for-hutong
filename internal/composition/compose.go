@@ -386,27 +386,18 @@ func sameRecord(a, b map[string]any) bool {
 	return true
 }
 
+// equalValue 按“值”比较而非按具体类型比较。Diff 的两侧类型口径天然不同：
+// 当前图是内存态（__keep_alive_seconds__ 为 int64、observed_sources 为 []string），
+// 基线图来自 gzip JSON 解码（encoding/json 把数值统一退化为 float64、数组为 []any）。
+// 按具体类型分支匹配会把同值异型一律判不等（stored diff 全量误报 changed 的根因，
+// Tester 黑盒 REQ-3 返工第 1 轮 D2 实证）。这里做类型对称化：数值统一按数值比较
+// （int/int64/float64；Unix 秒级时间与保活秒数远小于 float64 精度边界），
+// 切片统一按元素递归比较（[]string 与 []any 双向），对象递归比较，其余回退 ==。
 func equalValue(a, b any) bool {
 	switch av := a.(type) {
-	case int64:
-		if bv, ok := b.(int64); ok {
-			return av == bv
-		}
-		return false
 	case string:
 		bv, ok := b.(string)
 		return ok && av == bv
-	case []string:
-		bv, ok := b.([]string)
-		if !ok || len(av) != len(bv) {
-			return false
-		}
-		for i := range av {
-			if av[i] != bv[i] {
-				return false
-			}
-		}
-		return true
 	case map[string]any:
 		bv, ok := b.(map[string]any)
 		if !ok || len(av) != len(bv) {
@@ -419,9 +410,71 @@ func equalValue(a, b any) bool {
 			}
 		}
 		return true
+	case []string, []any:
+		return equalSliceValues(a, b)
 	default:
+		an, aok := numericOf(a)
+		bn, bok := numericOf(b)
+		if aok && bok {
+			return an == bn
+		}
 		return a == b
 	}
+}
+
+// numericOf 把数值类型统一为 float64；非数值返回 false。
+func numericOf(v any) (float64, bool) {
+	switch n := v.(type) {
+	case int:
+		return float64(n), true
+	case int64:
+		return float64(n), true
+	case float64:
+		return n, true
+	}
+	return 0, false
+}
+
+// equalSliceValues 比较切片：[]string（内存态）与 []any（解码态）双向对称，
+// 元素递归走 equalValue。
+func equalSliceValues(a, b any) bool {
+	at := func(v any, i int) (any, bool) {
+		switch s := v.(type) {
+		case []string:
+			return s[i], true
+		case []any:
+			return s[i], true
+		}
+		return nil, false
+	}
+	lenOf := func(v any) (int, bool) {
+		switch s := v.(type) {
+		case []string:
+			return len(s), true
+		case []any:
+			return len(s), true
+		}
+		return 0, false
+	}
+	la, ok := lenOf(a)
+	if !ok {
+		return false
+	}
+	lb, ok := lenOf(b)
+	if !ok {
+		return false
+	}
+	if la != lb {
+		return false
+	}
+	for i := range la {
+		va, _ := at(a, i)
+		vb, _ := at(b, i)
+		if !equalValue(va, vb) {
+			return false
+		}
+	}
+	return true
 }
 
 func sortMaps(list []map[string]any) {
