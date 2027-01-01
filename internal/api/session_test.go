@@ -3,10 +3,12 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/audit"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/auth"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/testkit"
@@ -118,6 +120,55 @@ func TestLoginRateLimit(t *testing.T) {
 	// 正确口令在限速窗口内同样被拒。
 	blocked := h.request("POST", "/api/v1/session", "", "", "", loginInput{Login: "admin", Password: "admin-pw"})
 	testkit.Expect(t, blocked.Code, http.StatusTooManyRequests)
+}
+
+// TestLoginRateLimitIgnoresForwardedFor 覆盖：引擎不信任任何代理（SetTrustedProxies(nil)），
+// ClientIP 取 TCP 对端地址；攻击者轮换 X-Forwarded-For 无法绕过 (账号,IP) 限速计数。
+func TestLoginRateLimitIgnoresForwardedFor(t *testing.T) {
+	h := newHarness(t)
+
+	// 直读 ClientIP：任意伪造头不改变取值，ClientIP 等于 TCP 对端地址。
+	engine, ok := h.handler.(*gin.Engine)
+	if !ok {
+		t.Fatalf("handler 应为 *gin.Engine")
+	}
+	engine.GET("/__client_ip", func(c *gin.Context) { c.String(http.StatusOK, c.ClientIP()) })
+	probe := httptest.NewRequest(http.MethodGet, "/__client_ip", nil)
+	probe.Header.Set("X-Forwarded-For", "203.0.113.9")
+	probe.Header.Set("X-Real-IP", "203.0.113.8")
+	probe.RemoteAddr = "192.0.2.10:5555"
+	rec := httptest.NewRecorder()
+	h.handler.ServeHTTP(rec, probe)
+	testkit.Expect(t, rec.Body.String(), "192.0.2.10")
+
+	// 同一账号连续失败并轮换伪造 XFF，与不携带 XFF 的请求共享同一限速计数。
+	login := func(xff string) *response {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/session",
+			strings.NewReader(`{"login":"admin","password":"spoofed"}`))
+		req.Header.Set("Content-Type", "application/json")
+		if xff != "" {
+			req.Header.Set("X-Forwarded-For", xff)
+		}
+		return h.rawRequest(req)
+	}
+	for _, xff := range []string{"9.9.9.9", "8.8.8.8", "7.7.7.7"} {
+		resp := login(xff)
+		testkit.Expect(t, resp.Code, http.StatusUnauthorized)
+		testkit.Expect(t, resp.str("code"), "INVALID_CREDENTIALS")
+	}
+	// 达到阈值（3 次失败）后，无论是否携带 XFF、携带何值，一律 429。
+	for _, xff := range []string{"", "1.2.3.4", "5.6.7.8"} {
+		resp := login(xff)
+		testkit.Expect(t, resp.Code, http.StatusTooManyRequests)
+		testkit.Expect(t, resp.str("code"), "RATE_LIMITED")
+	}
+	// 正确口令在限速窗口内同样被拒（伪造 XFF 不换计数器）。
+	correct := httptest.NewRequest(http.MethodPost, "/api/v1/session",
+		strings.NewReader(`{"login":"admin","password":"admin-pw"}`))
+	correct.Header.Set("Content-Type", "application/json")
+	correct.Header.Set("X-Forwarded-For", "4.4.4.4")
+	resp := h.rawRequest(correct)
+	testkit.Expect(t, resp.Code, http.StatusTooManyRequests)
 }
 
 // TestSessionExpiry 模拟时间推进到 TTL 之后，旧会话 401、重新登录恢复。

@@ -47,6 +47,11 @@ func NewRouter(deps Dependencies) http.Handler {
 	gin.SetMode(gin.ReleaseMode)
 	rt := &Router{deps: deps, svc: newService(deps.Store, deps.Secret, deps.Sessions, deps.Audit, deps.Now)}
 	r := gin.New()
+	// 不信任任何代理（gin 默认信任所有代理且 ForwardedByClientIP=true）：
+	// ClientIP 退回 TCP 对端地址，X-Forwarded-For 不再影响登录限速等按来源 IP
+	// 的判定，攻击者轮换 XFF 无法绕过 (账号,IP) 计数。反向代理部署下 IP 维度
+	// 退化为代理地址，仍优于攻击者可控；M2 经 SYNC_* 注入可信网段后再放开。
+	_ = r.SetTrustedProxies(nil)
 	r.Use(gin.CustomRecovery(func(c *gin.Context, err any) {
 		writeError(c, apiErrf(http.StatusInternalServerError, "INTERNAL", "服务器内部错误", nil))
 	}))

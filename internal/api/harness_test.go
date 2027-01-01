@@ -126,6 +126,20 @@ func (h *harness) request(method, path, token, csrf, ifMatch string, body any) *
 	return resp
 }
 
+// rawRequest 发起已构造好的请求并解析 JSON 响应（用例需携带额外头时使用）。
+func (h *harness) rawRequest(req *http.Request) *response {
+	h.t.Helper()
+	rec := httptest.NewRecorder()
+	h.handler.ServeHTTP(rec, req)
+	resp := &response{Code: rec.Code, Header: rec.Header(), Body: map[string]any{}}
+	if rec.Body.Len() > 0 {
+		if err := json.Unmarshal(rec.Body.Bytes(), &resp.Body); err != nil {
+			resp.Body = map[string]any{"_raw": rec.Body.String()}
+		}
+	}
+	return resp
+}
+
 // session 是一次成功登录得到的会话材料。
 type session struct {
 	token string
