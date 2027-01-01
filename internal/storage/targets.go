@@ -241,6 +241,11 @@ func (s *Store) ActivateTargetTx(tx *sql.Tx, targetID string, expectedRevision i
 			return Target{}, err
 		}
 	}
+	// 注意：同一 UPDATE 中 `execution_revision = revision` 取的是更新前的 revision
+	// 值（SET 各列表达式的求值都基于更新前的行值），这是有意为之：激活只切换活动
+	// 目标，未追加新目标配置内容，因此 execution_revision 保持激活前的值、不推进
+	// 执行修订（与 02-database.md §5 及 delta 场景一致，实测 rev 1→2 时 exec 仍为 1），
+	// 避免 M3 任务运行器把激活误读为配置变更。修订推进仅体现在激活后的 revision+1。
 	if _, err := tx.Exec(`UPDATE targets SET active = 1, revision = revision + 1, execution_revision = revision
 		WHERE id = ? AND revision = ?`, targetID, expectedRevision); err != nil {
 		return Target{}, fmt.Errorf("storage: 激活目标: %w", err)

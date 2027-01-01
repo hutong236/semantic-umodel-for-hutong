@@ -98,4 +98,4 @@
 #### Scenario: 空表单不隐式删除
 
 - **WHEN** 管理员以空表单 PUT 凭据
-- **THEN** 返回 422 REQUIRED_FIELD，已存凭据保持不变
+- **THEN** 返回 422 INVALID_SCOPE，已存凭据保持不变

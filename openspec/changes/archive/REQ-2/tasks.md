@@ -49,6 +49,7 @@
 - [x] 凭据 PUT/DELETE 仅 admin、空表单 422 不隐式删除、DELETE 缺行 404、GET 仅 configured+version
 - [x] 审计：登录成功/失败、登出、改密、账号增改、目标创建/激活、settings/schedule 保存、凭据写删、403 auth.forbidden；秘密脱敏（redact 模块）
 - [x] GET /audit：admin only、limit/cursor 分页 + target_id/action/actor_id/from/to 过滤 + created_at 倒序
+- [ ] gin 访问日志（含任务 ID 关联）：推迟 M2 与任务运行器一起实现（见 decisions.md「gin 访问日志推迟 M2」；07-observability.md 请求日志要求携带 run_id 等任务上下文）
 
 ## 7. 前端基座
 
