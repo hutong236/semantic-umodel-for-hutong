@@ -283,6 +283,17 @@ export interface CredentialStatusDTO {
   version?: number
 }
 
+/** 配置版本（GET P/versions）：保存时间取 created_at。 */
+export interface VersionDTO {
+  revision: number
+  component: string
+  source?: string
+  compatibility?: string
+  created_at: string
+  created_by?: string
+  body?: Record<string, unknown>
+}
+
 /** 目标列表/运行列表的游标分页信封。 */
 export interface PageDTO<T> {
   items: T[]

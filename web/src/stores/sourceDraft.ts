@@ -53,6 +53,8 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
     selectionETag: '',
     selectionRevision: 0,
     selectionConflict: '',
+    /** 412 后重读的服务端当前勾选（展示版本差异）。 */
+    serverSelectionIds: [] as number[],
     // 相关关系统计（采集配置页计算后回填，StageNav 展示）。
     relationStats: null as RelationStats | null,
 

@@ -1,16 +1,354 @@
 <script setup lang="ts">
-// 骨架占位：页面主体在后续提交实现（REQ-4 分依赖顺序交付）。
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ApiError, client, getWithETag } from '@/api/client'
+import { describeError } from '@/api/errors'
+import type { RecordsPageDTO, VersionDTO } from '@/api/types'
+import { useSourceDraftStore } from '@/stores/sourceDraft'
+import { getSourceInteractions } from './source-interactions'
+import CatalogTable, { type CatalogColumn, type CatalogFilter } from '@/components/CatalogTable.vue'
+
+/**
+ * 采集配置页（cmdb-ui.md 第 3 节）：复选表格勾选设备，右侧已选清单、按实体类型
+ * 计数与相关关系统计；保存校验非空、发送 If-Match；412 保留草稿并展示服务端差异。
+ */
+const SOURCE = 'cmdb'
+const router = useRouter()
+const draft = useSourceDraftStore()
+const notify = () => getSourceInteractions()
+
+const devices = ref<Record<string, unknown>[]>([])
+const relations = ref<Record<string, unknown>[]>([])
+const loading = ref(false)
+const loadError = ref('')
+const saving = ref(false)
+const savedMessage = ref('')
+const selectionSavedAt = ref('')
+
+const deviceText = (row: Record<string, unknown>, key: string): string => {
+  const value = row[key]
+  return value === undefined || value === null ? '' : String(value)
+}
+
+const columns: CatalogColumn[] = [
+  { key: 'id', label: 'ID', width: 70 },
+  { key: 'name', label: '名称' },
+  { key: 'model_name', label: '模型' },
+  { key: 'model_category', label: '类别' },
+  { key: 'entity_type', label: '实体类型', text: (row) => entityTypeOf(row) },
+]
+
+const filters: CatalogFilter[] = [
+  { key: 'keyword', label: '关键词', kind: 'keyword' },
+  { key: 'model_name', label: '模型', kind: 'equal' },
+  { key: 'model_category', label: '类别', kind: 'equal' },
+]
+
+/** 实体类型列：映射配置保存过用保存值，否则用预填默认值（'*' 行）。 */
+function entityTypeOf(row: Record<string, unknown>): string {
+  const mapping = draft.savedMapping ?? draft.mapping
+  if (!mapping) return '—'
+  const modelId = deviceText(row, 'model_id')
+  const entry = mapping.entities?.find((e) => e.record === modelId) ?? mapping.entities?.find((e) => e.record === '*')
+  return entry?.entityType ? entry.entityType : '不转换'
+}
+
+const selectedIds = computed({
+  get: () => draft.selectionIds,
+  set: (ids: number[]) => {
+    draft.selectionIds = ids
+  },
+})
+
+const selectedDevices = computed(() =>
+  draft.selectionIds.map((id) => devices.value.find((d) => Number(d['id']) === id)).filter((d): d is Record<string, unknown> => d !== undefined),
+)
+
+/** 已选但不在原始数据里的设备（允许保存，转换时跳过并在结果里报告）。 */
+const missingDevices = computed(() => draft.selectionIds.filter((id) => !devices.value.some((d) => Number(d['id']) === id)))
+
+/** 按实体类型计数。 */
+const countByType = computed(() => {
+  const counts: Record<string, number> = {}
+  for (const device of selectedDevices.value) {
+    const type = entityTypeOf(device)
+    counts[type] = (counts[type] ?? 0) + 1
+  }
+  return counts
+})
+
+const selectedSummary = computed(() => {
+  const parts = Object.entries(countByType.value).map(([type, n]) => `${type} ${n}`)
+  return parts.length > 0 ? parts.join('、') : '未勾选'
+})
+
+/** 相关关系统计：两端都涉及已选设备，另一端不在范围内的列出清单。 */
+const relationStats = computed(() => {
+  const chosen = new Set(draft.selectionIds)
+  let bothIn = 0
+  const otherOut: Record<string, unknown>[] = []
+  for (const rel of relations.value) {
+    const src = Number(rel['source_device_id'])
+    const dst = Number(rel['target_device_id'])
+    if (chosen.has(src) && chosen.has(dst)) bothIn += 1
+    else if (chosen.has(src) || chosen.has(dst)) otherOut.push(rel)
+  }
+  return { total: bothIn + otherOut.length, bothIn, otherOut }
+})
+
+function deviceName(id: number | string): string {
+  const device = devices.value.find((d) => Number(d['id']) === Number(id))
+  return device ? deviceText(device, 'name') : String(id)
+}
+
+const observedAtText = computed(() => (draft.observedAt ? new Date(draft.observedAt).toLocaleString() : '—'))
+const savedAtText = computed(() => (selectionSavedAt.value ? new Date(selectionSavedAt.value).toLocaleString() : '未保存过'))
+
+/** 服务端版本差异（412 后展示）。 */
+const serverDiff = computed(() => {
+  if (!draft.selectionConflict) return null
+  const serverIds = draft.serverSelectionIds
+  const added = serverIds.filter((id) => !draft.selectionIds.includes(id))
+  const removed = draft.selectionIds.filter((id) => !serverIds.includes(id))
+  return { serverIds, added, removed }
+})
+
+async function saveSelection(): Promise<void> {
+  savedMessage.value = ''
+  // 前端校验：不能为空（设备 id 不重复由复选天然保证，仍兜底去重）。
+  if (draft.selectionIds.length === 0) {
+    notify().notifyWarning('采集配置不能为空：请先勾选设备')
+    return
+  }
+  const unique = [...new Set(draft.selectionIds)]
+  if (unique.length !== draft.selectionIds.length) {
+    notify().notifyWarning('设备 id 有重复，已去重后保存')
+    draft.selectionIds = unique
+  }
+  saving.value = true
+  try {
+    const revision = await client.put<{ revision: number }>(
+      `/targets/${draft.targetId}/sources/${SOURCE}/selection`,
+      { include_device_ids: unique },
+      draft.selectionETag || `"${draft.targetRevision}"`,
+    )
+    draft.markSelectionSaved(revision.revision, unique)
+    savedMessage.value = `已保存，共 ${unique.length} 台`
+    notify().notifySuccess(savedMessage.value)
+    await loadSavedAt()
+    if (missingDevices.value.length > 0) {
+      notify().notifyWarning(`以下设备不在原始数据里，转换时会跳过并在结果中报告：${missingDevices.value.join('、')}`)
+    }
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 412 || err.status === 409)) {
+      // 草稿勾选状态保留，重读服务端版本并展示差异。
+      try {
+        const { data, etag } = await getWithETag<{ include_device_ids: number[] }>(`/targets/${draft.targetId}/sources/${SOURCE}/selection`)
+        draft.serverSelectionIds = data.include_device_ids ?? []
+        if (etag) draft.selectionETag = etag
+      } catch {
+        draft.serverSelectionIds = []
+      }
+      draft.selectionConflict = `保存冲突（${err.code}）：${err.message}。草稿已保留，服务端当前勾选见下方差异。`
+      notify().notifyError(draft.selectionConflict)
+      return
+    }
+    notify().notifyError(describeError(err, '保存采集配置失败'))
+  } finally {
+    saving.value = false
+  }
+}
+
+async function loadSavedAt(): Promise<void> {
+  try {
+    const data = await client.get<{ items: VersionDTO[] }>(`/targets/${draft.targetId}/versions`, { component: 'selection', source: SOURCE, limit: 1 })
+    selectionSavedAt.value = data.items[0]?.created_at ?? ''
+  } catch {
+    selectionSavedAt.value = ''
+  }
+}
+
+async function loadRecords(): Promise<void> {
+  if (!draft.snapshot) return
+  loading.value = true
+  loadError.value = ''
+  try {
+    const [deviceItems, relationItems] = await Promise.all([
+      fetchAllKind('devices'),
+      fetchAllKind('relations'),
+    ])
+    devices.value = deviceItems
+    relations.value = relationItems
+    // StageNav 的相关关系指标随草稿实时更新。
+    draft.relationStats = {
+      total: relationStats.value.total,
+      bothIn: relationStats.value.bothIn,
+      otherOut: relationStats.value.otherOut.length,
+    }
+  } catch (err) {
+    loadError.value = describeError(err, '读取原始数据失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+async function fetchAllKind(kind: string): Promise<Record<string, unknown>[]> {
+  const items: Record<string, unknown>[] = []
+  let cursor = '0'
+  for (let page = 0; page < 50; page++) {
+    const result = await client.get<RecordsPageDTO>(
+      `/targets/${draft.targetId}/sources/${SOURCE}/snapshots/${draft.snapshot?.id}/records`,
+      { kind, limit: 100, cursor },
+    )
+    items.push(...result.items)
+    if (!result.next_cursor) break
+    cursor = result.next_cursor
+  }
+  return items
+}
+
+function goMapping(): void {
+  void router.push('/sources/cmdb/mapping')
+}
+
+/** CatalogTable 取数：设备行来自已加载缓存。 */
+function loadDevices(): Promise<Record<string, unknown>[]> {
+  return Promise.resolve(devices.value)
+}
+
+function goInput(): void {
+  void router.push('/sources/cmdb/input')
+}
+
+onMounted(async () => {
+  await draft.bootstrap()
+  await loadSavedAt()
+  await loadRecords()
+})
 </script>
 
 <template>
-  <section class="placeholder">
-    <h2>采集配置</h2>
-    <p>页面实现中。</p>
+  <section class="collect-page" data-testid="collect-page">
+    <div class="page-head">
+      <h2>CMDB · 整理 · 采集配置</h2>
+      <span class="spacer" />
+      <el-button type="primary" :loading="saving" :disabled="!draft.hasSnapshot" data-testid="selection-save" @click="saveSelection">保存</el-button>
+    </div>
+    <div class="head-line" data-testid="collect-head">
+      已选 {{ draft.selectionIds.length }} 台：{{ selectedSummary }}
+      <template v-if="draft.hasSnapshot"> · 数据时间 {{ observedAtText }} · 配置保存时间 {{ savedAtText }}</template>
+    </div>
+
+    <el-alert
+      v-if="!draft.hasSnapshot"
+      type="warning"
+      title="先完成一次采集：还没有成功的原始数据，采集配置暂不可用"
+      :closable="false"
+      data-testid="no-snapshot"
+    >
+      <el-button link type="primary" @click="router.push('/sources/cmdb/discover')">去发现页采集</el-button>
+    </el-alert>
+
+    <p class="hint">采集配置只选对象，不选字段。设备的全部字段都在原始层里，用哪些字段到映射配置里选。</p>
+
+    <el-alert
+      v-if="draft.selectionConflict && serverDiff"
+      type="error"
+      :title="draft.selectionConflict"
+      :closable="false"
+      data-testid="selection-conflict"
+    >
+      <p data-testid="server-diff">
+        服务端当前勾选 {{ serverDiff.serverIds.length }} 台；服务端多出：{{ serverDiff.added.join('、') || '（无）' }}；草稿多出：{{ serverDiff.removed.join('、') || '（无）' }}。
+      </p>
+    </el-alert>
+
+    <el-alert v-if="savedMessage" type="success" :title="savedMessage" :closable="false" data-testid="saved-banner">
+      <el-button link type="primary" data-testid="go-mapping" @click="goMapping">去映射配置</el-button>
+      <el-button link type="primary" data-testid="go-input" @click="goInput">去试算</el-button>
+    </el-alert>
+
+    <div class="layout">
+      <div class="left">
+        <CatalogTable
+          v-if="draft.hasSnapshot"
+          :columns="columns"
+          :load-all="loadDevices"
+          :total="devices.length"
+          :filters="filters"
+          :selectable="true"
+          :selected-ids="draft.selectionIds"
+          :load-error="loadError"
+          @selection-change="(ids: number[]) => (selectedIds = ids)"
+        />
+      </div>
+      <div class="right" data-testid="selected-panel">
+        <h4>已选设备（{{ draft.selectionIds.length }}）</h4>
+        <ul class="selected-list">
+          <li v-for="device in selectedDevices" :key="deviceText(device, 'id')">
+            {{ deviceText(device, 'id') }} {{ deviceText(device, 'name') }}
+            <el-tag size="small" type="info">{{ entityTypeOf(device) }}</el-tag>
+            <el-button link size="small" :data-testid="`remove-${deviceText(device, 'id')}`" @click="selectedIds = draft.selectionIds.filter((id) => id !== Number(deviceText(device, 'id')))">移除</el-button>
+          </li>
+          <li v-for="id in missingDevices" :key="`missing-${id}`" class="missing">
+            {{ id }}（不在原始数据里，保存后转换时跳过）
+            <el-button link size="small" @click="selectedIds = draft.selectionIds.filter((x) => x !== id)">移除</el-button>
+          </li>
+        </ul>
+        <h4>按实体类型计数</h4>
+        <p>{{ selectedSummary }}</p>
+        <h4>相关关系（{{ relationStats.total }} 条）</h4>
+        <p>两端都在范围内 {{ relationStats.bothIn }} 条；另一端不在范围内 {{ relationStats.otherOut.length }} 条。</p>
+        <ul v-if="relationStats.otherOut.length" class="other-out">
+          <li v-for="rel in relationStats.otherOut" :key="String(rel['id'])">
+            {{ rel['id'] }} {{ rel['relation_type'] }}：{{ deviceName(String(rel['source_device_id'])) }} → {{ deviceName(String(rel['target_device_id'])) }}
+          </li>
+        </ul>
+      </div>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.placeholder {
-  padding: 16px;
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.page-head h2 {
+  margin: 0 0 8px;
+}
+.spacer {
+  flex: 1;
+}
+.head-line {
+  color: #606266;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.hint {
+  color: #909399;
+  font-size: 12px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 16px;
+}
+.selected-list,
+.other-out {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.missing {
+  color: #e6a23c;
+}
+.right h4 {
+  margin: 10px 0 4px;
 }
 </style>
