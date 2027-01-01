@@ -53,6 +53,8 @@ async function loadRun(): Promise<void> {
     runs.upsertRun(fresh)
     if (!isFinal(fresh)) startPolling()
     loadError.value = ''
+    // 默认页签懒加载兜底：首次进入即加载当前激活页签。
+    void loadTab(activeTab.value)
   } catch (err) {
     loadError.value = describeError(err, '读取运行详情失败')
   }

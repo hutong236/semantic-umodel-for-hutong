@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, type NavigationGuardNext, type RouteLocationNormalized, type RouteRecordRaw } from 'vue-router'
+import { setUnauthorizedHandler } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 
 const routes: RouteRecordRaw[] = [
@@ -58,3 +59,9 @@ export function guard(to: RouteLocationNormalized, _from: RouteLocationNormalize
 }
 
 router.beforeEach(guard)
+
+/** API 401 统一跳登录：携带回跳地址，登录成功后回到原页面（AC16）。 */
+setUnauthorizedHandler(() => {
+  const current = router.currentRoute.value.fullPath
+  void router.push({ name: 'login', query: current === '/login' ? {} : { redirect: current } })
+})
