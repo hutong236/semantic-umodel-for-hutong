@@ -290,6 +290,46 @@ func TestM2MappingConditions(t *testing.T) {
 	testkit.Expect(t, fresh.str("code"), "MODEL_UNAVAILABLE")
 }
 
+// TestM2MappingRoundTrip：PUT 成功后 GET 必须回读与保存一致的配置体（返工 D1：
+// GET mapping 曾按完整指纹回查 config_versions，而保存落的是兼容指纹，恒回 {}）；
+// selection 的保存与回读口径一致，同样验证。
+func TestM2MappingRoundTrip(t *testing.T) {
+	m := newM2(t)
+	m.collect()
+	admin := m.loginAdmin()
+
+	modelResp := m.request("GET", "/api/v1/targets/"+m.target+"/model", admin.token, "", "", nil)
+	if modelResp.Code != 200 {
+		t.Fatalf("读取模型失败: %d", modelResp.Code)
+	}
+	fingerprint := modelResp.str("fingerprint")
+	snapResp := m.request("GET", "/api/v1/targets/"+m.target+"/sources/cmdb/snapshot", admin.token, "", "", nil)
+	snapshotID := snapResp.str("id")
+	mappingBody := defaultMappingPayload()
+
+	save := m.rawRequest(m.withHeaders("PUT", "/api/v1/targets/"+m.target+"/sources/cmdb/mapping",
+		admin, m.etag, map[string]string{"If-Model-Match": fingerprint, "If-Snapshot-Match": snapshotID}, mappingBody))
+	testkit.Expect(t, save.Code, 200)
+	m.etag = save.Header.Get("ETag")
+
+	got := m.request("GET", "/api/v1/targets/"+m.target+"/sources/cmdb/mapping", admin.token, "", "", nil)
+	testkit.Expect(t, got.Code, 200)
+	if gotJSON, wantJSON := mustJSON(got.Body), mustJSON(mappingBody); string(gotJSON) != string(wantJSON) {
+		t.Fatalf("GET mapping 应回读保存的配置体: got %s want %s", gotJSON, wantJSON)
+	}
+
+	// selection：保存与回读一致。
+	selection := map[string]any{"include_device_ids": []int{54, 59}}
+	put := m.request("PUT", "/api/v1/targets/"+m.target+"/sources/cmdb/selection", admin.token, admin.csrf, m.etag, selection)
+	testkit.Expect(t, put.Code, 200)
+	m.etag = put.Header.Get("ETag")
+	gotSel := m.request("GET", "/api/v1/targets/"+m.target+"/sources/cmdb/selection", admin.token, "", "", nil)
+	testkit.Expect(t, gotSel.Code, 200)
+	if gotJSON, wantJSON := mustJSON(gotSel.Body), mustJSON(selection); string(gotJSON) != string(wantJSON) {
+		t.Fatalf("GET selection 应回读保存的配置体: got %s want %s", gotJSON, wantJSON)
+	}
+}
+
 // TestM2TrialAndSyncE2E：API 层采集 → 试算（零写）→ 确认同步（写入 ymall-test mock）。
 func TestM2TrialAndSyncE2E(t *testing.T) {
 	m := newM2(t)

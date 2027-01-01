@@ -125,13 +125,17 @@ func trimFingerprint(v string) string {
 	return stringsTrimQuote(v)
 }
 
-// latestModelFingerprint 读取目标最新模型副本的完整指纹；无副本返回空串。
-func (rt *Router) latestModelFingerprint(ctx context.Context, targetID string) string {
+// latestModelCompatibility 读取目标最新模型副本的兼容指纹；无副本返回空串。
+// GET mapping 按（模型）兼容指纹回查：与保存（saveMapping 以 snap.Compatibility
+// 落 config_versions）与任务执行读取（jobs.loadSourceConfigs 以冻结上下文的
+// f.Compatibility 回溯）同口径。完整指纹（snap.Fingerprint）只用于保存时的
+// If-Model-Match 在线核对，不参与配置版本键。
+func (rt *Router) latestModelCompatibility(ctx context.Context, targetID string) string {
 	snap, err := rt.svc.store.LatestModelSnapshot(ctx, targetID)
 	if err != nil {
 		return ""
 	}
-	return snap.Fingerprint
+	return snap.Compatibility
 }
 
 // rulesFromBody 解析映射配置请求体。

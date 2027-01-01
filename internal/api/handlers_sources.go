@@ -352,7 +352,9 @@ func (rt *Router) getConfigComponent(c *gin.Context, component string) {
 	}
 	compat := ""
 	if component == "mapping" {
-		compat = rt.latestModelFingerprint(c.Request.Context(), targetID)
+		// mapping 按（模型）兼容指纹回查：与保存、jobs 执行读取同口径
+		// （见 latestModelCompatibility 注释）。
+		compat = rt.latestModelCompatibility(c.Request.Context(), targetID)
 	}
 	body, _, err := rt.svc.store.LatestConfig(c.Request.Context(), targetID, component, source, compat, target.Revision)
 	if err != nil {
