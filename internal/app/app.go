@@ -22,9 +22,14 @@ import (
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/api"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/audit"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/auth"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/connectors/cmdb"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/domain"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/httpclient"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/jobs"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/model"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/secret"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/umodel"
 )
 
 // lockFileName 是数据目录排他锁文件名。
@@ -40,6 +45,9 @@ type Config struct {
 	MasterKeyFile string
 	LogLevel      string
 	WebDist       string
+	// TrustedProxies 是可信代理网段列表（SYNC_TRUSTED_PROXIES，逗号分隔 CIDR 或 IP）。
+	// 空切片维持“不信任任何代理”的默认。
+	TrustedProxies []string
 }
 
 // App 持有全部运行时组件。
@@ -124,15 +132,38 @@ func (a *App) buildHandler() http.Handler {
 		writeHealthJSON(w, http.StatusOK, true)
 	})
 	root.Handle("/api/", api.NewRouter(api.Dependencies{
-		Store:    a.store,
-		Secret:   a.secret,
-		Sessions: a.sessions,
-		Limiter:  a.limiter,
-		Audit:    a.auditLog,
-		Now:      time.Now,
+		Store:          a.store,
+		Secret:         a.secret,
+		Sessions:       a.sessions,
+		Limiter:        a.limiter,
+		Audit:          a.auditLog,
+		Logger:         a.logger,
+		TrustedProxies: a.cfg.TrustedProxies,
+		Runner:         a.buildRunner(),
+		Now:            time.Now,
 	}))
 	root.Handle("/", a.staticHandler())
 	return root
+}
+
+// buildRunner 组装统一任务运行器：来源连接器、模型读取与 uModel 写入协议
+// 适配（超时与重试按全局设置默认值；任务层按来源注入凭据）。
+func (a *App) buildRunner() *jobs.Runner {
+	// HTTP 客户端超时使用来源连接配置的默认上限；读取重试按来源连接配置。
+	client := httpclient.New(httpclient.DefaultTimeout, httpclient.DefaultRetries)
+	reader := &model.Reader{HTTP: client, Store: a.store, Now: time.Now}
+	writer := &umodel.Writer{HTTP: client, Now: time.Now}
+	return &jobs.Runner{
+		Store:   a.store,
+		Secrets: a.secret,
+		Connectors: map[string]domain.Connector{
+			domain.SourceCMDB: cmdb.New(client),
+		},
+		Reader: reader,
+		Writer: writer,
+		Now:    time.Now,
+		Logger: a.logger,
+	}
 }
 
 // readiness 检查迁移、密钥与数据库可用性；不触发任何远端请求。
