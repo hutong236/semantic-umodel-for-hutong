@@ -1,13 +1,21 @@
-import { describe, expect, it, beforeEach, afterEach } from 'vitest'
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { useSourceDraftStore } from '@/stores/sourceDraft'
 import { errorResponse, jsonResponse, stubFetch } from './helpers'
-import { m2Routes, mountSourcePage, resetM2Interactions, modelBody, snapshotBody, stubInteractionsConfirm } from './m2helpers'
+import { m2Routes, mountSourcePage, resetM2Interactions, modelBody, relationsBody, snapshotBody, stubInteractionsConfirm } from './m2helpers'
 
-/** 映射配置页：三条件保存头逐项断言、412 细分文案、模型离线禁保存、428 重读。 */
+/** 映射配置页：三条件保存头逐项断言、412 细分文案、模型离线禁保存、428 重读、预览自动刷新。 */
 
 async function mountMapping() {
   return mountSourcePage((await import('@/views/MappingView.vue')).default, '/sources/cmdb/mapping')
+}
+
+function previewBody(): Record<string, unknown> {
+  return {
+    counts: { entities: 1, skipped: 1, warnings: 0 },
+    examples: [{ record: 'device:54', kind: 'application', key: 'cmdb:54', fields: { app_code: 'mall' } }],
+    issues: [],
+  }
 }
 
 describe('映射配置页', () => {
@@ -115,5 +123,56 @@ describe('映射配置页', () => {
     expect(wrapper.find('[data-testid="validation-errors"]').text()).toContain('app_code')
     // 未发出 PUT。
     expect(stub.calls.filter((c) => c.method === 'PUT' && c.url.includes('/mapping'))).toHaveLength(0)
+  })
+
+  it('进入预览页签自动预览，草稿变化 800ms 后自动刷新，手动按钮仍可用', async () => {
+    let previews = 0
+    stub = stubFetch([
+      { method: 'POST', url: '/sources/cmdb/preview', respond: () => {
+        previews += 1
+        return jsonResponse(200, previewBody())
+      } },
+      ...m2Routes(),
+    ])
+    const { wrapper } = await mountMapping()
+    expect(previews).toBe(0)
+    vi.useFakeTimers()
+    try {
+      // 进入转换预览页签：首次进入立即自动预览一次。
+      const tab = wrapper.findAll('.el-tabs__item').find((node) => node.text().includes('转换预览'))
+      expect(tab).toBeDefined()
+      await tab?.trigger('click')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(previews).toBe(1)
+      // 改草稿（实体映射）：debounce 800ms 后自动刷新，无需手动点击。
+      const draft = useSourceDraftStore()
+      const entry = draft.mapping?.entities.find((e) => e.record === '22')
+      if (entry) entry.entityType = 'resource'
+      await vi.advanceTimersByTimeAsync(800)
+      expect(previews).toBe(2)
+      // 手动「按当前草稿预览」仍可用。
+      await wrapper.find('[data-testid="preview-run"]').trigger('click')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(previews).toBe(3)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('转换预览顶部汇总含关系候选；records 触顶显示警示', async () => {
+    stub = stubFetch([
+      // kind=relations 每页带游标 → 触顶。
+      { method: 'GET', url: 'kind=relations&', respond: () => jsonResponse(200, { items: relationsBody.items, next_cursor: 'next' }) },
+      { method: 'POST', url: '/sources/cmdb/preview', status: 200, body: previewBody() },
+      ...m2Routes(),
+    ])
+    const { wrapper } = await mountMapping()
+    await flushPromises()
+    // 顶部汇总行（无需先预览）：实体候选 + 关系候选（客户端计算）。
+    expect(wrapper.find('[data-testid="preview-counts"]').text()).toContain('关系候选')
+    // relations 读取触顶（50 页）警示可见。
+    const alert = wrapper.find('[data-testid="records-truncated"]')
+    expect(alert.exists()).toBe(true)
+    expect(alert.text()).toContain('数据超过读取上限')
   })
 })

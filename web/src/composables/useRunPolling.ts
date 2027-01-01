@@ -2,7 +2,7 @@ import { onScopeDispose, ref } from 'vue'
 
 /**
  * 运行轮询 composable（03-api.md 第 1 节）：2 秒起步，连续网络失败退避至 10 秒，
- * 终态或离页（onUnmounted）停止。调用方在 fetcher 内自行判断终态后调用 stop。
+ * 终态或离页（onScopeDispose）停止。调用方在 fetcher 内自行判断终态后调用 stop。
  */
 export interface RunPollingOptions {
   /** 起步间隔毫秒，默认 2000。 */

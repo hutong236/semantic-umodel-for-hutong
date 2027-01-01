@@ -3,10 +3,11 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { client, newIdempotencyKey } from '@/api/client'
 import { describeError } from '@/api/errors'
-import type { AcceptedDTO, RunDTO } from '@/api/types'
+import type { AcceptedDTO, PageDTO, RunDTO } from '@/api/types'
 import { useRunStore } from '@/stores/run'
 import { useSourceDraftStore } from '@/stores/sourceDraft'
 import { getSourceInteractions } from './source-interactions'
+import { isJobBusy, openCurrentTask } from './jobBusy'
 
 /**
  * 同步列表（cmdb-ui.md 第 6 节）：每轮一行——时间、结论（已写入/未写入/部分写入/
@@ -17,8 +18,12 @@ const runs = useRunStore()
 const draft = useSourceDraftStore()
 const notify = () => getSourceInteractions()
 
+/** GET P/runs 游标分页上限（20 页 × 100 条，触顶显示警示不静默截断）。 */
+const MAX_RUN_PAGES = 20
+
 const loading = ref(false)
 const loadError = ref('')
+const truncated = ref(false)
 const submitting = ref(false)
 
 const conclusionOf = (run: RunDTO): { text: string; tone: 'ok' | 'partial' | 'unknown' | 'failed' | 'running' } => {
@@ -39,6 +44,7 @@ const relationTotal = (run: RunDTO): number => Object.values(run.summary?.relati
 const sourceSummary = (run: RunDTO): string =>
   (run.sources ?? []).map((s) => `${s.source}${s.ok === false ? ' 失败' : s.count !== undefined ? ` ${s.count} 条` : ''}`).join('、')
 
+/** 列表读取走 GET P/runs 的 limit/cursor 游标分页（架构 §2.2 列表分页约定），直到取完。 */
 async function loadRuns(): Promise<void> {
   loading.value = true
   loadError.value = ''
@@ -48,8 +54,21 @@ async function loadRuns(): Promise<void> {
       loadError.value = draft.bootstrapError || '没有活动目标'
       return
     }
-    const data = await client.get<{ items: RunDTO[] }>(`/targets/${draft.targetId}/runs`, { kind: 'sync', limit: 100 })
-    runs.setSyncRuns(data.items)
+    const items: RunDTO[] = []
+    let cursor: string | undefined
+    let overLimit = false
+    for (let page = 0; page < MAX_RUN_PAGES; page++) {
+      const data = await client.get<PageDTO<RunDTO>>(`/targets/${draft.targetId}/runs`, { kind: 'sync', limit: 100, cursor })
+      items.push(...data.items)
+      if (!data.next_cursor) {
+        overLimit = false
+        break
+      }
+      cursor = data.next_cursor
+      overLimit = true
+    }
+    truncated.value = overLimit
+    runs.setSyncRuns(items)
   } catch (err) {
     loadError.value = describeError(err, '读取同步记录失败')
   } finally {
@@ -81,6 +100,11 @@ async function syncNow(): Promise<void> {
     )
     await router.push(`/sync/${accepted.run_id}`)
   } catch (err) {
+    // 409 JOB_BUSY：提供「查看当前任务」入口（定位进行中 run 跳详情，无可定位跳列表）。
+    if (isJobBusy(err)) {
+      void openCurrentTask(router, draft.targetId)
+      return
+    }
     notify().notifyError(describeError(err, '提交同步失败'))
   } finally {
     submitting.value = false
@@ -112,6 +136,13 @@ onMounted(() => {
     </div>
     <p class="muted">五个子系统共用的同步记录。结论区分已写入、未写入、部分写入与结果未知；结果未知优先于部分写入显示，两者都不显示全量成功。</p>
     <el-alert v-if="loadError" type="error" :title="loadError" :closable="false" />
+    <el-alert
+      v-if="truncated"
+      type="warning"
+      title="数据超过读取上限，仅显示部分数据"
+      :closable="false"
+      data-testid="runs-truncated"
+    />
     <el-table :data="rows" size="small" v-loading="loading" data-testid="sync-table" @row-click="openDetail">
       <el-table-column label="时间" width="170">
         <template #default="{ row }">{{ timeText(row) }}</template>

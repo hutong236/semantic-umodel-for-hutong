@@ -12,6 +12,8 @@ export interface SourceInteractions {
   confirmWrite: (args: { workspace: string; trialEntities: number; trialRelations: number }) => Promise<string | null>
   /** 警告放行确认（映射保存有警告时弹窗确认）；返回 true 表示继续保存。 */
   confirmProceed: (message: string) => Promise<boolean>
+  /** 409 JOB_BUSY 打开当前任务确认框（主规格「409 JOB_BUSY 打开当前任务」）；返回 true 表示查看。 */
+  confirmOpenCurrentTask: () => Promise<boolean>
 }
 
 const defaultInteractions: SourceInteractions = {
@@ -46,6 +48,18 @@ const defaultInteractions: SourceInteractions = {
         cancelButtonText: '返回修改',
         type: 'warning',
       })
+      return true
+    } catch {
+      return false
+    }
+  },
+  confirmOpenCurrentTask: async () => {
+    try {
+      await ElMessageBox.confirm(
+        '已有任务在执行，本操作已停止且未消耗幂等键。可以打开当前任务查看进度，等它结束后再试。',
+        '已有任务在执行',
+        { confirmButtonText: '查看当前任务', cancelButtonText: '关闭', type: 'warning' },
+      )
       return true
     } catch {
       return false

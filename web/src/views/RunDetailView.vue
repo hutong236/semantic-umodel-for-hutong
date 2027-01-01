@@ -19,6 +19,9 @@ const runs = useRunStore()
 const draft = useSourceDraftStore()
 const notify = () => getSourceInteractions()
 
+/** GET R/results 读取上限页数（10 页 × 100 条，触顶显示警示不静默截断）。 */
+const MAX_RESULT_PAGES = 10
+
 const run = ref<RunDTO | null>(null)
 const loadError = ref('')
 const activeTab = ref('steps')
@@ -96,7 +99,8 @@ const banner = computed(() => {
 const failedBanner = computed(() => {
   const value = run.value
   if (!value || value.status !== 'failed') return null
-  return { tone: 'error' as const, testid: 'banner-failed', text: `运行失败（${value.error_code ?? 'FAILED'}）：${loadError.value || '详见步骤与来源'}` }
+  // 失败横幅只陈述 run 本身；轮询/加载错误单独呈现（不拼接混淆）。
+  return { tone: 'error' as const, testid: 'banner-failed', text: `运行失败（${value.error_code ?? 'FAILED'}）：详见步骤与来源` }
 })
 
 // ---------- 子资源（页签懒加载） ----------
@@ -142,6 +146,7 @@ const resultPart = ref<'entities' | 'relations' | 'elements'>('entities')
 const resultQuery = ref('')
 const results = ref<Record<string, unknown>[]>([])
 const resultPlanned = ref(false)
+const resultsTruncated = ref(false)
 
 async function loadResults(): Promise<void> {
   if (!run.value) return
@@ -150,7 +155,8 @@ async function loadResults(): Promise<void> {
   try {
     const items: Record<string, unknown>[] = []
     let cursor = '0'
-    for (let page = 0; page < 10; page++) {
+    let truncated = false
+    for (let page = 0; page < MAX_RESULT_PAGES; page++) {
       const result = await client.get<RecordsPageDTO>(`/targets/${targetId.value}/runs/${runId.value}/results`, {
         part: resultPart.value,
         q: resultQuery.value || undefined,
@@ -159,9 +165,14 @@ async function loadResults(): Promise<void> {
       })
       items.push(...result.items)
       resultPlanned.value = true
-      if (!result.next_cursor) break
+      if (!result.next_cursor) {
+        truncated = false
+        break
+      }
       cursor = result.next_cursor
+      truncated = true
     }
+    resultsTruncated.value = truncated
     results.value = items
   } catch (err) {
     subError.value = describeError(err, '读取计划集失败')
@@ -265,6 +276,8 @@ onMounted(() => {
 
     <el-alert v-if="loadError && !run" type="error" :title="loadError" :closable="false" />
     <template v-if="run">
+      <!-- 轮询期间的查询失败单独呈现，不并入失败横幅。 -->
+      <el-alert v-if="loadError" type="warning" :title="loadError" :closable="false" data-testid="poll-error" class="banner" />
       <el-descriptions :column="3" size="small" border class="run-head" data-testid="run-head">
         <el-descriptions-item label="种类 / 触发">{{ run.kind }} / {{ run.trigger_type }}</el-descriptions-item>
         <el-descriptions-item label="状态">{{ run.status }} · 阶段 {{ run.phase }}</el-descriptions-item>
@@ -356,6 +369,13 @@ onMounted(() => {
             <el-button size="small" data-testid="results-load" @click="loadResults">检索</el-button>
           </div>
           <el-alert v-if="resultPlanned" type="info" title="以下为计划集，不是成功写入结果。" :closable="false" />
+          <el-alert
+            v-if="resultsTruncated"
+            type="warning"
+            title="数据超过读取上限，仅显示部分数据"
+            :closable="false"
+            data-testid="results-truncated"
+          />
           <el-table :data="results" size="small" v-loading="subLoading" data-testid="results-table">
             <el-table-column label="记录">
               <template #default="{ row }">

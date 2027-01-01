@@ -71,4 +71,17 @@ describe('采集配置页', () => {
     expect(diff.text()).toContain('服务端当前勾选 1 台')
     expect(diff.text()).toContain('59')
   })
+
+  it('records 读取触顶（50 页仍有游标）时显示「数据超过读取上限」警示', async () => {
+    // kind=devices 每页都带 next_cursor → 50 页读满仍未取完。
+    stub = stubFetch([
+      { method: 'GET', url: 'kind=devices', respond: () => jsonResponse(200, { items: [], next_cursor: 'next' }) },
+      ...m2Routes(),
+    ])
+    const { wrapper } = await mountSourcePage((await import('@/views/CollectView.vue')).default, '/sources/cmdb/collect')
+    await flushPromises()
+    const alert = wrapper.find('[data-testid="records-truncated"]')
+    expect(alert.exists()).toBe(true)
+    expect(alert.text()).toContain('数据超过读取上限，仅显示部分数据')
+  })
 })

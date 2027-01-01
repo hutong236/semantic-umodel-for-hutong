@@ -31,6 +31,14 @@ describe('describeError', () => {
     expect(describeError(apiErr(429, 'RATE_LIMITED', '太快了'))).toContain('稍后重试')
   })
 
+  it('429 携带 retry_after_seconds 时按服务端等待时间提示退避', () => {
+    const text = describeError(apiErr(429, 'RATE_LIMITED', '登录尝试过于频繁', { retry_after_seconds: 64 }))
+    expect(text).toContain('请等待 64 秒后重试')
+    expect(text).not.toContain('请稍后重试')
+    // 非数值字段回退到通用文案。
+    expect(describeError(apiErr(429, 'RATE_LIMITED', '太快了', { retry_after_seconds: 'soon' }))).toContain('请稍后重试')
+  })
+
   it('500/503 展示 request_id', () => {
     const text = describeError(apiErr(503, 'MODEL_UNAVAILABLE', '模型不可读'))
     expect(text).toContain('req-9')

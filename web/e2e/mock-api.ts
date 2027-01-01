@@ -18,6 +18,8 @@ export interface MockState {
   trialEligible: boolean
   /** 已保存的采集配置（空数组 = 未勾选过，采集配置页从零开始）。 */
   selectionSaved: number[]
+  /** 置 true 时下一次 POST collections 返回 409 JOB_BUSY（409 打开当前任务用例）。 */
+  busyCollections: boolean
 }
 
 export interface LoggedRequest {
@@ -146,6 +148,7 @@ export function installMockApi(page: Page, overrides: Partial<MockState> = {}): 
     failFirstMappingPUT: false,
     trialEligible: true,
     selectionSaved: [54, 55, 56, 57, 58, 59, 60],
+    busyCollections: false,
     ...overrides,
   }
   const requests: LoggedRequest[] = []
@@ -209,6 +212,9 @@ export function installMockApi(page: Page, overrides: Partial<MockState> = {}): 
     }
     if (path === '/targets/t1/sources/cmdb/collections' && req.method() === 'POST') {
       state.collectCalls += 1
+      if (state.busyCollections) {
+        return fail(409, 'JOB_BUSY', '存在进行中的任务，提交被拒绝')
+      }
       return route.fulfill({
         status: 202,
         contentType: 'application/json',
@@ -268,8 +274,29 @@ export function installMockApi(page: Page, overrides: Partial<MockState> = {}): 
         : { ...trial, summary: { ...trial.summary, eligible: state.trialEligible } }
       return json(200, { items: [latest] })
     }
+    if (path === '/targets/t1/runs' && query.includes('kind=collection')) {
+      // 页头「上次采集用时」：最近一次成功的采集 run（含 started_at/finished_at）。
+      return json(200, {
+        items: [{
+          id: 'rc-last', target_id: 't1', workspace: 'ymall-test', environment: 'prod', revision: 12,
+          trigger_type: 'manual', kind: 'collection', status: 'succeeded', phase: 'finish', write_state: 'none',
+          created_at: '2026-12-28T22:30:00Z', started_at: '2026-12-28T22:30:00Z', finished_at: '2026-12-28T22:30:26Z',
+          execution_revision: 12,
+        }],
+      })
+    }
     if (path === '/targets/t1/runs' && query.includes('kind=sync')) {
       return json(200, { items: [] })
+    }
+    if (path === '/targets/t1/runs') {
+      // 无 kind 过滤（409 JOB_BUSY 定位当前任务）：返回一轮进行中的 sync。
+      return json(200, {
+        items: [{
+          id: 'r-live', target_id: 't1', workspace: 'ymall-test', environment: 'prod', revision: 12,
+          trigger_type: 'manual', kind: 'sync', status: 'running', phase: 'collect', write_state: 'none',
+          created_at: '2027-01-01T00:00:00Z', execution_revision: 12,
+        }],
+      })
     }
     if (path === '/targets/t1/runs/tr-new') {
       // 第一次轮询 running，第二次起终态。
@@ -284,7 +311,8 @@ export function installMockApi(page: Page, overrides: Partial<MockState> = {}): 
       }
       return json(200, {
         id: 'rc-1', target_id: 't1', kind: 'collection', trigger_type: 'manual', status: 'succeeded', phase: 'finish',
-        write_state: 'none', created_at: '2026-12-28T23:00:00Z', execution_revision: 12,
+        write_state: 'none', created_at: '2026-12-28T23:00:00Z', started_at: '2026-12-28T22:30:00Z', finished_at: '2026-12-28T22:30:26Z',
+        execution_revision: 12,
         sources: [{ source: 'cmdb', generation: 1, snapshot_id: 'snap-1', ok: true, count: 7 }],
       })
     }
@@ -298,6 +326,13 @@ export function installMockApi(page: Page, overrides: Partial<MockState> = {}): 
     if (path === '/targets/t1/sync-runs' && req.method() === 'POST') {
       state.syncRunPosts += 1
       return json(202, { run_id: 'r-9', target_id: 't1', status: 'queued' })
+    }
+    if (path === '/targets/t1/runs/r-live') {
+      return json(200, {
+        id: 'r-live', target_id: 't1', workspace: 'ymall-test', environment: 'prod', revision: 12,
+        trigger_type: 'manual', kind: 'sync', status: 'running', phase: 'collect', write_state: 'none',
+        created_at: '2027-01-01T00:00:00Z', execution_revision: 12,
+      })
     }
     if (path === '/targets/t1/runs/r-9') {
       return json(200, {

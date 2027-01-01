@@ -13,6 +13,8 @@ import CatalogTable, { type CatalogColumn, type CatalogFilter } from '@/componen
  * 计数与相关关系统计；保存校验非空、发送 If-Match；412 保留草稿并展示服务端差异。
  */
 const SOURCE = 'cmdb'
+/** records 读取上限页数（50 页 × 100 条，契约禁止静默截断，触顶显示警示）。 */
+const MAX_RECORD_PAGES = 50
 const router = useRouter()
 const draft = useSourceDraftStore()
 const notify = () => getSourceInteractions()
@@ -24,6 +26,7 @@ const loadError = ref('')
 const saving = ref(false)
 const savedMessage = ref('')
 const selectionSavedAt = ref('')
+const recordsTruncated = ref(false)
 
 const deviceText = (row: Record<string, unknown>, key: string): string => {
   const value = row[key]
@@ -172,6 +175,7 @@ async function loadRecords(): Promise<void> {
   if (!draft.snapshot) return
   loading.value = true
   loadError.value = ''
+  recordsTruncated.value = false
   try {
     const [deviceItems, relationItems] = await Promise.all([
       fetchAllKind('devices'),
@@ -195,15 +199,22 @@ async function loadRecords(): Promise<void> {
 async function fetchAllKind(kind: string): Promise<Record<string, unknown>[]> {
   const items: Record<string, unknown>[] = []
   let cursor = '0'
-  for (let page = 0; page < 50; page++) {
+  let truncated = false
+  for (let page = 0; page < MAX_RECORD_PAGES; page++) {
     const result = await client.get<RecordsPageDTO>(
       `/targets/${draft.targetId}/sources/${SOURCE}/snapshots/${draft.snapshot?.id}/records`,
       { kind, limit: 100, cursor },
     )
     items.push(...result.items)
-    if (!result.next_cursor) break
+    if (!result.next_cursor) {
+      truncated = false
+      break
+    }
     cursor = result.next_cursor
+    truncated = true
   }
+  // 并发取多种 kind：任一触顶即置位（取并集，不复位单个 kind 的结果）。
+  recordsTruncated.value = recordsTruncated.value || truncated
   return items
 }
 
@@ -248,6 +259,14 @@ onMounted(async () => {
     >
       <el-button link type="primary" @click="router.push('/sources/cmdb/discover')">去发现页采集</el-button>
     </el-alert>
+
+    <el-alert
+      v-if="recordsTruncated"
+      type="warning"
+      title="数据超过读取上限，仅显示部分数据"
+      :closable="false"
+      data-testid="records-truncated"
+    />
 
     <p class="hint">采集配置只选对象，不选字段。设备的全部字段都在原始层里，用哪些字段到映射配置里选。</p>
 

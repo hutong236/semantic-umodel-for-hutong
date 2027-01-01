@@ -31,8 +31,13 @@ export function describeError(err: unknown, fallback = '操作失败'): string {
       return `缺少修订条件（${code}）：${err.message}，请刷新后重试`
     case 412:
       return `保存冲突（${code}）：${err.message}`
-    case 429:
-      return `请求过于频繁（${code}）：${err.message}，请稍后重试`
+    case 429: {
+      // 按服务端返回的 details.retry_after_seconds 精确退避（handlers_session 登录限速给出该字段）。
+      const wait = typeof err.details?.retry_after_seconds === 'number' ? err.details.retry_after_seconds : 0
+      return wait > 0
+        ? `请求过于频繁（${code}）：${err.message}，请等待 ${wait} 秒后重试`
+        : `请求过于频繁（${code}）：${err.message}，请稍后重试`
+    }
     case 500:
     case 503: {
       const req = err.requestId ? `，请求 ID ${err.requestId}` : ''

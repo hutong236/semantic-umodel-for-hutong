@@ -129,4 +129,20 @@ describe('StageNav 与来源状态', () => {
     expect(draft.selectionETag).toBe('"12"')
     expect(draft.savedSelectionIds).toEqual([54, 59])
   })
+
+  it('bootstrap 子加载失败不再吞错：失败原因写入 bootstrapError（用户可见）', async () => {
+    // selection/mapping 读取失败，其余子加载正常。
+    stub = stubFetch([
+      { method: 'GET', url: '/sources/cmdb/selection', respond: () => errorResponse(500, 'INTERNAL', '存储暂时不可用') },
+      { method: 'GET', url: '/sources/cmdb/mapping', respond: () => errorResponse(500, 'INTERNAL', '映射配置读取失败') },
+      ...m2Routes(),
+    ])
+    setActivePinia(createPinia())
+    const draft = useSourceDraftStore()
+    await draft.bootstrap()
+    expect(draft.targetId).toBe('t1')
+    expect(draft.bootstrapError).toContain('部分共享状态加载失败')
+    expect(draft.bootstrapError).toContain('存储暂时不可用')
+    expect(draft.bootstrapError).toContain('映射配置读取失败')
+  })
 })

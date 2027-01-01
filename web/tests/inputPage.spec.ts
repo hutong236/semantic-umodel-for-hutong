@@ -1,7 +1,7 @@
-import { describe, expect, it, beforeEach, afterEach } from 'vitest'
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { errorResponse, jsonResponse, stubFetch, type RouteStub } from './helpers'
-import { m2Routes, mountSourcePage, resetM2Interactions, stubInteractionsConfirm, trialBody } from './m2helpers'
+import { m2Routes, mountSourcePage, resetM2Interactions, runningRunBody, stubInteractionsConfirm, trialBody } from './m2helpers'
 
 /** 输入页：确认弹窗工作空间匹配拦截、Idempotency-Key 提交跳转、过期置灰。 */
 
@@ -99,5 +99,68 @@ describe('输入页', () => {
     await wrapper.find('[data-testid="write-now"]').trigger('click')
     await flushPromises()
     expect(stub.calls.filter((c) => c.method === 'POST' && c.url.includes('/sync-runs'))).toHaveLength(1)
+  })
+
+  it('试算 409 JOB_BUSY：确认后定位进行中 run 并跳详情', async () => {
+    stub = stubFetch([
+      ...resultsRoutes(),
+      { method: 'POST', url: '/trials', respond: () => errorResponse(409, 'JOB_BUSY', '存在进行中的任务') },
+      { method: 'GET', url: 'runs?limit=100', status: 200, body: { items: [runningRunBody('r-live')] } },
+      ...m2Routes(),
+    ])
+    stubInteractionsConfirm(null, true)
+    const { wrapper, router } = await mountInput()
+    await wrapper.find('[data-testid="trial-run"]').trigger('click')
+    await flushPromises()
+    expect(stub.calls.some((c) => c.method === 'GET' && c.url.includes('runs?limit=100'))).toBe(true)
+    expect(router.currentRoute.value.fullPath).toBe('/sync/r-live')
+  })
+
+  it('写入 409 JOB_BUSY 优先于 TRIAL_STALE：弹查看当前任务并跳详情', async () => {
+    stub = stubFetch([
+      ...resultsRoutes(),
+      { method: 'POST', url: '/sync-runs', respond: () => errorResponse(409, 'JOB_BUSY', '存在进行中的任务') },
+      { method: 'GET', url: 'runs?limit=100', status: 200, body: { items: [runningRunBody('r-live')] } },
+      ...m2Routes(),
+    ])
+    stubInteractionsConfirm('ymall-test', true)
+    const { wrapper, router } = await mountInput()
+    await wrapper.find('[data-testid="write-now"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/sync/r-live')
+    // JOB_BUSY 请求只发一次，未走 TRIAL_STALE 的提示分支。
+    expect(stub.calls.filter((c) => c.method === 'POST' && c.url.includes('/sync-runs'))).toHaveLength(1)
+  })
+
+  it('写入内容页签提供复制实体/关系 JSON 与键含义、生效配置折叠区', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
+    Object.defineProperty(window.navigator, 'clipboard', { value: { writeText }, configurable: true })
+    stub = stubFetch([...resultsRoutes(), ...m2Routes()])
+    const { wrapper } = await mountInput()
+    await wrapper.find('[data-testid="copy-entities-json"]').trigger('click')
+    await flushPromises()
+    await wrapper.find('[data-testid="copy-relations-json"]').trigger('click')
+    await flushPromises()
+    expect(writeText).toHaveBeenCalledTimes(2)
+    const entityCopy = JSON.parse(String(writeText.mock.calls[0]?.[0])) as { entities: unknown[]; note: string }
+    expect(entityCopy.entities.length).toBeGreaterThan(0)
+    expect(entityCopy.note).toContain('未写入 uModel')
+    const relationCopy = JSON.parse(String(writeText.mock.calls[1]?.[0])) as { relations: unknown[] }
+    expect(relationCopy.relations.length).toBeGreaterThan(0)
+    // 折叠区存在（默认收起）：键含义 + 最终生效的配置（保存值）。
+    expect(wrapper.find('[data-testid="payload-keys-help"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="payload-configs-help"]').exists()).toBe(true)
+  })
+
+  it('试算结果读取触顶时显示「数据超过读取上限」警示', async () => {
+    stub = stubFetch([
+      { method: 'GET', url: 'runs/tr-1/results', respond: () => jsonResponse(200, { items: [{ __entity_type__: 'aiops.application', __entity_id__: 'e-1' }], planned: true, next_cursor: 'next' }) },
+      ...m2Routes(),
+    ])
+    const { wrapper } = await mountInput()
+    await flushPromises()
+    const alert = wrapper.find('[data-testid="results-truncated"]')
+    expect(alert.exists()).toBe(true)
+    expect(alert.text()).toContain('数据超过读取上限，仅显示部分数据')
   })
 })

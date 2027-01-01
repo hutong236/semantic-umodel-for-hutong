@@ -149,6 +149,23 @@ export function trialBody(overrides: Record<string, unknown> = {}): Record<strin
   }
 }
 
+/** 最近一次成功采集 run（发现页页头「上次采集用时」：26 秒）。 */
+export const lastCollectBody: Record<string, unknown> = {
+  id: 'rc-last', target_id: 't1', workspace: 'ymall-test', environment: 'prod', revision: 12,
+  trigger_type: 'manual', kind: 'collection', status: 'succeeded', phase: 'finish', write_state: 'none',
+  created_at: '2026-12-28T22:30:00Z', started_at: '2026-12-28T22:30:00Z', finished_at: '2026-12-28T22:30:26Z',
+  execution_revision: 12,
+}
+
+/** 进行中的 sync run（409 JOB_BUSY「查看当前任务」定位目标）。 */
+export function runningRunBody(id = 'r-live'): Record<string, unknown> {
+  return {
+    id, target_id: 't1', workspace: 'ymall-test', environment: 'prod', revision: 12,
+    trigger_type: 'manual', kind: 'sync', status: 'running', phase: 'collect', write_state: 'none',
+    created_at: '2026-12-31T12:00:00Z', execution_revision: 12,
+  }
+}
+
 /** 五页共享基线路由（未覆盖的请求回 404 信封，便于断言「未发出」）。 */
 export function m2Routes(overrides: RouteStub[] = []): RouteStub[] {
   const base: RouteStub[] = [
@@ -164,6 +181,7 @@ export function m2Routes(overrides: RouteStub[] = []): RouteStub[] {
     { method: 'GET', url: '/sources/cmdb/mapping', status: 200, body: mappingBody, etag: '"12"' },
     { method: 'GET', url: '/model', status: 200, body: modelBody, etag: '"12"' },
     { method: 'GET', url: 'kind=trial&limit=1', status: 200, body: { items: [trialBody()] } },
+    { method: 'GET', url: 'kind=collection&limit=1', status: 200, body: { items: [lastCollectBody] } },
     { method: 'GET', url: 'component=selection&source=cmdb', status: 200, body: { items: [{ revision: 12, component: 'selection', source: 'cmdb', created_at: '2026-12-28T23:00:00Z' }] } },
     { method: 'GET', url: 'component=mapping&source=cmdb', status: 200, body: { items: [{ revision: 12, component: 'mapping', source: 'cmdb', created_at: '2026-12-28T23:10:00Z' }] } },
   ]
@@ -192,9 +210,13 @@ export async function mountSourcePage(component: Component, path = '/sources/cmd
   return { wrapper, router }
 }
 
-/** 交互替身：默认无弹窗（成功/确认路径可直接走）。 */
-export function stubInteractionsConfirm(value: string | null): void {
-  setSourceInteractions({ confirmWrite: async () => value, confirmProceed: async () => true })
+/** 交互替身：默认无弹窗（成功/确认路径可直接走）；openTask 控制 409 JOB_BUSY 确认框。 */
+export function stubInteractionsConfirm(value: string | null, openTask = false): void {
+  setSourceInteractions({
+    confirmWrite: async () => value,
+    confirmProceed: async () => true,
+    confirmOpenCurrentTask: async () => openTask,
+  })
 }
 
 export function resetM2Interactions(): void {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ApiError, client } from '@/api/client'
 import { describeError, describeMappingConflict } from '@/api/errors'
@@ -14,6 +14,8 @@ import RuleEditor from '@/components/RuleEditor.vue'
  * 428/412（模型/快照细分）/503 分别呈现且草稿保留；模型离线（cached）禁止保存。
  */
 const SOURCE = 'cmdb'
+/** records 读取上限页数（50 页 × 100 条，契约禁止静默截断，触顶显示警示）。 */
+const MAX_RECORD_PAGES = 50
 const router = useRouter()
 const draft = useSourceDraftStore()
 const notify = () => getSourceInteractions()
@@ -27,6 +29,7 @@ const relations = ref<Record<string, unknown>[]>([])
 const relationTypes = ref<Record<string, unknown>[]>([])
 const commonFieldNames = ref<string[]>([])
 const loading = ref(false)
+const recordsTruncated = ref(false)
 
 const ROOT_FIELDS = ['id', 'cmdb_id', 'name', 'status', 'model_id', 'model_name', 'model_category']
 const PROGRAM_FIELDS = ['id', 'environment', 'source', 'observed_sources']
@@ -569,11 +572,13 @@ async function reloadConditions(): Promise<void> {
   await Promise.allSettled([draft.loadMapping(), draft.loadModel(), draft.loadSnapshot()])
 }
 
-// ---------- 转换预览（POST S/preview） ----------
+// ---------- 转换预览（POST S/preview，随草稿自动刷新） ----------
 const preview = ref<PreviewDTO | null>(null)
 const previewLoading = ref(false)
 const previewError = ref('')
 const selectedPreviewRecord = ref('')
+/** cmdb-ui.md 4.4：改实体映射、候选路径、关系映射或证据地址模板，预览立刻跟着变（debounce 800ms）。 */
+const PREVIEW_DEBOUNCE_MS = 800
 
 async function runPreview(): Promise<void> {
   const m = draft.mapping
@@ -586,6 +591,7 @@ async function runPreview(): Promise<void> {
       selection: { include_device_ids: draft.selectionIds.length > 0 ? draft.selectionIds : draft.savedSelectionIds },
       mapping: JSON.parse(JSON.stringify(m)),
     })
+    previewStale.value = false
     if (preview.value && preview.value.examples.length > 0) {
       selectedPreviewRecord.value = preview.value.examples[0]?.record ?? ''
     }
@@ -595,6 +601,31 @@ async function runPreview(): Promise<void> {
     previewLoading.value = false
   }
 }
+
+/** 草稿指纹：实体/字段/关系映射、证据地址模板、采集勾选任一变化即失效。 */
+const draftFingerprint = computed(() =>
+  JSON.stringify({ mapping: draft.mapping, selection: draft.selectionIds, saved: draft.savedSelectionIds }),
+)
+const previewStale = ref(false)
+let previewTimer: ReturnType<typeof setTimeout> | null = null
+
+watch(draftFingerprint, (next, prev) => {
+  if (next === prev || !draft.snapshot || !draft.mapping) return
+  // 尚未生成过预览且不在预览页签：只标脏，首次进入预览页签时立即刷新（避免页面加载即发请求）。
+  if (activeTab.value !== 'preview' && !preview.value) {
+    previewStale.value = true
+    return
+  }
+  if (previewTimer) clearTimeout(previewTimer)
+  previewTimer = setTimeout(() => {
+    previewTimer = null
+    void runPreview()
+  }, PREVIEW_DEBOUNCE_MS)
+})
+
+onScopeDispose(() => {
+  if (previewTimer) clearTimeout(previewTimer)
+})
 
 const previewDevices = computed(() =>
   devices.value
@@ -606,6 +637,61 @@ const previewDevices = computed(() =>
       type: entityTypeOfDevice(d),
     })),
 )
+
+// ---------- 左列筛选（cmdb-ui.md 4.4：按关键词与实体类型） ----------
+const previewKeyword = ref('')
+const previewType = ref('')
+const PREVIEW_PAGE_SIZE = 20
+const previewPage = ref(1)
+
+const previewTypeOptions = computed(() => [
+  ...new Set(previewDevices.value.map((d) => d.type).filter((t) => t !== '')),
+])
+
+const previewDevicesFiltered = computed(() => {
+  const kw = previewKeyword.value.trim().toLowerCase()
+  const type = previewType.value
+  return previewDevices.value.filter((d) => {
+    if (type && d.type !== type) return false
+    if (!kw) return true
+    return `${d.id} ${d.name} ${d.model}`.toLowerCase().includes(kw)
+  })
+})
+
+const previewPageRows = computed(() =>
+  previewDevicesFiltered.value.slice((previewPage.value - 1) * PREVIEW_PAGE_SIZE, previewPage.value * PREVIEW_PAGE_SIZE),
+)
+
+watch([previewKeyword, previewType], () => {
+  previewPage.value = 1
+})
+
+/** 实体候选按实体类型拆分（顶部汇总括号）。 */
+const previewEntityBreakdown = computed(() => {
+  const counts: Record<string, number> = {}
+  for (const d of previewDevices.value) counts[d.type || '不转换'] = (counts[d.type || '不转换'] ?? 0) + 1
+  return Object.entries(counts)
+    .map(([t, n]) => `${t} ${n}`)
+    .join('、')
+})
+
+/**
+ * 关系候选（cmdb-ui.md 4.4 顶部汇总）：按当前草稿在客户端计算——
+ * 关系类型已映射且端点组合合法、两端设备都在采集勾选范围内。零后端变更。
+ */
+const relationCandidateCount = computed(() => {
+  const mapped = new Map((draft.mapping?.relations ?? []).filter((r) => r.type !== '').map((r) => [r.from, r.type]))
+  const chosen = new Set(draft.selectionIds.length > 0 ? draft.selectionIds : draft.savedSelectionIds)
+  const legalTypes = new Set(model.value.links.map((l) => l.type))
+  let n = 0
+  for (const rel of relations.value) {
+    const type = mapped.get(String(rel['relation_type'] ?? ''))
+    if (!type || !legalTypes.has(type)) continue
+    if (!chosen.has(Number(rel['source_device_id'])) || !chosen.has(Number(rel['target_device_id']))) continue
+    n += 1
+  }
+  return n
+})
 
 const selectedExample = computed(() => preview.value?.examples.find((e) => e.record === selectedPreviewRecord.value) ?? null)
 
@@ -623,24 +709,39 @@ async function loadSavedAt(): Promise<void> {
   }
 }
 
+/** records 分页循环：limit=100 翻游标直到取完；触到读取上限时置位警示（不再静默截断）。 */
 async function fetchAllKind(kind: string): Promise<Record<string, unknown>[]> {
   const items: Record<string, unknown>[] = []
   let cursor = '0'
-  for (let page = 0; page < 50; page++) {
+  let truncated = false
+  for (let page = 0; page < MAX_RECORD_PAGES; page++) {
     const result = await client.get<RecordsPageDTO>(
       `/targets/${draft.targetId}/sources/${SOURCE}/snapshots/${draft.snapshot?.id}/records`,
       { kind, limit: 100, cursor },
     )
     items.push(...result.items)
-    if (!result.next_cursor) break
+    if (!result.next_cursor) {
+      truncated = false
+      break
+    }
     cursor = result.next_cursor
+    truncated = true
   }
+  recordsTruncated.value = recordsTruncated.value || truncated
   return items
+}
+
+function onTabChange(name: string | number): void {
+  // 首次进入转换预览页签（或草稿变过）时立即刷新一次。
+  if (name === 'preview' && draft.mapping && draft.snapshot && (!preview.value || previewStale.value)) {
+    void runPreview()
+  }
 }
 
 async function loadRecords(): Promise<void> {
   if (!draft.snapshot) return
   loading.value = true
+  recordsTruncated.value = false
   try {
     const [deviceItems, relationItems, typeItems] = await Promise.all([
       fetchAllKind('devices'),
@@ -719,7 +820,15 @@ onMounted(async () => {
       <div v-for="(e, i) in validationErrors" :key="i">{{ e }}</div>
     </el-alert>
 
-    <el-tabs v-model="activeTab">
+    <el-alert
+      v-if="recordsTruncated"
+      type="warning"
+      title="数据超过读取上限，仅显示部分数据"
+      :closable="false"
+      data-testid="records-truncated"
+    />
+
+    <el-tabs v-model="activeTab" @tab-change="onTabChange">
       <!-- 实体映射 -->
       <el-tab-pane label="实体映射" name="entities">
         <p class="hint">这里不选同步范围，只决定被勾选的设备变成哪类实体。同步范围在采集配置里选。选项是当前模型的实体集。</p>
@@ -889,17 +998,25 @@ onMounted(async () => {
       <el-tab-pane label="转换预览" name="preview">
         <div class="preview-head">
           <el-button type="primary" size="small" :loading="previewLoading" data-testid="preview-run" @click="runPreview">按当前草稿预览</el-button>
-          <span v-if="preview" class="muted" data-testid="preview-counts">
-            实体候选 {{ preview.counts['entities'] ?? 0 }} · 跳过 {{ preview.counts['skipped'] ?? 0 }} · 警告 {{ preview.counts['warnings'] ?? 0 }}
+          <span class="muted" data-testid="preview-counts">
+            实体候选 {{ previewDevices.length }}<template v-if="previewEntityBreakdown">（{{ previewEntityBreakdown }}）</template>
+            · 关系候选 {{ relationCandidateCount }}
+            <template v-if="preview"> · 跳过 {{ preview.counts['skipped'] ?? 0 }} · 警告 {{ preview.counts['warnings'] ?? 0 }}</template>
           </span>
         </div>
         <el-alert v-if="previewError" type="error" :title="previewError" :closable="false" />
         <div class="preview-layout">
           <div class="preview-left">
             <h4>进入转换的原始记录（{{ previewDevices.length }}）</h4>
+            <div class="preview-filters">
+              <el-input v-model="previewKeyword" size="small" placeholder="关键词（id、名称、模型）" clearable data-testid="preview-keyword" />
+              <el-select v-model="previewType" size="small" placeholder="实体类型" clearable data-testid="preview-type">
+                <el-option v-for="t in previewTypeOptions" :key="t" :value="t" :label="t" />
+              </el-select>
+            </div>
             <ul class="preview-list" data-testid="preview-list">
               <li
-                v-for="d in previewDevices"
+                v-for="d in previewPageRows"
                 :key="d.id"
                 :class="{ active: selectedPreviewRecord === `device:${d.id}` }"
                 :data-testid="`preview-item-${d.id}`"
@@ -909,6 +1026,14 @@ onMounted(async () => {
                 {{ d.id }} {{ d.name }} <span class="muted">{{ d.model }}</span>
               </li>
             </ul>
+            <el-pagination
+              v-if="previewDevicesFiltered.length > PREVIEW_PAGE_SIZE"
+              v-model:current-page="previewPage"
+              :page-size="PREVIEW_PAGE_SIZE"
+              :total="previewDevicesFiltered.length"
+              layout="prev, pager, next"
+              small
+            />
           </div>
           <div class="preview-right" data-testid="preview-detail">
             <template v-if="selectedExample">
@@ -928,7 +1053,7 @@ onMounted(async () => {
               </ul>
               <p v-else class="muted">没有针对这条记录的提示。</p>
             </template>
-            <p v-else class="muted">点左边一条记录，看它变成了什么。改实体映射、候选路径、关系映射或证据地址模板后，重新预览即可刷新。</p>
+            <p v-else class="muted">点左边一条记录，看它变成了什么。改实体映射、候选路径、关系映射或证据地址模板后，预览自动跟着刷新（也可点「按当前草稿预览」手动刷新）。</p>
           </div>
         </div>
         <template v-if="preview && preview.issues.length">
@@ -1010,6 +1135,17 @@ onMounted(async () => {
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
+}
+.preview-filters {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0;
+}
+.preview-filters .el-input {
+  width: 200px;
+}
+.preview-filters .el-select {
+  width: 140px;
 }
 .preview-layout {
   display: grid;

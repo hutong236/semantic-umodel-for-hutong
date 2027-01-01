@@ -128,7 +128,7 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
         this.environment = active.environment
         this.targetRevision = active.revision
         this.targetsLoaded = true
-        await Promise.allSettled([
+        const settled = await Promise.allSettled([
           this.loadConnection(),
           this.loadCredential(),
           this.loadSnapshot(),
@@ -136,7 +136,15 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
           this.loadMapping(),
           this.loadModel(),
           this.loadLatestTrial(),
+          this.loadLastCollect(),
         ])
+        // 子加载失败不再吞错：聚合原因写入 bootstrapError（SourceLayout 全局警示，用户可见）。
+        const failures = settled
+          .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+          .map((r) => (r.reason instanceof Error ? r.reason.message : String(r.reason)))
+        if (failures.length > 0) {
+          this.bootstrapError = `部分共享状态加载失败（${failures.length} 项）：${failures.join('；')}，请刷新页面重试`
+        }
       } catch (err) {
         this.bootstrapError = err instanceof Error ? err.message : '加载共享状态失败'
       }
@@ -196,14 +204,24 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
       }
     },
 
-    async loadLatestTrial(): Promise<void> {
-      try {
-        const data = await client.get<{ items: RunDTO[] }>(`/targets/${this.targetId}/runs`, { kind: 'trial', limit: 1 })
-        this.latestTrial = data.items[0] ?? null
-      } catch {
-        this.latestTrial = null
-      }
-    },
+  async loadLatestTrial(): Promise<void> {
+    try {
+      const data = await client.get<{ items: RunDTO[] }>(`/targets/${this.targetId}/runs`, { kind: 'trial', limit: 1 })
+      this.latestTrial = data.items[0] ?? null
+    } catch {
+      this.latestTrial = null
+    }
+  },
+
+  /** 最近一次采集 run（发现页页头「上次采集用时」取 started_at→finished_at）。 */
+  async loadLastCollect(): Promise<void> {
+    try {
+      const data = await client.get<{ items: RunDTO[] }>(`/targets/${this.targetId}/runs`, { kind: 'collection', limit: 1 })
+      this.lastCollect = data.items[0] ?? null
+    } catch {
+      this.lastCollect = null
+    }
+  },
 
     markSelectionSaved(revision: number, ids: number[]): void {
       this.selectionETag = `"${revision}"`

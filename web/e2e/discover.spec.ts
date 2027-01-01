@@ -37,4 +37,22 @@ test('立即采集提交 202 并轮询至终态，七份数据页签带条数', 
   for (const name of ['设备 7', '设备模型 5', '通用字段 2', '模型分类 3', '关系类型 4', '设备关系 8', '字段目录 1']) {
     await expect(page.getByRole('tab', { name, exact: true })).toBeVisible()
   }
+  // 页头「上次采集用时」（最近成功采集 run 的 started_at→finished_at：26 秒）。
+  await expect(page.getByTestId('snapshot-head')).toContainText('上次采集用时 26 秒')
+})
+
+test('409 JOB_BUSY 弹「查看当前任务」确认框并跳转进行中的运行详情', async ({ page }) => {
+  const mock = installMockApi(page, { busyCollections: true })
+  await page.goto('/sources/cmdb/discover')
+  await expect(page.getByTestId('snapshot-head')).toBeVisible()
+
+  await page.getByTestId('collect-now').click()
+  const box = page.locator('.el-message-box')
+  await expect(box).toBeVisible()
+  await expect(box).toContainText('已有任务在执行')
+  await box.getByRole('button', { name: '查看当前任务' }).click()
+
+  // 定位到进行中的 run（mock 无 kind 过滤的 GET P/runs 返回 r-live）并跳详情。
+  await expect(page).toHaveURL('/sync/r-live')
+  expect(mock.requests.some((r) => r.path === '/targets/t1/runs' && r.query.includes('limit=100'))).toBe(true)
 })

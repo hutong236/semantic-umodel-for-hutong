@@ -8,6 +8,7 @@ import { useSourceDraftStore } from '@/stores/sourceDraft'
 import { useRunStore } from '@/stores/run'
 import { useRunPolling } from '@/composables/useRunPolling'
 import { getSourceInteractions } from './source-interactions'
+import { isJobBusy, openCurrentTask } from './jobBusy'
 
 /**
  * 输入页（cmdb-ui.md 第 5 节）：前置条件显示；试算 202 轮询；结论条与
@@ -16,6 +17,8 @@ import { getSourceInteractions } from './source-interactions'
  * Idempotency-Key 提交并跳转同步详情。
  */
 const SOURCE = 'cmdb'
+/** GET R/results 读取上限页数（20 页 × 100 条，触顶显示警示不静默截断）。 */
+const MAX_RESULT_PAGES = 20
 const router = useRouter()
 const draft = useSourceDraftStore()
 const runs = useRunStore()
@@ -30,6 +33,7 @@ const entities = ref<Record<string, unknown>[]>([])
 const relations = ref<Record<string, unknown>[]>([])
 const issues = ref<IssueDTO[]>([])
 const resultsLoading = ref(false)
+const resultsTruncated = ref(false)
 const writeLock = ref(false)
 
 const { polling: trialPolling, start: startTrialPolling, stop: stopTrialPolling } = useRunPolling(pollTrial)
@@ -84,6 +88,11 @@ async function startTrial(): Promise<void> {
     activeTab.value = 'conclusion'
     startTrialPolling()
   } catch (err) {
+    // 409 JOB_BUSY：提供「查看当前任务」入口（定位进行中 run 跳详情，无可定位跳列表）。
+    if (isJobBusy(err)) {
+      void openCurrentTask(router, draft.targetId)
+      return
+    }
     notify().notifyError(describeError(err, '提交试算失败'))
   } finally {
     trialStarting.value = false
@@ -135,18 +144,24 @@ async function loadTrialResults(runId: string): Promise<void> {
   }
 }
 
-/** GET R/results 计划集分页循环（part + source=cmdb 组装本子系统写入内容）。 */
+/** GET R/results 计划集分页循环（part + source=cmdb 组装本子系统写入内容）；触顶置位警示。 */
 async function fetchResults(runId: string, part: 'entities' | 'relations'): Promise<Record<string, unknown>[]> {
   const items: Record<string, unknown>[] = []
   let cursor = '0'
-  for (let page = 0; page < 20; page++) {
+  let truncated = false
+  for (let page = 0; page < MAX_RESULT_PAGES; page++) {
     const result = await client.get<ResultsPageDTO>(`/targets/${draft.targetId}/runs/${runId}/results`, {
       part, source: SOURCE, limit: 100, cursor,
     })
     items.push(...result.items)
-    if (!result.next_cursor) break
+    if (!result.next_cursor) {
+      truncated = false
+      break
+    }
     cursor = result.next_cursor
+    truncated = true
   }
+  resultsTruncated.value = truncated
   return items
 }
 
@@ -172,11 +187,23 @@ const skippedIssues = computed(() => issues.value.filter((i) => i.code === 'RELA
 const hintIssues = computed(() => issues.value.filter((i) => i.code !== 'RELATION_SKIPPED'))
 
 // ---------- 写入内容（组装 JSON，标注「试算结果，未写入 uModel」） ----------
+const payloadNote = { note: '试算结果，未写入 uModel' }
+
+const entityJson = computed(() => {
+  if (!trialRun.value) return ''
+  return JSON.stringify({ ...payloadNote, run_id: trialRun.value.id, workspace: draft.workspace, source: SOURCE, entities: entities.value }, null, 2)
+})
+
+const relationJson = computed(() => {
+  if (!trialRun.value) return ''
+  return JSON.stringify({ ...payloadNote, run_id: trialRun.value.id, workspace: draft.workspace, source: SOURCE, relations: relations.value }, null, 2)
+})
+
 const payloadJson = computed(() => {
   if (!trialRun.value) return ''
   return JSON.stringify(
     {
-      note: '试算结果，未写入 uModel',
+      ...payloadNote,
       run_id: trialRun.value.id,
       workspace: draft.workspace,
       source: SOURCE,
@@ -188,6 +215,32 @@ const payloadJson = computed(() => {
   )
 })
 
+/** 复制 JSON（clipboard API）；浏览器不允许脚本写剪贴板时降级为选中文本让用户 ⌘C。 */
+async function copyJson(text: string, targetId: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text)
+    notify().notifySuccess('已复制到剪贴板')
+  } catch {
+    const el = document.getElementById(targetId)
+    if (el) {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const selection = window.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
+    }
+    notify().notifyWarning('浏览器不允许脚本写剪贴板，已选中 JSON，请按 ⌘C 复制')
+  }
+}
+
+function copyEntitiesJson(): void {
+  void copyJson(entityJson.value, 'payload-json')
+}
+
+function copyRelationsJson(): void {
+  void copyJson(relationJson.value, 'payload-json')
+}
+
 function downloadJson(): void {
   const blob = new Blob([payloadJson.value], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
@@ -197,6 +250,24 @@ function downloadJson(): void {
   a.click()
   URL.revokeObjectURL(url)
 }
+
+/** 记录里每个键的含义（cmdb-ui.md 5.2 折叠区）。 */
+const payloadKeyHelps = [
+  { key: '__domain__', text: '写入参数里的域' },
+  { key: '__entity_type__', text: '实体类型' },
+  { key: '__entity_id__ / id', text: 'UUIDv5，由工作空间、环境、实体类型、业务键算出；同一业务键在同一工作空间里永远是同一个 ID，所以重复写入是更新' },
+  { key: '业务字段', text: '按映射配置取值，取不到的写空字符串' },
+  { key: 'environment', text: '参与实体 ID 计算' },
+  { key: 'source', text: '提供这条记录的子系统，多来源时按合成规则的优先级取第一个' },
+  { key: 'observed_sources', text: '给出过候选的全部子系统' },
+  { key: '__first_observed_time__ / __last_observed_time__', text: '本轮采集时间，再次写入时 uModel 保留第一次的' },
+  { key: '__keep_alive_seconds__', text: '合成规则里按实体类型配置的秒数' },
+  { key: '__method__', text: 'Update' },
+]
+
+/** 最终生效的配置（保存值；有未保存修改时注明试算按已保存配置算）。 */
+const savedSelectionJson = computed(() => JSON.stringify({ include_device_ids: draft.savedSelectionIds }, null, 2))
+const savedMappingJson = computed(() => (draft.savedMapping ? JSON.stringify(draft.savedMapping, null, 2) : '（未保存过映射配置）'))
 
 // ---------- 同步并写入 ----------
 async function writeNow(): Promise<void> {
@@ -225,6 +296,11 @@ async function writeNow(): Promise<void> {
     notify().notifySuccess('已受理，正在跳转同步详情')
     await router.push(`/sync/${accepted.run_id}`)
   } catch (err) {
+    // 409 JOB_BUSY 优先于 TRIAL_STALE：撞上一轮进行中任务时给「查看当前任务」入口。
+    if (isJobBusy(err)) {
+      void openCurrentTask(router, draft.targetId)
+      return
+    }
     if (err instanceof ApiError && err.status === 409) {
       notify().notifyError(`${err.message}（TRIAL_STALE）：请重新试算后再写入`)
       return
@@ -296,6 +372,13 @@ onMounted(async () => {
     </div>
 
     <el-alert v-if="trialError" type="error" :title="trialError" :closable="false" />
+    <el-alert
+      v-if="resultsTruncated"
+      type="warning"
+      title="数据超过读取上限，仅显示部分数据"
+      :closable="false"
+      data-testid="results-truncated"
+    />
     <el-alert
       v-if="trialStale && trialRun"
       type="warning"
@@ -372,9 +455,28 @@ onMounted(async () => {
       <el-tab-pane label="写入内容" name="payload">
         <div class="payload-head">
           <span data-testid="payload-note">本子系统的候选数据：实体 {{ entities.length }} 条、关系 {{ relations.length }} 条。试算结果，未写入 uModel。</span>
+          <el-button size="small" data-testid="copy-entities-json" @click="copyEntitiesJson">复制实体 JSON</el-button>
+          <el-button size="small" data-testid="copy-relations-json" @click="copyRelationsJson">复制关系 JSON</el-button>
           <el-button size="small" data-testid="payload-download" @click="downloadJson">下载 JSON 文件</el-button>
         </div>
-        <pre class="json-block" data-testid="payload-json">{{ payloadJson }}</pre>
+        <pre id="payload-json" class="json-block" data-testid="payload-json">{{ payloadJson }}</pre>
+        <el-collapse class="payload-help">
+          <el-collapse-item title="查看记录里每个键的含义" name="keys" data-testid="payload-keys-help">
+            <dl class="key-help">
+              <template v-for="help in payloadKeyHelps" :key="help.key">
+                <dt>{{ help.key }}</dt>
+                <dd>{{ help.text }}</dd>
+              </template>
+            </dl>
+          </el-collapse-item>
+          <el-collapse-item title="查看最终生效的配置" name="configs" data-testid="payload-configs-help">
+            <p v-if="draft.hasUnsaved" class="muted" data-testid="payload-configs-note">有未保存的修改：试算按已保存的配置算。</p>
+            <h5>采集配置（已保存）</h5>
+            <pre class="json-block" data-testid="payload-selection-json">{{ savedSelectionJson }}</pre>
+            <h5>映射配置（已保存）</h5>
+            <pre class="json-block" data-testid="payload-mapping-json">{{ savedMappingJson }}</pre>
+          </el-collapse-item>
+        </el-collapse>
         <p class="muted">单子系统的写入内容只是本轮的一部分；整轮写入的完整数据在同步详情下载。试算按已保存的配置算。</p>
       </el-tab-pane>
 
@@ -459,5 +561,25 @@ onMounted(async () => {
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-all;
+}
+.payload-help {
+  margin-top: 8px;
+}
+.key-help {
+  margin: 0;
+  font-size: 12px;
+}
+.key-help dt {
+  color: #606266;
+  font-family: Menlo, Consolas, monospace;
+  margin-top: 6px;
+}
+.key-help dd {
+  margin: 0 0 2px 0;
+  color: #909399;
+}
+.payload-help h5 {
+  margin: 8px 0 4px;
+  font-size: 13px;
 }
 </style>
