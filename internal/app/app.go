@@ -22,9 +22,14 @@ import (
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/api"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/audit"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/auth"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/connectors/cmdb"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/domain"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/httpclient"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/jobs"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/model"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/secret"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/umodel"
 )
 
 // lockFileName 是数据目录排他锁文件名。
@@ -40,6 +45,9 @@ type Config struct {
 	MasterKeyFile string
 	LogLevel      string
 	WebDist       string
+	// TrustedProxies 是可信代理网段列表（SYNC_TRUSTED_PROXIES，逗号分隔 CIDR 或 IP）。
+	// 空切片维持“不信任任何代理”的默认。
+	TrustedProxies []string
 }
 
 // App 持有全部运行时组件。
@@ -51,6 +59,7 @@ type App struct {
 	sessions *auth.Sessions
 	limiter  *auth.Limiter
 	auditLog *audit.Recorder
+	runner   *jobs.Runner
 	handler  http.Handler
 	lockFile *os.File
 	ready    atomic.Bool
@@ -92,11 +101,24 @@ func Start(ctx context.Context, cfg Config) (*App, error) {
 	}
 	app.store = store
 
+	// 3.5 启动恢复：上次进程中断留下的孤儿 queued/running 任务写入终态
+	// （sync→unknown、collection/trial→failed），消除「重启后永久 JOB_BUSY」。
+	aborted, err := store.AbortActiveRuns(ctx, "RESTART_INTERRUPTED", "进程重启中断", time.Now().Unix())
+	if err != nil {
+		release()
+		_ = store.Close()
+		return nil, fmt.Errorf("app: 启动恢复孤儿任务: %w", err)
+	}
+	for _, id := range aborted {
+		logger.Warn("启动恢复：中断任务已标记终态", "run_id", id)
+	}
+
 	// 4. 会话、限速、审计与路由；迁移与密钥就绪后开放业务 API。
 	hasher := auth.NewPasswordHasher()
 	app.limiter = auth.NewLimiter(auth.DefaultLimiterPolicy())
 	app.sessions = auth.NewSessions(store, hasher, auth.SessionTTL, app.limiter)
 	app.auditLog = audit.NewRecorder(store, time.Now)
+	app.runner = app.buildRunner()
 	app.handler = app.buildHandler()
 
 	if err := store.Health(ctx); err != nil {
@@ -124,15 +146,38 @@ func (a *App) buildHandler() http.Handler {
 		writeHealthJSON(w, http.StatusOK, true)
 	})
 	root.Handle("/api/", api.NewRouter(api.Dependencies{
-		Store:    a.store,
-		Secret:   a.secret,
-		Sessions: a.sessions,
-		Limiter:  a.limiter,
-		Audit:    a.auditLog,
-		Now:      time.Now,
+		Store:          a.store,
+		Secret:         a.secret,
+		Sessions:       a.sessions,
+		Limiter:        a.limiter,
+		Audit:          a.auditLog,
+		Logger:         a.logger,
+		TrustedProxies: a.cfg.TrustedProxies,
+		Runner:         a.runner,
+		Now:            time.Now,
 	}))
 	root.Handle("/", a.staticHandler())
 	return root
+}
+
+// buildRunner 组装统一任务运行器：来源连接器、模型读取与 uModel 写入协议
+// 适配（超时与重试按全局设置默认值；任务层按来源注入凭据）。
+func (a *App) buildRunner() *jobs.Runner {
+	// HTTP 客户端超时使用来源连接配置的默认上限；读取重试按来源连接配置。
+	client := httpclient.New(httpclient.DefaultTimeout, httpclient.DefaultRetries)
+	reader := &model.Reader{HTTP: client, Store: a.store, Now: time.Now}
+	writer := &umodel.Writer{HTTP: client, Now: time.Now}
+	return &jobs.Runner{
+		Store:   a.store,
+		Secrets: a.secret,
+		Connectors: map[string]domain.Connector{
+			domain.SourceCMDB: cmdb.New(client),
+		},
+		Reader: reader,
+		Writer: writer,
+		Now:    time.Now,
+		Logger: a.logger,
+	}
 }
 
 // readiness 检查迁移、密钥与数据库可用性；不触发任何远端请求。
@@ -212,6 +257,10 @@ func (a *App) Run(ctx context.Context, listen string) error {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		_ = server.Shutdown(shutdownCtx)
+		// 停机兜底：未完成任务标记终态并等待执行 goroutine 退出（Runner.Shutdown 幂等）。
+		if a.runner != nil {
+			a.runner.Shutdown()
+		}
 		return nil
 	case err := <-serveErr:
 		if errors.Is(err, http.ErrServerClosed) {
@@ -224,6 +273,9 @@ func (a *App) Run(ctx context.Context, listen string) error {
 // Close 释放连接池并释放排他锁。
 func (a *App) Close() {
 	a.ready.Store(false)
+	if a.runner != nil {
+		a.runner.Shutdown()
+	}
 	if a.store != nil {
 		_ = a.store.Close()
 	}

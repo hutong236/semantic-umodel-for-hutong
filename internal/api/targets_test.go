@@ -61,6 +61,18 @@ func TestTargetAuthorizationAndRevision(t *testing.T) {
 	testkit.Expect(t, staleUpdate.Code, 412)
 	testkit.Expect(t, staleUpdate.str("code"), "REVISION_MISMATCH")
 
+	// M1 携带项（Gate A 第 4 节 ⑤）：非 admin 角色保存 settings 必须 403，
+	// 修订与配置不变（settings PUT 属管理员，权限矩阵见 03-api.md 第 2 节）。
+	viewerSettings := h.request("PUT", "/api/v1/targets/"+targetA+"/settings",
+		viewer.token, viewer.csrf, etagA, validSettings("aiops"))
+	testkit.Expect(t, viewerSettings.Code, 403)
+	testkit.Expect(t, viewerSettings.str("code"), "FORBIDDEN")
+	targetAfterForbidden, err := h.store.TargetByID(ctx, targetA)
+	if err != nil {
+		t.Fatalf("读取目标: %v", err)
+	}
+	testkit.Expect(t, targetAfterForbidden.Revision, 2)
+
 	// 缺失 If-Match 必须 428。
 	missingIfMatch := h.request("PUT", "/api/v1/targets/"+targetA+"/settings",
 		admin.token, admin.csrf, "", validSettings("aiops"))
@@ -88,14 +100,14 @@ func TestTargetAuthorizationAndRevision(t *testing.T) {
 	targetB, etagB, _ := h.createTarget(admin, "ymall", "prod", true)
 	h.activate(admin, targetB, etagB)
 
-	oldRun, err := h.store.RunByID(ctx, "run-old")
+	oldRun, err := h.store.RunByID(ctx, targetA, "run-old")
 	if err != nil {
 		t.Fatalf("读取旧运行: %v", err)
 	}
 	var frozen struct {
 		Workspace string `json:"workspace"`
 	}
-	if err := json.Unmarshal(oldRun.Context, &frozen); err != nil {
+	if err := json.Unmarshal([]byte(oldRun.Context), &frozen); err != nil {
 		t.Fatalf("解析运行上下文: %v", err)
 	}
 	testkit.Expect(t, frozen.Workspace, "ymall-test")

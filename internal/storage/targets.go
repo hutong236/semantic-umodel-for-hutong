@@ -361,25 +361,5 @@ func (s *Store) InsertFinishedRunTx(tx *sql.Tx, id, targetID, kind, actorID stri
 	return nil
 }
 
-// RunContext 运行行的冻结上下文与目标（测试断言目标隔离使用）。
-type RunContext struct {
-	ID                string
-	TargetID          string
-	Context           []byte
-	Revision          int
-	ExecutionRevision int
-}
-
-// RunByID 读取运行行的上下文。
-func (s *Store) RunByID(ctx context.Context, id string) (RunContext, error) {
-	row := s.read.QueryRowContext(ctx,
-		`SELECT id, target_id, context, revision, execution_revision FROM runs WHERE id = ?`, id)
-	var r RunContext
-	if err := row.Scan(&r.ID, &r.TargetID, &r.Context, &r.Revision, &r.ExecutionRevision); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return RunContext{}, ErrNotFound
-		}
-		return RunContext{}, fmt.Errorf("storage: 读取运行: %w", err)
-	}
-	return r, nil
-}
+// RunByID 已迁移至 runs.go：RunByID(ctx, targetID, runID) 返回完整运行行；
+// 跨目标读取使用 RunByIDAny。

@@ -18,12 +18,20 @@ import (
 
 // harness 组装完整路由与已迁移存储，提供登录辅助与原始 HTTP 请求入口。
 type harness struct {
-	t        *testing.T
-	handler  http.Handler
-	store    *storage.Store
-	auditLog *audit.Recorder
-	now      time.Time
+	t         *testing.T
+	handler   http.Handler
+	store     *storage.Store
+	auditLog  *audit.Recorder
+	secretM   *secret.Manager
+	sessionsM *auth.Sessions
+	limiterM  *auth.Limiter
+	now       time.Time
 }
+
+// secret/sessions/limiter 供 M2 测试重新装配路由使用。
+func (h *harness) secret() *secret.Manager  { return h.secretM }
+func (h *harness) sessions() *auth.Sessions { return h.sessionsM }
+func (h *harness) limiter() *auth.Limiter   { return h.limiterM }
 
 func newHarness(t *testing.T) *harness {
 	t.Helper()
@@ -34,8 +42,9 @@ func newHarness(t *testing.T) *harness {
 		t.Fatalf("加载密钥: %v", err)
 	}
 	hasher := auth.NewPasswordHasher()
-	sessions := auth.NewSessions(store, hasher, auth.SessionTTL, auth.NewLimiter(auth.DefaultLimiterPolicy()))
-	h := &harness{t: t, store: store, now: time.Unix(1_800_000_000, 0).UTC()}
+	limiterM := auth.NewLimiter(auth.DefaultLimiterPolicy())
+	sessions := auth.NewSessions(store, hasher, auth.SessionTTL, limiterM)
+	h := &harness{t: t, store: store, now: time.Unix(1_800_000_000, 0).UTC(), secretM: key, sessionsM: sessions, limiterM: limiterM}
 	h.auditLog = audit.NewRecorder(store, func() time.Time { return h.now })
 	deps := Dependencies{
 		Store:    store,
@@ -93,6 +102,12 @@ func (r *response) num(key string) int {
 
 // request 发起 JSON 请求；token 为会话 Cookie 值，csrf 为 X-CSRF-Token，ifMatch 为 If-Match。
 func (h *harness) request(method, path, token, csrf, ifMatch string, body any) *response {
+	req := h.newRequest(method, path, token, csrf, ifMatch, body)
+	return h.rawRequest(req)
+}
+
+// newRequest 构造 JSON 请求（用例需携带额外头时使用）。
+func (h *harness) newRequest(method, path, token, csrf, ifMatch string, body any) *http.Request {
 	h.t.Helper()
 	var reader *bytes.Reader
 	if body == nil {
@@ -115,15 +130,16 @@ func (h *harness) request(method, path, token, csrf, ifMatch string, body any) *
 	if ifMatch != "" {
 		req.Header.Set("If-Match", ifMatch)
 	}
-	rec := httptest.NewRecorder()
-	h.handler.ServeHTTP(rec, req)
-	resp := &response{Code: rec.Code, Header: rec.Header(), Body: map[string]any{}}
-	if rec.Body.Len() > 0 {
-		if err := json.Unmarshal(rec.Body.Bytes(), &resp.Body); err != nil {
-			resp.Body = map[string]any{"_raw": rec.Body.String()}
-		}
+	return req
+}
+
+// withHeaders 构造带额外条件头的请求。
+func (h *harness) withHeaders(method, path string, s *session, ifMatch string, extra map[string]string, body any) *http.Request {
+	req := h.newRequest(method, path, s.token, s.csrf, ifMatch, body)
+	for k, v := range extra {
+		req.Header.Set(k, v)
 	}
-	return resp
+	return req
 }
 
 // rawRequest 发起已构造好的请求并解析 JSON 响应（用例需携带额外头时使用）。

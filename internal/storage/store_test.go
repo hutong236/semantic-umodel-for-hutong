@@ -54,6 +54,7 @@ func TestMigrateEmptyDatabase(t *testing.T) {
 		"frozen_run_sources_insert", "frozen_run_steps_insert", "frozen_run_outputs_insert",
 		"schedule_active_update", "quality_scope_update",
 		"frozen_run_sources_update", "frozen_run_steps_update", "frozen_write_batches_update",
+		"run_frozen",
 	}
 	for _, name := range wantTriggers {
 		var n int
