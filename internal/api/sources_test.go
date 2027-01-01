@@ -60,6 +60,8 @@ func newM2(t *testing.T) *m2 {
 		Now:    func() time.Time { return h.now },
 		Runner: runner,
 	})
+	// 受理后异步执行：测试结束前停掉执行器（cleanup 后进先出：先停执行器再关模拟服务）。
+	t.Cleanup(runner.Shutdown)
 	m := &m2{harness: h, cmdb: cm, umodel: um}
 	m.setup()
 	return m
