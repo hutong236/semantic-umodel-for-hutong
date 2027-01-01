@@ -1,0 +1,379 @@
+package jobs
+
+import (
+	"context"
+	"database/sql"
+	"strings"
+	"testing"
+
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/domain"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/testkit"
+)
+
+// submit 简化提交：固定 digest。
+func (e *env) submit(req domain.RunRequest) (storage.RunRow, error) {
+	if req.IdempotencyDigest == "" {
+		req.IdempotencyDigest = digestOf([]byte(req.Kind + strings.Join(req.Sources, ",")))
+	}
+	return e.runner.Submit(context.Background(), req)
+}
+
+// collection 提交一次独立采集并等待完成（M2a 同步执行）。
+func (e *env) collect() storage.RunRow {
+	e.t.Helper()
+	run, err := e.submit(domain.RunRequest{
+		Kind: "collection", TriggerType: "manual", ActorID: "u-admin",
+		TargetID: e.targetID, Sources: []string{"cmdb"}, Entry: "manual",
+	})
+	if err != nil {
+		e.t.Fatalf("提交采集: %v", err)
+	}
+	final := e.wait(run.ID)
+	if final.Status != "succeeded" {
+		e.t.Fatalf("采集应成功: %s %s %s", final.Status, final.ErrorCode, final.Summary)
+	}
+	return final
+}
+
+// trial 提交一次试算并返回最终运行行。
+func (e *env) trial(sources ...string) storage.RunRow {
+	e.t.Helper()
+	run, err := e.submit(domain.RunRequest{
+		Kind: "trial", TriggerType: "manual", ActorID: "u-designer",
+		TargetID: e.targetID, Sources: sources, Entry: "input",
+	})
+	if err != nil {
+		e.t.Fatalf("提交试算: %v", err)
+	}
+	return e.wait(run.ID)
+}
+
+// syncManual 提交公共入口同步。
+func (e *env) syncManual() (storage.RunRow, error) {
+	run, err := e.submit(domain.RunRequest{
+		Kind: "sync", TriggerType: "manual", ActorID: "u-operator",
+		TargetID: e.targetID, Entry: "manual", ConfirmWorkspace: "ymall-test",
+	})
+	if err != nil {
+		return storage.RunRow{}, err
+	}
+	return e.wait(run.ID), nil
+}
+
+// syncFromTrial 以试算确认入口提交同步。
+func (e *env) syncFromTrial(trialID string) (storage.RunRow, error) {
+	run, err := e.submit(domain.RunRequest{
+		Kind: "sync", TriggerType: "manual", ActorID: "u-operator",
+		TargetID: e.targetID, Entry: "input", TrialID: trialID,
+		ConfirmWorkspace: "ymall-test",
+	})
+	if err != nil {
+		return storage.RunRow{}, err
+	}
+	return e.wait(run.ID), nil
+}
+
+// wait 读取运行终态（同步执行，直接读库）。
+func (e *env) wait(runID string) storage.RunRow {
+	e.t.Helper()
+	run, err := e.store.RunByID(context.Background(), e.targetID, runID)
+	if err != nil {
+		e.t.Fatalf("读取运行 %s: %v", runID, err)
+	}
+	if run.Status == "queued" || run.Status == "running" {
+		e.t.Fatalf("运行 %s 未进入终态（M2a 同步执行）: %s/%s", runID, run.Status, run.Phase)
+	}
+	return run
+}
+
+// TestCMDBNormal 是计划文档 M2 的首断言：固定样本 7 实体、7 关系、跳过 1；
+// 试算零远端写入；确认入口重新采集并完整写入 ymall-test。
+func TestCMDBNormal(t *testing.T) {
+	e := newEnv(t)
+
+	// 独立采集 → 快照落库。
+	e.collect()
+	snap, err := e.store.CurrentSnapshot(context.Background(), e.targetID, "cmdb")
+	if err != nil {
+		t.Fatalf("读取快照: %v", err)
+	}
+	if snap.Generation != 1 {
+		t.Fatalf("首次采集代次应为 1: %d", snap.Generation)
+	}
+
+	// 试算：读现有快照，零远端写入。
+	trial := e.trial("cmdb")
+	testkit.Expect(t, trial.Status, "succeeded")
+	testkit.Expect(t, trial.WriteState, "none")
+	entities, relations, issues := e.graphOutput(trial.ID)
+	testkit.Expect(t, []int{len(entities), len(relations), skippedOf(issues)}, []int{7, 7, 1})
+	testkit.Expect(t, e.remoteWrites(), 0) // AC4：试算零写
+	// 试算可确认（来源集合等于启用集合、无阻断、模型在线）。
+	summary := parseSummary(t, trial.Summary)
+	testkit.Expect(t, summary["eligible"], true)
+
+	// 确认入口（entry=input）正式执行：重新采集后写入。
+	syncRun, err := e.syncFromTrial(trial.ID)
+	if err != nil {
+		t.Fatalf("确认同步: %v", err)
+	}
+	testkit.Expect(t, syncRun.Status, "succeeded")
+	testkit.Expect(t, syncRun.WriteState, "complete")
+	// AC6：请求序 = query（check 阶段读模型）→ entities:write → relations:write，每批 100。
+	paths := requestPaths(e.umodel.Requests())
+	writePaths := []string{}
+	for _, p := range paths {
+		if strings.HasSuffix(p, ":write") {
+			writePaths = append(writePaths, p)
+		}
+	}
+	testkit.Expect(t, len(writePaths), 2)
+	testkit.Expect(t, strings.HasSuffix(writePaths[0], "entities:write"), true)
+	testkit.Expect(t, strings.HasSuffix(writePaths[1], "relations:write"), true)
+	testkit.Expect(t, e.umodel.EntityCount(), 7)
+	batches, err := e.store.WriteBatchList(context.Background(), syncRun.ID)
+	if err != nil {
+		t.Fatalf("读取批次: %v", err)
+	}
+	testkit.Expect(t, len(batches), 2)
+	for _, b := range batches {
+		testkit.Expect(t, b.Planned, 7)
+		testkit.Expect(t, b.Confirmed, 7)
+		if !strings.Contains(b.RequestKey, "ymall-test|"+syncRun.ID) {
+			t.Fatalf("幂等键应包含工作空间与任务: %s", b.RequestKey)
+		}
+	}
+	// AC7：全部确认成功推进基线。
+	baseline, err := e.store.Baseline(context.Background(), e.targetID)
+	if err != nil {
+		t.Fatalf("读取基线: %v", err)
+	}
+	testkit.Expect(t, baseline, syncRun.ID)
+}
+
+// TestCMDBTrialMissingAppCode：缺 app_code 试算报错且远端写入数为 0（AC2）。
+func TestCMDBTrialMissingAppCode(t *testing.T) {
+	e := newEnv(t)
+	e.cmdb.SetDropAppCode(true)
+	e.collect()
+
+	trial := e.trial("cmdb")
+	summary := parseSummary(t, trial.Summary)
+	testkit.Expect(t, summary["eligible"], false)
+	testkit.Expect(t, int(toFloat(summary["errors"])), 1)
+	// 错误指明设备与字段。
+	_, _, issues := e.graphOutput(trial.ID)
+	found := false
+	for _, i := range issues {
+		if i.Level == "error" && i.Code == "REQUIRED_FIELD" && strings.Contains(i.Path, "app_code") {
+			found = true
+			if !strings.Contains(i.Record, "54") {
+				t.Fatalf("必填错误应指明设备: %+v", i)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("应有 app_code 必填错误: %v", issues)
+	}
+	testkit.Expect(t, e.remoteWrites(), 0)
+
+	// 确认被拒：无阻断错误才有资格（F-04）。
+	if _, err := e.syncFromTrial(trial.ID); err == nil {
+		t.Fatal("含阻断错误的试算不可确认")
+	} else if !strings.Contains(err.Error(), "TRIAL_STALE") {
+		t.Fatalf("应返回 TRIAL_STALE: %v", err)
+	}
+
+	// 正式任务同样阻断：write_state=none、零写入。
+	syncRun, err := e.syncManual()
+	if err != nil {
+		t.Fatalf("提交同步: %v", err)
+	}
+	testkit.Expect(t, syncRun.Status, "failed")
+	testkit.Expect(t, syncRun.WriteState, "none")
+	testkit.Expect(t, syncRun.ErrorCode, "CONVERSION_FAILED")
+	testkit.Expect(t, e.remoteWrites(), 0)
+}
+
+// TestCMDBModelOffline：模型离线 check 失败且远端写入数为 0（AC3/F-05）。
+func TestCMDBModelOffline(t *testing.T) {
+	e := newEnv(t)
+	e.collect()
+	e.umodel.SetQueryFail(true)
+
+	syncRun, err := e.syncManual()
+	if err != nil {
+		t.Fatalf("提交同步: %v", err)
+	}
+	testkit.Expect(t, syncRun.Status, "failed")
+	testkit.Expect(t, syncRun.ErrorCode, "MODEL_UNAVAILABLE")
+	testkit.Expect(t, syncRun.WriteState, "none")
+	testkit.Expect(t, e.remoteWrites(), 0)
+	// 基线未建立。
+	if _, err := e.store.Baseline(context.Background(), e.targetID); err == nil {
+		t.Fatal("失败同步不应推进基线")
+	}
+}
+
+// F-04 三失效均 409 TRIAL_STALE（AC5）：快照更新、执行配置变更、模型不兼容。
+func TestCMDBTrialStale(t *testing.T) {
+	e := newEnv(t)
+	e.collect()
+
+	// 试算资格依赖启用来源集合等于试算来源集合：先保存 mapping 推进执行修订前，
+	// 试算应可确认。
+	trial := e.trial("cmdb")
+	testkit.Expect(t, trial.Status, "succeeded")
+
+	// 失效一：重新采集产生新快照。
+	e.collect()
+	if _, err := e.syncFromTrial(trial.ID); err == nil || !strings.Contains(err.Error(), "TRIAL_STALE") {
+		t.Fatalf("重新采集后确认应 409 TRIAL_STALE: %v", err)
+	}
+
+	// 失效二：保存 mapping 推进 execution_revision（重新试算后再验证）。
+	trial2 := e.trial("cmdb")
+	if err := e.store.Tx(context.Background(), func(tx *sql.Tx) error {
+		_, err := e.store.AdvanceRevisionTx(tx, e.targetID, 1, true)
+		return err
+	}); err != nil {
+		t.Fatalf("推进修订: %v", err)
+	}
+	if _, err := e.syncFromTrial(trial2.ID); err == nil || !strings.Contains(err.Error(), "TRIAL_STALE") {
+		t.Fatalf("执行修订变化后确认应 TRIAL_STALE: %v", err)
+	}
+
+	// 失效三：线上模型兼容指纹变化（模拟服务返回修改过的模型）。
+	trial3 := e.trial("cmdb")
+	snap, err := e.store.LatestModelSnapshot(context.Background(), e.targetID)
+	if err != nil {
+		t.Fatalf("读取模型副本: %v", err)
+	}
+	if err := e.store.Tx(context.Background(), func(tx *sql.Tx) error {
+		_, err := tx.Exec(`INSERT INTO model_snapshots (id, target_id, fingerprint, compatibility, document, read_at)
+			VALUES ('ms-changed', ?, 'fp-drift', 'compat-drift', ?, ?)
+			ON CONFLICT(target_id, fingerprint) DO UPDATE SET read_at = excluded.read_at`,
+			e.targetID, snap.Document, testNow.Unix()+10)
+		return err
+	}); err != nil {
+		t.Fatalf("写入漂移模型副本: %v", err)
+	}
+	if _, err := e.syncFromTrial(trial3.ID); err == nil || !strings.Contains(err.Error(), "TRIAL_STALE") {
+		t.Fatalf("模型不兼容确认应 TRIAL_STALE: %v", err)
+	}
+}
+
+// TestCMDBJobBusy：活动任务唯一——已有 queued 任务时再次提交返回 JOB_BUSY。
+func TestCMDBJobBusy(t *testing.T) {
+	e := newEnv(t)
+	// 插入一个 queued 运行占用唯一活动任务位（run_target 触发器要求目标活动且修订匹配）。
+	if err := e.store.Tx(context.Background(), func(tx *sql.Tx) error {
+		ctx := map[string]any{"workspace": "ymall-test", "environment": "prod", "domain": "aiops",
+			"sources": []string{"cmdb"}, "batch_size": 100}
+		return e.store.InsertRunTx(tx, storage.RunRow{
+			ID: "run-busy", TargetID: e.targetID, Kind: "sync", TriggerType: "manual",
+			ActorID: "u-admin", Revision: 1, ExecutionRevision: 1,
+			Context: string(mustJSON(ctx)), Status: "queued", Phase: "queued",
+			WriteState: "none", Summary: "{}", CreatedAt: testNow.Unix(),
+		}, nil)
+	}); err != nil {
+		t.Fatalf("插入 queued 运行: %v", err)
+	}
+	if _, err := e.submit(domain.RunRequest{
+		Kind: "sync", TriggerType: "manual", ActorID: "u-operator",
+		TargetID: e.targetID, Entry: "manual", ConfirmWorkspace: "ymall-test",
+	}); err == nil || !strings.Contains(err.Error(), "JOB_BUSY") {
+		t.Fatalf("应返回 JOB_BUSY: %v", err)
+	}
+}
+
+// TestCMDBIdempotentReplay：同键同内容重放返回首次受理信息，未新增任务。
+func TestCMDBIdempotentReplay(t *testing.T) {
+	e := newEnv(t)
+	e.collect()
+	req := domain.RunRequest{
+		Kind: "trial", TriggerType: "manual", ActorID: "u-designer",
+		TargetID: e.targetID, Sources: []string{"cmdb"}, Entry: "input",
+		IdempotencyKey: "trial-click-1", IdempotencyDigest: "digest-1",
+	}
+	first, err := e.runner.Submit(context.Background(), req)
+	if err != nil {
+		t.Fatalf("首次提交: %v", err)
+	}
+	e.wait(first.ID)
+	replay, err := e.runner.Submit(context.Background(), req)
+	if err != nil {
+		t.Fatalf("重放: %v", err)
+	}
+	testkit.Expect(t, replay.ID, first.ID)
+
+	// 同键不同内容 → 409 KEY_REUSED。
+	req.IdempotencyDigest = "digest-2"
+	if _, err := e.runner.Submit(context.Background(), req); err == nil || !strings.Contains(err.Error(), "KEY_REUSED") {
+		t.Fatalf("同键不同内容应 KEY_REUSED: %v", err)
+	}
+}
+
+// TestCMDBCollectionFailureKeepsOldSnapshot：采集失败整轮停止，旧快照保留。
+func TestCMDBCollectionFailureKeepsOldSnapshot(t *testing.T) {
+	e := newEnv(t)
+	e.collect()
+	old, err := e.store.CurrentSnapshot(context.Background(), e.targetID, "cmdb")
+	if err != nil {
+		t.Fatalf("读取旧快照: %v", err)
+	}
+
+	e.cmdb.SetPage500(true)
+	run, err := e.submit(domain.RunRequest{
+		Kind: "collection", TriggerType: "manual", ActorID: "u-admin",
+		TargetID: e.targetID, Sources: []string{"cmdb"},
+	})
+	if err != nil {
+		t.Fatalf("提交采集: %v", err)
+	}
+	final := e.wait(run.ID)
+	testkit.Expect(t, final.Status, "failed")
+	testkit.Expect(t, final.WriteState, "none")
+	cur, err := e.store.CurrentSnapshot(context.Background(), e.targetID, "cmdb")
+	if err != nil {
+		t.Fatalf("读取当前快照: %v", err)
+	}
+	testkit.Expect(t, cur.ID, old.ID) // T2 失败回滚保留旧 current
+}
+
+func skippedOf(issues []domain.Issue) int {
+	n := 0
+	for _, i := range issues {
+		if i.Code == "RELATION_SKIPPED" {
+			n++
+		}
+	}
+	return n
+}
+
+func parseSummary(t *testing.T, raw string) map[string]any {
+	t.Helper()
+	var m map[string]any
+	if err := jsonUnmarshal([]byte(raw), &m); err != nil {
+		t.Fatalf("解析 summary: %v", err)
+	}
+	return m
+}
+
+func toFloat(v any) float64 {
+	if f, ok := v.(float64); ok {
+		return f
+	}
+	return 0
+}
+
+func requestPaths(reqs []umodelReq) []string {
+	out := make([]string, 0, len(reqs))
+	for _, r := range reqs {
+		out = append(out, r.Path)
+	}
+	return out
+}
+
+var _ = sql.ErrNoRows // 占位：保持 database/sql import（事务辅助在 harness 中使用）
