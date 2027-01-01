@@ -1,4 +1,4 @@
-import { onUnmounted, ref } from 'vue'
+import { onScopeDispose, ref } from 'vue'
 
 /**
  * 运行轮询 composable（03-api.md 第 1 节）：2 秒起步，连续网络失败退避至 10 秒，
@@ -56,8 +56,9 @@ export function useRunPolling(fetcher: () => Promise<void>, options: RunPollingO
     }
   }
 
-  // 离页停止：组件卸载即清理定时器，不再发出 GET R。
-  onUnmounted(stop)
+  // 离页停止：组件卸载或作用域销毁即清理定时器，不再发出 GET R。
+  // onScopeDispose 同时覆盖组件 effectScope 与测试中的独立 effectScope。
+  onScopeDispose(stop)
 
   return { polling, intervalMs, failures, start, stop }
 }

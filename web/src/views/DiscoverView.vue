@@ -491,6 +491,12 @@ function loadRowsForKind(kind: string): Promise<Record<string, unknown>[]> {
   return Promise.resolve(kindRows.value[kind] ?? [])
 }
 
+/** reloadKey：记录异步加载完成后触发表格重新取数。 */
+function reloadKeyFor(kind: string): number {
+  if (kind === 'field_catalog') return draft.snapshot?.catalog?.items?.length ?? 0
+  return kindRows.value[kind]?.length ?? 0
+}
+
 onMounted(async () => {
   await draft.bootstrap()
   fillFormFromConnection()
@@ -507,6 +513,7 @@ onMounted(async () => {
       <el-form class="connection-form" label-width="120px" data-testid="connection-form">
         <el-form-item label="CMDB 地址" :error="formErrors.url" required>
           <el-input v-model="form.url" placeholder="http(s)://…" data-testid="conn-url" />
+          <div v-if="formErrors.url" class="error-text" data-testid="error-url">{{ formErrors.url }}</div>
         </el-form-item>
         <el-form-item label="认证方式" required>
           <el-radio-group v-model="form.auth" data-testid="conn-auth">
@@ -514,10 +521,11 @@ onMounted(async () => {
             <el-radio value="none">无</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="form.auth === 'login'" label="用户名" :error="formErrors.username">
+        <el-form-item v-if="form.auth === 'login'" label="用户名">
           <el-input v-model="form.username" data-testid="conn-username" />
+          <div v-if="formErrors.username" class="error-text" data-testid="error-username">{{ formErrors.username }}</div>
         </el-form-item>
-        <el-form-item v-if="form.auth === 'login'" label="密码" :error="formErrors.password">
+        <el-form-item v-if="form.auth === 'login'" label="密码">
           <el-input
             v-model="form.password"
             type="password"
@@ -525,6 +533,7 @@ onMounted(async () => {
             :placeholder="draft.credential.configured ? '已设置（不显示明文）' : ''"
             data-testid="conn-password"
           />
+          <div v-if="formErrors.password" class="error-text" data-testid="error-password">{{ formErrors.password }}</div>
         </el-form-item>
         <el-collapse>
           <el-collapse-item title="高级" name="advanced">
@@ -595,6 +604,7 @@ onMounted(async () => {
         :key="activeKindDef.kind"
         :columns="activeKindDef.columns"
         :load-all="() => loadRowsForKind(activeKindDef.kind)"
+        :reload-key="reloadKeyFor(activeKindDef.kind)"
         :total="tabCount(activeKindDef)"
         :filters="tabsFilters(activeKindDef)"
         :load-error="kindError"
@@ -703,7 +713,7 @@ onMounted(async () => {
         <el-form-item v-if="form.auth === 'login'" label="用户名" :error="formErrors.username">
           <el-input v-model="form.username" :placeholder="draft.credential.configured ? '已设置，留空保持不变' : ''" data-testid="conn-username" />
         </el-form-item>
-        <el-form-item v-if="form.auth === 'login'" label="密码" :error="formErrors.password">
+        <el-form-item v-if="form.auth === 'login'" label="密码">
           <el-input
             v-model="form.password"
             type="password"
@@ -711,6 +721,7 @@ onMounted(async () => {
             :placeholder="draft.credential.configured ? '已设置（不显示明文）' : ''"
             data-testid="conn-password"
           />
+          <div v-if="formErrors.password" class="error-text" data-testid="error-password">{{ formErrors.password }}</div>
         </el-form-item>
         <el-form-item label="登录接口" :error="formErrors.login_path">
           <el-input v-model="form.login_path" />
@@ -771,5 +782,9 @@ onMounted(async () => {
 }
 .connection-form {
   max-width: 560px;
+}
+.error-text {
+  color: #f56c6c;
+  font-size: 12px;
 }
 </style>

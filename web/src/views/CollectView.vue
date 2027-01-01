@@ -274,6 +274,7 @@ onMounted(async () => {
           v-if="draft.hasSnapshot"
           :columns="columns"
           :load-all="loadDevices"
+          :reload-key="devices.length"
           :total="devices.length"
           :filters="filters"
           :selectable="true"

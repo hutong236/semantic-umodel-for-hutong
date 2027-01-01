@@ -32,6 +32,8 @@ const props = defineProps<{
   selectable?: boolean
   selectedIds?: number[]
   loadError?: string
+  /** 变化时重新加载（数据源异步就绪后由调用方递增）。 */
+  reloadKey?: number
 }>()
 
 const emit = defineEmits<{
@@ -60,6 +62,9 @@ async function reload(): Promise<void> {
 }
 
 watch(() => props.loadAll, () => void reload(), { immediate: true })
+watch(() => props.reloadKey, (next, prev) => {
+  if (next !== prev) void reload()
+})
 
 const filteredRows = computed(() => {
   let rows = allRows.value
