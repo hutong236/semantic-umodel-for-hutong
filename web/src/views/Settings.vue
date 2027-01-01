@@ -90,6 +90,11 @@ async function createTarget(): Promise<void> {
   }
 }
 
+// 目标写操作的 If-Match 统一取目标修订：优先列表请求缓存的 ETag，否则用列表行内修订号。
+function targetIfMatch(target: TargetDTO): string {
+  return targetETags.value[target.id] ?? `"${target.revision}"`
+}
+
 // 切换活动目标：确认弹窗输入名称 → POST activate（If-Match）；412 重读 ETag 后提示。
 async function activate(target: TargetDTO): Promise<void> {
   const confirmed = await interactions().confirmSwitch(target.workspace)
@@ -98,7 +103,7 @@ async function activate(target: TargetDTO): Promise<void> {
     const updated = await client.post<TargetDTO>(
       `/targets/${target.id}/activate`,
       { confirm_workspace: confirmed },
-      targetETags.value[target.id] ?? `"${target.revision}"`,
+      targetIfMatch(target),
     )
     auth.setActiveTarget(updated.id)
     interactions().notifySuccess(`活动目标已切换为 ${updated.workspace}`)
@@ -123,12 +128,12 @@ interface CredentialStatus {
 const credentials = ref<Record<string, CredentialStatus>>({})
 const credentialForm = reactive({ username: '', password: '', token: '' })
 
+// 凭据 GET 不返回 ETag（契约只含 configured/version）；凭据写操作的乐观锁
+// 统一使用目标修订 ETag（凭据变更推进目标修订），成功后按响应修订更新缓存。
 async function loadCredentials(targetId: string): Promise<void> {
   const next: Record<string, CredentialStatus> = {}
   for (const owner of owners) {
-    const { data, etag } = await getWithETag<CredentialStatus>(`/targets/${targetId}/credentials/${owner}`)
-    next[owner] = data
-    if (etag) targetETags.value[credentialKey(targetId, owner)] = etag
+    next[owner] = await client.get<CredentialStatus>(`/targets/${targetId}/credentials/${owner}`)
   }
   credentials.value = next
 }
@@ -139,7 +144,12 @@ async function saveCredential(target: TargetDTO, owner: string): Promise<void> {
       ? { token: credentialForm.token }
       : { username: credentialForm.username, password: credentialForm.password }
   try {
-    await client.put(`/targets/${target.id}/credentials/${owner}`, body, targetETags.value[credentialKey(target.id, owner)])
+    const revision = await client.put<{ revision: number }>(
+      `/targets/${target.id}/credentials/${owner}`,
+      body,
+      targetIfMatch(target),
+    )
+    targetETags.value[target.id] = `"${revision.revision}"`
     interactions().notifySuccess('凭据已保存')
     credentialForm.username = ''
     credentialForm.password = ''
@@ -152,16 +162,16 @@ async function saveCredential(target: TargetDTO, owner: string): Promise<void> {
 
 async function deleteCredential(target: TargetDTO, owner: string): Promise<void> {
   try {
-    await client.delete(`/targets/${target.id}/credentials/${owner}`, targetETags.value[credentialKey(target.id, owner)])
+    const revision = await client.delete<{ revision: number }>(
+      `/targets/${target.id}/credentials/${owner}`,
+      targetIfMatch(target),
+    )
+    targetETags.value[target.id] = `"${revision.revision}"`
     interactions().notifySuccess('凭据已删除')
     await Promise.all([loadCredentials(target.id), loadTargets()])
   } catch (err) {
     handleApiError(err, '删除凭据失败')
   }
-}
-
-function credentialKey(targetId: string, owner: string): string {
-  return `/targets/${targetId}/credentials/${owner}`
 }
 
 // ---------- 子系统与调度 ----------
@@ -368,12 +378,12 @@ onMounted(async () => {
         <section>
           <h3>凭据（umodel）</h3>
           <el-form inline>
-            <el-form-item label="用户名"><el-input v-model="credentialForm.username" /></el-form-item>
-            <el-form-item label="口令"><el-input v-model="credentialForm.password" type="password" /></el-form-item>
-            <el-form-item label="或 token"><el-input v-model="credentialForm.token" type="password" /></el-form-item>
+            <el-form-item label="用户名"><el-input v-model="credentialForm.username" data-testid="credential-username" /></el-form-item>
+            <el-form-item label="口令"><el-input v-model="credentialForm.password" type="password" data-testid="credential-password" /></el-form-item>
+            <el-form-item label="或 token"><el-input v-model="credentialForm.token" type="password" data-testid="credential-token" /></el-form-item>
             <template v-if="activeTarget">
-              <el-button type="primary" @click="saveCredential(activeTarget, 'umodel')">保存凭据</el-button>
-              <el-button type="danger" @click="deleteCredential(activeTarget, 'umodel')">删除凭据</el-button>
+              <el-button type="primary" data-testid="credential-save" @click="saveCredential(activeTarget, 'umodel')">保存凭据</el-button>
+              <el-button type="danger" data-testid="credential-delete" @click="deleteCredential(activeTarget, 'umodel')">删除凭据</el-button>
             </template>
           </el-form>
           <p>状态：{{ credentials['umodel']?.configured ? `已配置（版本 ${credentials['umodel']?.version}）` : '未配置' }}</p>
