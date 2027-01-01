@@ -99,3 +99,22 @@
 
 - **WHEN** 管理员以空表单 PUT 凭据
 - **THEN** 返回 422 INVALID_SCOPE，已存凭据保持不变
+
+### Requirement: 来源组件 selection 与 mapping 条件保存
+
+PUT S/selection 与 PUT S/mapping SHALL 携带 If-Match；mapping 另需 If-Model-Match 与 If-Snapshot-Match；缺失返回 428，任一条件不符返回 412 且 details 标明变更对象；保存成功恰好推进一行修订并按组件与来源追加 config_versions；模型离线 SHALL 禁止保存映射并返回 503。
+
+#### Scenario: 缺条件头
+
+- **WHEN** 未携带 If-Model-Match 保存 mapping
+- **THEN** 返回 428 REVISION_REQUIRED，配置未变化
+
+#### Scenario: 模型指纹过期
+
+- **WHEN** 以旧模型指纹 If-Model-Match 保存 mapping
+- **THEN** 返回 412 REVISION_MISMATCH，details 标明 model 变更
+
+#### Scenario: 快照过期
+
+- **WHEN** If-Snapshot-Match 与当前快照 ID 不符
+- **THEN** 返回 412，details 标明 snapshot 变更并提示重新采集
