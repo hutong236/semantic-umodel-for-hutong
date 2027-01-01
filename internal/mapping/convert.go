@@ -156,6 +156,9 @@ func convertCMDB(snapshot domain.RawSnapshot, rules domain.Rules, model domain.M
 	}
 	scope := []scoped{}
 	inScope := map[float64]bool{}
+	// dropped 记录范围内设备未产生实体候选的实际原因，供关系跳过时按真实原因区分
+	// 文案（无映射 / 必填的业务键取不到值），不再笼统归为「服务取不到业务键」。
+	dropped := map[float64]string{}
 	for _, id := range rules.Selection.IncludeDeviceIDs {
 		d, ok := ctx.byID[float64(id)]
 		if !ok {
@@ -171,7 +174,9 @@ func convertCMDB(snapshot domain.RawSnapshot, rules domain.Rules, model domain.M
 		kind := entityTypeFor(rules, strconv.FormatInt(int64(numOf(d["model_id"])), 10))
 		inScope[float64(id)] = true
 		if kind == "" {
-			continue // 显式不转换：不产生候选也不记提示
+			// 显式不转换：不产生候选也不记提示；关系另一端引用它时按「无映射」说明。
+			dropped[float64(id)] = "设备类型没有映射到实体类型"
+			continue
 		}
 		if _, ok := model.EntitySetByName(fullNameOf(model, kind)); !ok {
 			issues = append(issues, domain.Issue{
@@ -179,6 +184,7 @@ func convertCMDB(snapshot domain.RawSnapshot, rules domain.Rules, model domain.M
 				Message: fmt.Sprintf("实体类型 %s 不在当前模型中", kind),
 				Path:    "entities", Record: "device:" + formatNum(float64(id)),
 			})
+			dropped[float64(id)] = "实体类型不在当前模型中"
 			continue
 		}
 		scope = append(scope, scoped{id: float64(id), d: d, kind: kind})
@@ -201,6 +207,7 @@ func convertCMDB(snapshot domain.RawSnapshot, rules domain.Rules, model domain.M
 				Message: fmt.Sprintf("设备 %s 归为 %s，但业务键解析失败: %v，本轮不合成、不写入", idStr, x.kind, keyErr),
 				Path:    "keys." + x.kind, Record: "device:" + idStr,
 			})
+			dropped[x.id] = "业务键解析失败"
 			continue
 		}
 		if key == "" {
@@ -209,6 +216,7 @@ func convertCMDB(snapshot domain.RawSnapshot, rules domain.Rules, model domain.M
 				Message: fmt.Sprintf("设备 %s 归为 %s，但业务键为空，本轮不合成、不写入", idStr, x.kind),
 				Path:    "keys." + x.kind, Record: "device:" + idStr,
 			})
+			dropped[x.id] = "必填的业务键取不到值"
 			continue
 		}
 		fields := map[string]string{}
@@ -349,17 +357,21 @@ func convertCMDB(snapshot domain.RawSnapshot, rules domain.Rules, model domain.M
 			})
 		}
 		if !srcKept || !dstKept {
-			missing := dst
+			missing := src
 			if srcKept {
 				missing = dst
-			} else {
-				missing = src
 			}
 			if !inScope[missing] {
 				sk("另一端不在采集范围内", fmt.Sprintf("设备 %s 不在采集范围内", formatNum(missing)))
 				continue
 			}
-			sk("服务取不到业务键", fmt.Sprintf("设备 %s 归为服务但取不到服务名，这台设备本轮不合成", formatNum(missing)))
+			// 范围内却没有候选：按候选组装阶段的真实原因说明（无映射 / 业务键解析
+			// 失败 / 必填的业务键取不到值）。
+			reason, ok := dropped[missing]
+			if !ok {
+				reason = "没有产生实体候选"
+			}
+			sk(reason, fmt.Sprintf("设备 %s %s，这台设备本轮不合成，关系随之跳过", formatNum(missing), reason))
 			continue
 		}
 		rule, mapped := relRules["cmdbRelation:"+relType]

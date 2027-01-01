@@ -190,7 +190,7 @@ func (s *session) get(ctx context.Context, path, query string) (httpclient.Resul
 	if s.token != "" {
 		headers["Authorization"] = "Bearer " + s.token
 	}
-	res, err := s.c.http.Get(ctx, s.base+path+"?"+query, headers)
+	res, err := s.c.http.Get(ctx, s.url(path, query), headers)
 	if err == nil && res.Status != 401 {
 		return res, nil
 	}
@@ -205,11 +205,24 @@ func (s *session) get(ctx context.Context, path, query string) (httpclient.Resul
 		return httpclient.Result{}, fmt.Errorf("cmdb: token 失效后重新登录失败: %w", reloginErr)
 	}
 	headers["Authorization"] = "Bearer " + s.token
-	res2, err2 := s.c.http.Get(ctx, s.base+path+"?"+query, headers)
+	res2, err2 := s.c.http.Get(ctx, s.url(path, query), headers)
 	if err2 == nil && res2.Status == 401 {
 		return httpclient.Result{}, fmt.Errorf("cmdb: 重新登录后仍收到 401")
 	}
 	return res2, err2
+}
+
+// url 拼接请求地址：无查询参数时不追加 "?"；path 已带查询串时用 "&" 续接，
+// 避免出现 "??"/双 "?"。
+func (s *session) url(path, query string) string {
+	if query == "" {
+		return s.base + path
+	}
+	sep := "?"
+	if strings.Contains(path, "?") {
+		sep = "&"
+	}
+	return s.base + path + sep + query
 }
 
 // fetchList 读取返回列表的全量接口（data.list/items/devices/models/relations 或 data 本身）。
