@@ -24,21 +24,21 @@ const (
 
 // M1 覆盖的动作名。
 const (
-	ActionSessionLogin      = "session.login"
-	ActionSessionLogout     = "session.logout"
-	ActionPasswordChange    = "user.password_change"
-	ActionUserCreate        = "user.create"
-	ActionUserUpdate        = "user.update"
-	ActionTargetCreate      = "target.create"
-	ActionTargetActivate    = "target.activate"
-	ActionSettingsSave      = "settings.save"
-	ActionScheduleSave      = "schedule.save"
-	ActionCredentialSave    = "credential.save"
-	ActionCredentialDelete  = "credential.delete"
-	ActionForbidden         = "auth.forbidden"
-	ActionRateLimited       = "auth.rate_limited"
-	ActionLoginRateLimited  = "auth.login_rate_limited"
-	ActionInitAdminCreate   = "init.admin_create"
+	ActionSessionLogin     = "session.login"
+	ActionSessionLogout    = "session.logout"
+	ActionPasswordChange   = "user.password_change"
+	ActionUserCreate       = "user.create"
+	ActionUserUpdate       = "user.update"
+	ActionTargetCreate     = "target.create"
+	ActionTargetActivate   = "target.activate"
+	ActionSettingsSave     = "settings.save"
+	ActionScheduleSave     = "schedule.save"
+	ActionCredentialSave   = "credential.save"
+	ActionCredentialDelete = "credential.delete"
+	ActionForbidden        = "auth.forbidden"
+	ActionRateLimited      = "auth.rate_limited"
+	ActionLoginRateLimited = "auth.login_rate_limited"
+	ActionInitAdminCreate  = "init.admin_create"
 )
 
 // Entry 是调用方构造的审计事件；Detail 内容必须已经过 Redact 或为安全元数据。
