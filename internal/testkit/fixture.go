@@ -68,6 +68,20 @@ func Load(t *testing.T, name string) Fixture {
 	return f
 }
 
+// LoadBytes 是 Load 的可出错版本：不绑定测试上下文，供测试辅助包（模拟服务等）
+// 在构造阶段读取夹具。校验规则与 Load 一致。
+func LoadBytes(name string) ([]byte, error) {
+	root, err := moduleRoot()
+	if err != nil {
+		return nil, fmt.Errorf("定位 testdata/: %w", err)
+	}
+	f, err := load(filepath.Join(root, "testdata"), name)
+	if err != nil {
+		return nil, err
+	}
+	return f.Data, nil
+}
+
 // load 是 Load 的可出错版本：读取 root/<name>，文件位于 root 之内时按最近的祖先清单校验。
 func load(root, name string) (Fixture, error) {
 	path := filepath.Join(root, filepath.FromSlash(name))
