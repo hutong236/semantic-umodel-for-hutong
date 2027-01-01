@@ -42,7 +42,7 @@
 - 新增 `web/src/views/jobBusy.ts`（`isJobBusy` 判定 + `openCurrentTask` 定位跳转）与 `source-interactions.confirmOpenCurrentTask` 确认框（「查看当前任务」按钮）；`describeError` 的 JOB_BUSY 文案保持不变。
 - 接入三处提交类动作 catch：发现页「立即采集」、输入页「试算」与「同步并写入」（JOB_BUSY 分支优先于 TRIAL_STALE）、同步列表「立即同步」。
 - 定位方式登记：`GET P/runs` 后端只支持 `kind` 过滤、不支持 `status`（handlers_runs.go handleListRuns），本轮不改后端——前端取 `GET P/runs?limit=100`（created_at DESC）按 `queued/running` 客户端定位 run 跳 `/sync/:run_id`；无可定位 run（定位请求失败或列表为空）跳 `/sync` 列表（结论列已区分「进行中」）。
-- 测试：vitest 五条（发现页定位跳详情/无可定位跳列表+取消确认不查 runs、输入页试算+写入两条、同步列表两条）+ e2e 一条（discover.spec JOB_BUSY → /sync/r-live）。
+- 测试：vitest 六条（发现页定位跳详情/无可定位跳列表+取消确认不查 runs、输入页试算+写入两条、同步列表两条）+ e2e 一条（discover.spec JOB_BUSY → /sync/r-live）。
 
 ### 4.2 Minors 落地口径
 
@@ -53,7 +53,7 @@
    - **登记未实现——设备模型行详情「维护方式」**：CMDB 上游 device_models 的字段对象仅含 `name/label/type/required/unique`（采集器 `internal/connectors/cmdb/client.go` 原样透传，testdata/snapshot/cmdb.json 同），响应不含维护方式数据；待 CMDB 暴露该属性后前端补列。
 4. **转换预览随草稿自动刷新**：草稿指纹（实体/字段/关系映射、证据地址模板、采集勾选）watch + 800ms debounce 触发 `POST S/preview`；首次进入预览页签或草稿变过时立即刷新；「按当前草稿预览」手动按钮保留。同时补左列关键词/实体类型筛选与超 20 条分页、顶部汇总补「关系候选」。**关系候选口径登记**：preview 响应 counts 只有 `entities/skipped/warnings`（service_m2.go previewConversion），无关系候选键——由前端按当前草稿计算（关系类型已映射且端点组合合法、两端设备都在勾选范围），与后端跳过规则同口径。vitest 三条（首次进入自动预览、草稿变化 debounce 自动刷新、手动按钮+汇总含关系候选）。
 5. **写入内容页签保真**：补「复制实体 JSON」「复制关系 JSON」（clipboard API，失败降级选中文本提示 ⌘C）、「查看记录里每个键的含义」折叠区（cmdb-ui.md 5.2 十个键逐一解释）、「查看最终生效的配置」折叠区（已保存 selection/mapping JSON，有未保存修改时注明「试算按已保存的配置算」）。**登记未实现——实体/关系行详情「看这条记录怎么来的」入口**：`GET R/results` 记录不含原始记录引用（compose.buildEntity 产出键仅 `__domain__/__entity_type__/__entity_id__/业务字段` 等，无 RecordRef），无法从结果行定位转换预览的原始记录；需后端在 results 记录中携带 RecordRef 后补入口。vitest 断言复制按钮调用 clipboard 且 JSON 含实体/关系与「未写入 uModel」标注、两个折叠区存在。
-6. **页头「上次采集用时」**：store 新增 `loadLastCollect`（`GET P/runs?kind=collection&limit=1`），用时取最近成功 collection run 的 `started_at→finished_at`（run summary 无 elapsed 字段），≥60 秒显示「N 分 M 秒」；采集成功后以本轮 run 就地更新。vitest 断言「上次采集用时 26 秒」。
+6. **页头「上次采集用时」**：store 新增 `loadLastCollect`（`GET P/runs?kind=collection&limit=1`），取最近一条 collection run，仅当其 `status=succeeded` 且带 `started_at/finished_at` 才显示用时（取 `started_at→finished_at`，run summary 无 elapsed 字段；非成功 run 不显示用时），≥60 秒显示「N 分 M 秒」；采集成功后以本轮 run 就地更新。vitest 断言「上次采集用时 26 秒」。
 7. **触顶警示**：records 50 页上限（发现页按 kind 置位、采集配置/映射页取并集）与 results 上限（输入页 20 页、同步详情 10 页）触顶时显示「数据超过读取上限，仅显示部分数据」；同步列表 GET P/runs 20 页上限同警示。vitest 四条（发现页/采集配置/计划集/同步列表，均断言触顶警示与实际读取页数）。
 8. **连接弹窗逐字段语义**：用户名填了改动而密码留空 → 提示「修改用户名需同时输入密码」并阻止提交（连接与凭据都不发 PUT）；用户名留空且密码留空 → 凭据保持不变（跳过凭据 PUT）；仅输密码 → 按原语义连同用户名一起提交（SecretInput 允许空用户名+密码）。vitest 两条（阻止提交零 PUT、留空用户名跳过凭据 PUT）。
 9. **同步列表分页**：`limit=100` 一次取完改为 `GET P/runs` cursor 分页循环（20 页上限，触顶警示），与 records 分页同模式。vitest 两条（两页游标合并渲染、触顶 20 页警示）。
@@ -72,3 +72,24 @@
 
 - mock-api 补 `kind=collection&limit=1`（上次采集用时：26 秒）、无 kind 的 `GET P/runs`（进行中 r-live）、`runs/r-live` 详情与 `busyCollections` 开关（POST collections 返回 409 JOB_BUSY）；rc-1 终态响应补 `started_at/finished_at`。
 - discover.spec 补一条 JOB_BUSY 用例；既有用例新增页头「上次采集用时」断言。
+
+## 5. Review#2 修复记录（第三轮，a02be78 之后）
+
+### 5.1 e2e session 用例 flaky（Tester#2 唯一 failed）
+
+- 现象与根因：`session.spec.ts` 在 snapshot-head 可见后立即置位 `mock.state.expireNext`，而 DiscoverView onMounted 在 `draft.bootstrap()` 之后还有尾部预取 `void loadKind('devices')`；mock 的 expireNext 分支位于所有具体路由之前，该尾部请求若在置位后才到达会被抢先消耗、返回 401 → client 跳 /login → SourceLayout 卸载 → `nav-sync` 消失，点击超时（定向复测约 9–13% 复现）。
+- 修法（mock 侧路径作用域，用例意图「会话过期后下一次导航 → 登录回跳」不变）：expireNext 只作用于目标请求——排除 GET records 尾部预取（`path.endsWith('/records')`），导航后的首个业务请求（同步页 GET runs）必吃到 401。未用重试/跳过掩盖。
+- 验证：session.spec.ts 定向连跑 20 次 0 fail；全套 e2e 连跑 3 轮全 passed（逐轮结果见本轮验证报告）。
+
+### 5.2 Reviewer#2 minor 修复
+
+1. **关系候选计数逐对校验**（MappingView relationCandidateCount）：由类型级合法（`legalTypes.has(type)`）升级为逐对校验——排除「不转换」端点（空类型不产生实体候选，关系随之跳过）+ 对每对设备做 `links.some(l => l.type === type && shortOf(l.src) === srcKind && shortOf(l.dst) === dstKind)`（对齐 convert.go convertRelations 跳过规则与 isLegalPair 语义）。vitest 新增一条四步断言：范围外不计入 → 两端勾选但组合不合法仍 0（类型级口径会多计为 1）→ 映射改 runs_on 后计入 1 → 默认行「不转换」回落 0；该断言对旧实现复测失败（判别力已验证）。
+2. **InputView resultsTruncated 并发覆盖竞态**：fetchResults 由直接赋值改为累积置位（`resultsTruncated.value = resultsTruncated.value || truncated`，与 CollectView 同口径），并在 loadTrialResults 开始时复位为 false。vitest 新增一条：仅 entities 触顶（relations 20 页正常取完）时警示仍在——两分片同轮数使 relations 后完成，旧直接赋值实现下断言失败（判别力已验证）。
+
+### 5.3 Nits
+
+- sourceDraft.ts loadLatestTrial/loadLastCollect 缩进 2 空格 → 4 空格（与其余 action 一致）。
+- §4.2.6 措辞更正（已就地改述）：实现为「取最近一条 collection run，仅当其 succeeded 才显示用时」，登记措辞对齐实现。
+- DiscoverView loadActiveRows 注释按实际机制改述：外层 getter 无响应式依赖、引用恒定（不触发 CatalogTable 的 loadAll watch 重复 reload）；页签切换由 `:key` 重挂载经 watch immediate 重新取数。
+- InputView copyRelationsJson 降级路径由选合并块 payload-json 改为选独立关系块：写入内容页签新增 `id="relations-json"` / `data-testid="payload-relations-json"` 的关系 JSON 块（与 cmdb-ui.md 5.2「各显示一个 JSON 块」方向对齐）。
+- §4.1「vitest 五条」计数更正为六条（发现页 2 + 输入页 2 + 同步列表 2，括号内清单不变）。
