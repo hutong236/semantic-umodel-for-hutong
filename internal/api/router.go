@@ -5,6 +5,7 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -14,6 +15,7 @@ import (
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/audit"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/auth"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/domain"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/jobs"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/secret"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
 )
@@ -30,7 +32,11 @@ type Dependencies struct {
 	Sessions *auth.Sessions
 	Limiter  *auth.Limiter
 	Audit    *audit.Recorder
-	Now      func() time.Time
+	Logger   *slog.Logger
+	Runner   *jobs.Runner
+	// TrustedProxies 是可信代理网段（SYNC_TRUSTED_PROXIES）；nil 表示不信任任何代理。
+	TrustedProxies []string
+	Now            func() time.Time
 }
 
 // Router 是 M1 的 HTTP 适配层。
@@ -44,18 +50,28 @@ func NewRouter(deps Dependencies) http.Handler {
 	if deps.Now == nil {
 		deps.Now = time.Now
 	}
+	if deps.Logger == nil {
+		deps.Logger = slog.Default()
+	}
 	gin.SetMode(gin.ReleaseMode)
 	rt := &Router{deps: deps, svc: newService(deps.Store, deps.Secret, deps.Sessions, deps.Audit, deps.Now)}
 	r := gin.New()
 	// 不信任任何代理（gin 默认信任所有代理且 ForwardedByClientIP=true）：
 	// ClientIP 退回 TCP 对端地址，X-Forwarded-For 不再影响登录限速等按来源 IP
 	// 的判定，攻击者轮换 XFF 无法绕过 (账号,IP) 计数。反向代理部署下 IP 维度
-	// 退化为代理地址，仍优于攻击者可控；M2 经 SYNC_* 注入可信网段后再放开。
-	_ = r.SetTrustedProxies(nil)
+	// 退化为代理地址，仍优于攻击者可控；M2 经 SYNC_TRUSTED_PROXIES 注入可信
+	// 网段后再放开（空列表维持默认）。
+	if err := r.SetTrustedProxies(deps.TrustedProxies); err != nil {
+		// 入口已按 CIDR 校验过；到这里仍失败说明配置在传递中被篡改，
+		// 回退到“不信任任何代理”并记录，而不是以非法状态提供服务。
+		deps.Logger.Error("可信代理网段非法，回退为不信任任何代理", "err", err)
+		_ = r.SetTrustedProxies(nil)
+	}
 	r.Use(gin.CustomRecovery(func(c *gin.Context, err any) {
 		writeError(c, apiErrf(http.StatusInternalServerError, "INTERNAL", "服务器内部错误", nil))
 	}))
 	r.Use(requestIDMiddleware())
+	r.Use(accessLog(deps.Logger))
 	// 未知路径统一输出错误信封（gin 默认输出纯文本 404）。HandleMethodNotAllowed
 	// 保持默认关闭，方法不匹配同样落入 NoRoute 返回 404 NOT_FOUND；NoMethod
 	// 处理器兜底，未来若开启方法级判定仍输出结构化信封。
@@ -83,6 +99,44 @@ func NewRouter(deps Dependencies) http.Handler {
 	v1.GET("/targets/:target_id/schedule", rt.handleGetSchedule)
 	v1.GET("/targets/:target_id/credentials/:owner", rt.handleGetCredential)
 
+	// M2：模型与运行历史（全员读）。
+	v1.GET("/targets/:target_id/model", rt.handleGetModel)
+	v1.GET("/targets/:target_id/model/check", rt.handleModelCheck)
+	v1.GET("/targets/:target_id/runs", rt.handleListRuns)
+	v1.GET("/targets/:target_id/runs/:run_id", rt.handleGetRun)
+	v1.GET("/targets/:target_id/runs/:run_id/steps", rt.handleListSteps)
+	v1.GET("/targets/:target_id/runs/:run_id/batches", rt.handleListBatches)
+	v1.GET("/targets/:target_id/runs/:run_id/issues", rt.handleListIssues)
+	v1.GET("/targets/:target_id/runs/:run_id/results", rt.handleResults)
+	v1.GET("/targets/:target_id/runs/:run_id/diff", rt.handleDiff)
+	v1.GET("/targets/:target_id/runs/:run_id/lineage", rt.handleLineage)
+	v1.GET("/targets/:target_id/runs/:run_id/neighbors", rt.handleNeighbors)
+
+	// M2：来源读取（全员读；连接参数不含秘密）。
+	v1.GET("/targets/:target_id/sources/:source/connection", rt.handleGetConnection)
+	v1.GET("/targets/:target_id/sources/:source/snapshot", rt.handleGetSnapshot)
+	v1.GET("/targets/:target_id/sources/:source/snapshots/:snapshot_id/records", rt.handleListRecords)
+	v1.GET("/targets/:target_id/sources/:source/selection", rt.handleGetSelection)
+	v1.GET("/targets/:target_id/sources/:source/mapping", rt.handleGetMapping)
+
+	// 设计者及以上：整理与试算。
+	editor := v1.Group("")
+	editor.Use(rt.requireRole("admin", "designer"))
+	{
+		editor.PUT("/targets/:target_id/sources/:source/selection", rt.handlePutSelection)
+		editor.PUT("/targets/:target_id/sources/:source/mapping", rt.handlePutMapping)
+		editor.POST("/targets/:target_id/sources/:source/preview", rt.handlePreview)
+		editor.POST("/targets/:target_id/trials", rt.handleCreateTrial)
+	}
+
+	// 运维及以上：采集与写入。
+	operator := v1.Group("")
+	operator.Use(rt.requireRole("admin", "operator"))
+	{
+		operator.POST("/targets/:target_id/sources/:source/collections", rt.handleCollect)
+		operator.POST("/targets/:target_id/sync-runs", rt.handleCreateSync)
+	}
+
 	admin := v1.Group("")
 	admin.Use(rt.requireAdmin())
 	{
@@ -96,6 +150,8 @@ func NewRouter(deps Dependencies) http.Handler {
 		admin.PUT("/targets/:target_id/schedule", rt.handlePutSchedule)
 		admin.PUT("/targets/:target_id/credentials/:owner", rt.handlePutCredential)
 		admin.DELETE("/targets/:target_id/credentials/:owner", rt.handleDeleteCredential)
+		admin.PUT("/targets/:target_id/sources/:source/connection", rt.handlePutConnection)
+		admin.POST("/targets/:target_id/sources/:source/test", rt.handleTestConnection)
 	}
 	return r
 }
@@ -116,6 +172,27 @@ func requestID(c *gin.Context) string {
 		}
 	}
 	return ""
+}
+
+// accessLog 按 07-observability 的约定输出结构化访问日志：method、path、status、
+// duration、request_id；任务型请求在处理器设置 run_id 后一并记录（M2a 由同步执行的
+// 任务处理器驱动）。
+func accessLog(logger *slog.Logger) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		start := time.Now()
+		c.Next()
+		attrs := []any{
+			"method", c.Request.Method,
+			"path", c.Request.URL.Path,
+			"status", c.Writer.Status(),
+			"duration", time.Since(start).String(),
+			"request_id", requestID(c),
+		}
+		if runID, ok := c.Get("run_id"); ok {
+			attrs = append(attrs, "run_id", runID)
+		}
+		logger.Info("request", attrs...)
+	}
 }
 
 func (rt *Router) now() time.Time { return rt.deps.Now() }
