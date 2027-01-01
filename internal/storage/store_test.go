@@ -10,17 +10,10 @@ import (
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/testkit"
 )
 
-// openForTest 在临时目录打开一个完成迁移的 Store。
+// openForTest 在临时目录打开一个完成迁移的 Store（本包测试专用，避免与 storagetest 成环）。
 func openForTest(t *testing.T) *Store {
 	t.Helper()
-	return MustOpenForTest(t, "platform.db")
-}
-
-// MustOpenForTest 供其他包的集成测试复用：临时数据目录 + 已迁移空库。
-func MustOpenForTest(t *testing.T, name string) *Store {
-	t.Helper()
-	dir := t.TempDir()
-	store, err := Open(context.Background(), filepath.Join(dir, name))
+	store, err := Open(context.Background(), filepath.Join(t.TempDir(), "platform.db"))
 	if err != nil {
 		t.Fatalf("打开存储失败: %v", err)
 	}
