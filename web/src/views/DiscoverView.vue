@@ -599,9 +599,14 @@ onMounted(async () => {
   <section class="discover-page" data-testid="discover-page">
     <!-- 未配置连接：主体就是连接表单（cmdb-ui.md 2.1） -->
     <template v-if="!draft.connectionConfigured">
-      <h2>CMDB · 发现</h2>
-      <p class="hint">先配置 CMDB 连接并测试，然后立即采集。连接保存后本表单收进「连接设置」。</p>
-      <el-form class="connection-form" label-width="120px" data-testid="connection-form">
+      <div class="page-head">
+        <div class="txt">
+          <h1>CMDB · 发现</h1>
+          <div class="meta">先配置 CMDB 连接并测试，然后立即采集。连接保存后本表单收进「连接设置」。</div>
+        </div>
+      </div>
+      <div class="card">
+        <el-form class="connection-form" label-width="120px" data-testid="connection-form">
         <el-form-item label="CMDB 地址" :error="formErrors.url" required>
           <el-input v-model="form.url" placeholder="http(s)://…" data-testid="conn-url" />
           <div v-if="formErrors.url" class="error-text" data-testid="error-url">{{ formErrors.url }}</div>
@@ -658,22 +663,26 @@ onMounted(async () => {
           <div v-for="issue in testResult.issues" :key="issue.code">{{ issue.message }}</div>
         </div>
       </el-alert>
-      <p class="hint">测试连接按表单登录并读取一次设备模型，不保存表单。</p>
+        <p class="hint">测试连接按表单登录并读取一次设备模型，不保存表单。</p>
+      </div>
     </template>
 
     <!-- 已配置：数据视图 + 连接设置弹窗 + 立即采集 -->
     <template v-else>
       <div class="page-head">
-        <h2>CMDB · 发现</h2>
-        <span class="spacer" />
-        <el-button data-testid="open-connection" @click="dialogVisible = true; fillFormFromConnection()">连接设置</el-button>
-        <el-button type="primary" :loading="collecting || collectPolling" data-testid="collect-now" @click="collectNow">立即采集</el-button>
-      </div>
-      <div class="snapshot-head" data-testid="snapshot-head">
-        数据时间 {{ observedAtText }}
-        <template v-if="draft.hasSnapshot"> · 上次采集成功，代次 {{ draft.snapshot?.generation }}</template>
-        <template v-else> · 还没有成功采集过</template>
-        <template v-if="lastCollectDurationText"> · 上次采集用时 {{ lastCollectDurationText }}</template>
+        <div class="txt">
+          <h1>CMDB · 发现</h1>
+          <div class="meta" data-testid="snapshot-head">
+            数据时间 {{ observedAtText }}
+            <template v-if="draft.hasSnapshot"> · 上次采集成功，代次 {{ draft.snapshot?.generation }}</template>
+            <template v-else> · 还没有成功采集过</template>
+            <template v-if="lastCollectDurationText"> · 上次采集用时 {{ lastCollectDurationText }}</template>
+          </div>
+        </div>
+        <div class="actions">
+          <el-button data-testid="open-connection" @click="dialogVisible = true; fillFormFromConnection()">连接设置</el-button>
+          <el-button type="primary" :loading="collecting || collectPolling" data-testid="collect-now" @click="collectNow">立即采集</el-button>
+        </div>
       </div>
       <el-alert
         v-if="activeTabTruncated"
@@ -693,7 +702,8 @@ onMounted(async () => {
       />
       <el-alert v-if="collectStatusText" type="info" :title="collectStatusText" :closable="false" data-testid="collect-status" />
 
-      <el-tabs v-model="activeTab" @tab-change="onTabChange">
+      <div class="card flush">
+        <el-tabs v-model="activeTab" @tab-change="onTabChange">
         <el-tab-pane v-for="tab in tabs" :key="tab.kind" :name="tab.kind">
           <template #label>{{ tab.label }} <span class="tab-count">{{ tabCount(tab) }}</span></template>
         </el-tab-pane>
@@ -795,6 +805,7 @@ onMounted(async () => {
           </el-drawer>
         </template>
       </CatalogTable>
+      </div>
       <p class="hint">原始数据只看不改。CMDB 里有的字段，即使产品暂不使用，也原样显示。</p>
     </template>
 
@@ -853,39 +864,23 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.page-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.page-head h2 {
-  margin: 0 0 8px;
-}
-.spacer {
-  flex: 1;
-}
-.snapshot-head {
-  color: #606266;
-  font-size: 13px;
-  margin: 4px 0 8px;
-}
 .collect-error {
   margin-bottom: 8px;
 }
 .tab-count {
   margin-left: 4px;
-  color: #909399;
+  color: var(--muted);
   font-size: 12px;
 }
 .hint {
-  color: #909399;
+  color: var(--muted);
   font-size: 12px;
 }
 .connection-form {
   max-width: 560px;
 }
 .error-text {
-  color: #f56c6c;
+  color: var(--danger);
   font-size: 12px;
 }
 </style>

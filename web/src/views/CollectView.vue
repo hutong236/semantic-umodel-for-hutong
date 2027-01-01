@@ -241,13 +241,16 @@ onMounted(async () => {
 <template>
   <section class="collect-page" data-testid="collect-page">
     <div class="page-head">
-      <h2>CMDB · 整理 · 采集配置</h2>
-      <span class="spacer" />
-      <el-button type="primary" :loading="saving" :disabled="!draft.hasSnapshot" data-testid="selection-save" @click="saveSelection">保存</el-button>
-    </div>
-    <div class="head-line" data-testid="collect-head">
-      已选 {{ draft.selectionIds.length }} 台：{{ selectedSummary }}
-      <template v-if="draft.hasSnapshot"> · 数据时间 {{ observedAtText }} · 配置保存时间 {{ savedAtText }}</template>
+      <div class="txt">
+        <h1>CMDB · 整理 · 采集配置</h1>
+        <div class="meta" data-testid="collect-head">
+          已选 {{ draft.selectionIds.length }} 台：{{ selectedSummary }}
+          <template v-if="draft.hasSnapshot"> · 数据时间 {{ observedAtText }} · 配置保存时间 {{ savedAtText }}</template>
+        </div>
+      </div>
+      <div class="actions">
+        <el-button type="primary" :loading="saving" :disabled="!draft.hasSnapshot" data-testid="selection-save" @click="saveSelection">保存</el-button>
+      </div>
     </div>
 
     <el-alert
@@ -287,9 +290,10 @@ onMounted(async () => {
       <el-button link type="primary" data-testid="go-input" @click="goInput">去试算</el-button>
     </el-alert>
 
-    <div class="layout">
+    <div class="collect-grid">
       <div class="left">
-        <CatalogTable
+        <div class="card flush">
+          <CatalogTable
           v-if="draft.hasSnapshot"
           :columns="columns"
           :load-all="loadDevices"
@@ -301,8 +305,9 @@ onMounted(async () => {
           :load-error="loadError"
           @selection-change="(ids: number[]) => (selectedIds = ids)"
         />
+        </div>
       </div>
-      <div class="right" data-testid="selected-panel">
+      <div class="card right" data-testid="selected-panel">
         <h4>已选设备（{{ draft.selectionIds.length }}）</h4>
         <ul class="selected-list">
           <li v-for="device in selectedDevices" :key="deviceText(device, 'id')">
@@ -330,30 +335,16 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.page-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.page-head h2 {
-  margin: 0 0 8px;
-}
-.spacer {
-  flex: 1;
-}
-.head-line {
-  color: #606266;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
 .hint {
-  color: #909399;
+  color: var(--muted);
   font-size: 12px;
 }
-.layout {
+/* 内层两栏网格：类名避开全局壳 .layout（index.css 高度锁定 100vh），防止采集页被强制一屏高。 */
+.collect-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
   gap: 16px;
+  align-items: start;
 }
 .selected-list,
 .other-out {
@@ -366,7 +357,7 @@ onMounted(async () => {
   gap: 4px;
 }
 .missing {
-  color: #e6a23c;
+  color: var(--warning);
 }
 .right h4 {
   margin: 10px 0 4px;

@@ -148,149 +148,38 @@ function stageState(stage: Stage): 'current' | 'done' | 'todo' {
 </script>
 
 <template>
-  <nav class="stage-nav" data-testid="stage-nav">
-    <template v-for="(stage, idx) in stages" :key="stage.key">
-      <span v-if="idx > 0" class="connector" :class="{ lit: stages[idx - 1].done && stage.done }" />
-      <component
-        :is="stage.disabled ? 'span' : 'router-link'"
-        :to="stage.disabled ? undefined : stage.to"
-        class="stage"
-        :class="[`stage-${stageState(stage)}`, { disabled: stage.disabled }]"
-        :data-testid="`stage-${stage.key}`"
-        :title="stage.disabled ? stage.disabledReason : stage.label"
-      >
-        <span class="marker">
-          <span v-if="stageState(stage) === 'done'" class="check">✓</span>
-          <span v-else class="no">{{ idx + 1 }}</span>
-        </span>
-        <span class="text">
-          <span class="name">{{ stage.label }}<small class="subtitle">{{ stage.subtitle }}</small></span>
-          <span class="metrics">
-            <span v-for="m in stage.metrics" :key="m.label" class="metric" :class="`tone-${m.tone ?? 'normal'}`">
-              {{ m.label }} {{ m.value }}
+  <nav class="stage-bar" data-testid="stage-nav">
+    <ol class="step-track">
+      <li v-for="(stage, idx) in stages" :key="stage.key" class="step-item">
+        <component
+          :is="stage.disabled ? 'span' : 'router-link'"
+          :to="stage.disabled ? undefined : stage.to"
+          class="step"
+          :class="[`step-${stageState(stage)}`, { disabled: stage.disabled }]"
+          :data-testid="`stage-${stage.key}`"
+          :title="stage.disabled ? stage.disabledReason : stage.label"
+        >
+          <span class="step-rail">
+            <span class="step-dot">
+              <template v-if="stageState(stage) === 'done'">✓</template>
+              <template v-else>{{ idx + 1 }}</template>
             </span>
-            <span v-for="b in stage.badges" :key="b.label" class="badge" :class="`badge-${b.tone}`">{{ b.label }}</span>
+            <span class="step-line" />
           </span>
-        </span>
-      </component>
-    </template>
-    <span v-if="draft.hasUnsaved" class="unsaved" data-testid="unsaved-note">按未保存的修改计算</span>
+          <span class="step-titles">
+            <span class="step-name">{{ stage.label }}</span>
+            <span class="step-sub">{{ stage.subtitle }}</span>
+          </span>
+          <span class="step-meta">
+            <span v-for="m in stage.metrics" :key="m.label" class="m"><span class="u">{{ m.label }}</span> <b :class="m.tone === 'warn' ? 'warn' : m.tone === 'muted' ? 'muted' : ''">{{ m.value }}</b></span>
+            <span v-for="b in stage.badges" :key="b.label" class="m-tag" :class="b.tone === 'ok' ? 'ok' : b.tone === 'warn' ? 'warn' : b.tone === 'error' ? 'err' : ''">{{ b.label }}</span>
+          </span>
+        </component>
+      </li>
+    </ol>
+    <div class="stage-side">
+      <span v-if="draft.hasUnsaved" class="m-note warn" data-testid="unsaved-note">按未保存的修改计算</span>
+    </div>
   </nav>
 </template>
 
-<style scoped>
-.stage-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
-  border-bottom: 1px solid #ebeef5;
-  background: #fff;
-  overflow-x: auto;
-}
-.connector {
-  width: 28px;
-  height: 2px;
-  background: #dcdfe6;
-  flex: none;
-}
-.connector.lit {
-  background: #409eff;
-}
-.stage {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  text-decoration: none;
-  color: inherit;
-  flex: none;
-}
-.stage.disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-.marker {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 2px solid #c0c4cc;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  color: #909399;
-  flex: none;
-  box-sizing: border-box;
-}
-.stage-current .marker {
-  border-color: #409eff;
-  background: #409eff;
-  color: #fff;
-  box-shadow: 0 0 0 3px #d9ecff;
-}
-.stage-done .marker {
-  border-color: #409eff;
-  background: #ecf5ff;
-  color: #409eff;
-}
-.stage .check {
-  color: #409eff;
-}
-.stage-current .check {
-  color: #fff;
-}
-.text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.name {
-  font-size: 13px;
-  font-weight: 600;
-}
-.subtitle {
-  margin-left: 6px;
-  font-weight: 400;
-  color: #909399;
-}
-.metrics {
-  display: flex;
-  gap: 8px;
-  font-size: 12px;
-  color: #606266;
-}
-.tone-muted {
-  color: #909399;
-}
-.tone-warn {
-  color: #e6a23c;
-}
-.badge {
-  font-size: 11px;
-  padding: 0 5px;
-  border-radius: 8px;
-}
-.badge-skip {
-  background: #f4f4f5;
-  color: #909399;
-}
-.badge-warn {
-  background: #fdf6ec;
-  color: #e6a23c;
-}
-.badge-ok {
-  background: #f0f9eb;
-  color: #67c23a;
-}
-.badge-error {
-  background: #fef0f0;
-  color: #f56c6c;
-}
-.unsaved {
-  margin-left: auto;
-  font-size: 12px;
-  color: #e6a23c;
-  flex: none;
-}
-</style>

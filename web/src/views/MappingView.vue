@@ -792,13 +792,16 @@ onMounted(async () => {
 <template>
   <section class="mapping-page" data-testid="mapping-page">
     <div class="page-head">
-      <h2>CMDB · 整理 · 映射配置</h2>
-      <span class="spacer" />
-      <el-button data-testid="mapping-validate" @click="runValidation">校验</el-button>
-      <el-button type="primary" :loading="saving" :disabled="modelOffline || !draft.hasSnapshot" data-testid="mapping-save" @click="saveMapping">保存</el-button>
-    </div>
-    <div class="head-line" data-testid="mapping-head">
-      基于 {{ observedAtText }} 的数据 · 上次保存 {{ savedAtText }} · 采集范围 {{ selectedCount }} 台 · 模型 {{ modelLabel }}
+      <div class="txt">
+        <h1>CMDB · 整理 · 映射配置</h1>
+        <div class="meta" data-testid="mapping-head">
+          基于 {{ observedAtText }} 的数据 · 上次保存 {{ savedAtText }} · 采集范围 {{ selectedCount }} 台 · 模型 {{ modelLabel }}
+        </div>
+      </div>
+      <div class="actions">
+        <el-button data-testid="mapping-validate" @click="runValidation">校验</el-button>
+        <el-button type="primary" :loading="saving" :disabled="modelOffline || !draft.hasSnapshot" data-testid="mapping-save" @click="saveMapping">保存</el-button>
+      </div>
     </div>
 
     <el-alert
@@ -838,7 +841,8 @@ onMounted(async () => {
       data-testid="records-truncated"
     />
 
-    <el-tabs v-model="activeTab" @tab-change="onTabChange">
+    <div class="card">
+      <el-tabs v-model="activeTab" @tab-change="onTabChange">
       <!-- 实体映射 -->
       <el-tab-pane label="实体映射" name="entities">
         <p class="hint">这里不选同步范围，只决定被勾选的设备变成哪类实体。同步范围在采集配置里选。选项是当前模型的实体集。</p>
@@ -1077,36 +1081,21 @@ onMounted(async () => {
         </template>
       </el-tab-pane>
     </el-tabs>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.page-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.page-head h2 {
-  margin: 0 0 8px;
-}
-.spacer {
-  flex: 1;
-}
-.head-line {
-  color: #606266;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
 .hint,
 .muted {
-  color: #909399;
+  color: var(--muted);
   font-size: 12px;
 }
 .error-text {
-  color: #f56c6c;
+  color: var(--danger);
 }
 .warn-text {
-  color: #e6a23c;
+  color: var(--warning);
 }
 .default-row {
   display: flex;
@@ -1114,7 +1103,7 @@ onMounted(async () => {
   gap: 12px;
   margin-top: 8px;
   padding: 8px 12px;
-  border: 1px dashed #dcdfe6;
+  border: 1px dashed var(--border-strong);
   border-radius: 4px;
 }
 .default-label {
@@ -1177,6 +1166,6 @@ onMounted(async () => {
   border-radius: 4px;
 }
 .preview-list li.active {
-  background: #ecf5ff;
+  background: var(--primary-weak);
 }
 </style>

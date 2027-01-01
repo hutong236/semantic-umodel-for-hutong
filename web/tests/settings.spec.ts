@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createPinia, setActivePinia } from 'pinia'
 import ElementPlus from 'element-plus'
+import App from '@/App.vue'
 import Settings from '@/views/Settings.vue'
 import { setInteractions, resetInteractions } from '@/views/settings-interactions'
 import { errorResponse, jsonResponse, stubFetch } from './helpers'
@@ -53,18 +54,22 @@ function stubAll() {
   ])
 }
 
+/** BUG-5 起设置页入全局壳（AppShell）：顶栏 active-target/退出唯一，挂载改为含壳的 App harness；断言语义不变。 */
 async function mountSettings() {
   setActivePinia(createPinia())
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/login', component: { template: '<div />' } },
-      { path: '/settings/:tab', component: Settings },
+      { path: '/login', name: 'login', component: { template: '<div />' } },
+      { path: '/settings/:tab', name: 'settings', component: Settings },
+      { path: '/sources/cmdb/:stage', component: { template: '<div />' } },
+      { path: '/sync/:runId?', component: { template: '<div />' } },
+      { path: '/:pathMatch(.*)*', component: { template: '<div />' } },
     ],
   })
   await router.push('/settings/workspace')
   await router.isReady()
-  const wrapper = mount(Settings, {
+  const wrapper = mount(App, {
     global: { plugins: [router, createPinia(), ElementPlus] },
   })
   await flushPromises()

@@ -268,14 +268,18 @@ onMounted(() => {
 <template>
   <section class="run-detail-page" data-testid="run-detail-page">
     <div class="page-head">
-      <h2>同步详情 <span class="muted">{{ runId }}</span></h2>
-      <span class="spacer" />
-      <el-tag v-if="polling" type="warning" data-testid="polling-tag">轮询中（2s 起步，失败退避至 10s）</el-tag>
-      <el-tag v-else type="info">已停止轮询</el-tag>
+      <div class="txt">
+        <h1>同步详情 <span class="crumb">{{ runId }}</span></h1>
+      </div>
+      <div class="actions">
+        <el-tag v-if="polling" type="warning" data-testid="polling-tag">轮询中（2s 起步，失败退避至 10s）</el-tag>
+        <el-tag v-else type="info">已停止轮询</el-tag>
+      </div>
     </div>
 
     <el-alert v-if="loadError && !run" type="error" :title="loadError" :closable="false" />
     <template v-if="run">
+      <div class="card">
       <!-- 轮询期间的查询失败单独呈现，不并入失败横幅。 -->
       <el-alert v-if="loadError" type="warning" :title="loadError" :closable="false" data-testid="poll-error" class="banner" />
       <el-descriptions :column="3" size="small" border class="run-head" data-testid="run-head">
@@ -315,7 +319,9 @@ onMounted(() => {
         </div>
         <p v-if="readback.status === 'unavailable'" class="warn-text">回读查询不可用，请人工核对远端工作空间。</p>
       </div>
+      </div>
 
+      <div class="card">
       <el-tabs v-model="activeTab" @tab-change="onTabChange">
         <el-tab-pane label="步骤" name="steps">
           <el-table :data="steps" size="small" v-loading="subLoading" data-testid="steps-table">
@@ -441,6 +447,7 @@ onMounted(() => {
           </el-table>
         </el-tab-pane>
       </el-tabs>
+      </div>
 
       <el-alert v-if="subError" type="error" :title="subError" :closable="false" />
     </template>
@@ -448,21 +455,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.page-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.page-head h2 {
-  margin: 0 0 8px;
-}
-.spacer {
-  flex: 1;
-}
-.muted {
-  color: #909399;
-  font-size: 12px;
-}
 .run-head {
   margin-bottom: 12px;
 }
@@ -474,11 +466,11 @@ onMounted(() => {
   flex-wrap: wrap;
   gap: 16px;
   font-size: 13px;
-  color: #606266;
+  color: var(--text-2);
   margin-bottom: 12px;
 }
 .readback {
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 8px 12px;
   margin-bottom: 12px;
@@ -487,7 +479,7 @@ onMounted(() => {
   margin: 4px 0;
 }
 .warn-text {
-  color: #e6a23c;
+  color: var(--warning);
 }
 .toolbar {
   display: flex;
@@ -499,8 +491,8 @@ onMounted(() => {
   width: 280px;
 }
 .json-block {
-  background: #f7f8fa;
-  border: 1px solid #ebeef5;
+  background: var(--neutral-weak);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 12px;
   font-size: 12px;
@@ -510,7 +502,7 @@ onMounted(() => {
   word-break: break-all;
 }
 .mono {
-  font-family: Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 12px;
   word-break: break-all;
 }

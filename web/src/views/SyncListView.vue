@@ -129,12 +129,15 @@ onMounted(() => {
 <template>
   <section class="sync-list-page" data-testid="sync-list-page">
     <div class="page-head">
-      <h2>同步</h2>
-      <span class="spacer" />
-      <el-button :loading="loading" data-testid="sync-reload" @click="loadRuns">刷新</el-button>
-      <el-button type="primary" :loading="submitting" data-testid="sync-now" @click="syncNow">立即同步</el-button>
+      <div class="txt">
+        <h1>同步</h1>
+        <div class="meta">五个子系统共用的同步记录。结论区分已写入、未写入、部分写入与结果未知；结果未知优先于部分写入显示，两者都不显示全量成功。</div>
+      </div>
+      <div class="actions">
+        <el-button :loading="loading" data-testid="sync-reload" @click="loadRuns">刷新</el-button>
+        <el-button type="primary" :loading="submitting" data-testid="sync-now" @click="syncNow">立即同步</el-button>
+      </div>
     </div>
-    <p class="muted">五个子系统共用的同步记录。结论区分已写入、未写入、部分写入与结果未知；结果未知优先于部分写入显示，两者都不显示全量成功。</p>
     <el-alert v-if="loadError" type="error" :title="loadError" :closable="false" />
     <el-alert
       v-if="truncated"
@@ -143,7 +146,8 @@ onMounted(() => {
       :closable="false"
       data-testid="runs-truncated"
     />
-    <el-table :data="rows" size="small" v-loading="loading" data-testid="sync-table" @row-click="openDetail">
+    <div class="card flush">
+      <el-table :data="rows" size="small" v-loading="loading" data-testid="sync-table" @row-click="openDetail">
       <el-table-column label="时间" width="170">
         <template #default="{ row }">{{ timeText(row) }}</template>
       </el-table-column>
@@ -164,39 +168,25 @@ onMounted(() => {
       <el-table-column prop="workspace" label="工作空间" width="140" />
       <el-table-column prop="trigger_type" label="触发" width="90" />
     </el-table>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.page-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.page-head h2 {
-  margin: 0 0 8px;
-}
-.spacer {
-  flex: 1;
-}
-.muted {
-  color: #909399;
-  font-size: 12px;
-}
 .tone-ok {
-  color: #67c23a;
+  color: var(--success);
 }
 .tone-partial {
-  color: #e6a23c;
+  color: var(--warning);
 }
 .tone-unknown {
-  color: #f56c6c;
+  color: var(--danger);
   font-weight: 600;
 }
 .tone-failed {
-  color: #f56c6c;
+  color: var(--danger);
 }
 .tone-running {
-  color: #409eff;
+  color: var(--primary);
 }
 </style>

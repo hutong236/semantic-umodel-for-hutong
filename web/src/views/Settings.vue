@@ -33,15 +33,6 @@ watch(activeTab, (value) => {
   if (route.params.tab !== value) router.replace(`/settings/${value}`)
 })
 
-// ---------- 顶栏与登出 ----------
-async function logout(): Promise<void> {
-  try {
-    await auth.logout()
-  } finally {
-    await router.push('/login')
-  }
-}
-
 // ---------- 目标 ----------
 interface TargetDTO {
   id: string
@@ -327,18 +318,15 @@ onMounted(async () => {
 
 <template>
   <div class="settings-page">
-    <header class="topbar">
-      <span class="brand">uModel 同步平台</span>
-      <span class="spacer" />
-      <el-tag v-if="activeTarget" type="success" data-testid="active-target">
-        活动目标：{{ activeTarget.workspace }}（{{ activeTarget.environment }}）
-      </el-tag>
-      <el-tag v-else type="info" data-testid="active-target">未选择活动目标</el-tag>
-      <span class="user">{{ auth.user?.login }}（{{ auth.user?.role }}）</span>
-      <el-button link @click="logout">退出</el-button>
-    </header>
-
-    <el-tabs v-model="activeTab">
+    <div class="inner">
+    <div class="page-head">
+      <div class="txt">
+        <h1>设置</h1>
+        <div class="meta">全局设置对所有子系统生效，按页签维护目标、调度与账号</div>
+      </div>
+    </div>
+    <div class="card">
+      <el-tabs v-model="activeTab">
       <el-tab-pane label="工作空间与写入" name="workspace">
         <section>
           <h3>目标</h3>
@@ -459,24 +447,21 @@ onMounted(async () => {
         </section>
       </el-tab-pane>
     </el-tabs>
+    </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .settings-page {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 16px;
-}
-.topbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #ebeef5;
-}
-.topbar .spacer {
   flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px 40px;
+}
+.settings-page .inner {
+  max-width: 1320px;
+  margin: 0 auto;
 }
 section {
   margin-bottom: 24px;

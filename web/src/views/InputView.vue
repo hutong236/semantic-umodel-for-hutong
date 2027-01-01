@@ -358,14 +358,17 @@ onMounted(async () => {
 <template>
   <section class="input-page" data-testid="input-page">
     <div class="page-head">
-      <h2>CMDB · 输入</h2>
-      <span class="spacer" />
-      <el-button :loading="trialStarting || trialPolling" :disabled="!configsSaved || !draft.hasSnapshot" data-testid="trial-run" @click="startTrial">试算</el-button>
-      <el-button type="primary" :disabled="!canWrite || writeLock" data-testid="write-now" @click="writeNow">同步并写入</el-button>
-    </div>
-    <div class="head-line" data-testid="preconditions-line">
-      写入目标 <b data-testid="write-target">{{ workspaceText }}</b> · 数据时间 {{ observedAtText }} · 配置 {{ configTimeText }}
-      <span v-if="trialPolling" class="muted">（试算进行中…）</span>
+      <div class="txt">
+        <h1>CMDB · 输入</h1>
+        <div class="meta" data-testid="preconditions-line">
+          写入目标 <b data-testid="write-target">{{ workspaceText }}</b> · 数据时间 {{ observedAtText }} · 配置 {{ configTimeText }}
+          <span v-if="trialPolling" class="muted">（试算进行中…）</span>
+        </div>
+      </div>
+      <div class="actions">
+        <el-button :loading="trialStarting || trialPolling" :disabled="!configsSaved || !draft.hasSnapshot" data-testid="trial-run" @click="startTrial">试算</el-button>
+        <el-button type="primary" :disabled="!canWrite || writeLock" data-testid="write-now" @click="writeNow">同步并写入</el-button>
+      </div>
     </div>
 
     <div class="preconditions">
@@ -391,7 +394,8 @@ onMounted(async () => {
       data-testid="trial-stale"
     />
 
-    <el-tabs v-model="activeTab" @tab-change="onTabChange">
+    <div class="card">
+      <el-tabs v-model="activeTab" @tab-change="onTabChange">
       <el-tab-pane label="结论" name="conclusion">
         <div class="conclusion" :class="`tone-${conclusion.tone}`" data-testid="conclusion-bar">
           结论：{{ conclusion.text }}
@@ -499,33 +503,18 @@ onMounted(async () => {
         <p v-else class="muted">{{ diffLoading ? '加载中…' : '打开本页签时加载与最近成功基线的差异。' }}</p>
       </el-tab-pane>
     </el-tabs>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.page-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.page-head h2 {
-  margin: 0 0 8px;
-}
-.spacer {
-  flex: 1;
-}
-.head-line {
-  color: #606266;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
 .preconditions {
   display: flex;
   gap: 8px;
   margin-bottom: 12px;
 }
 .muted {
-  color: #909399;
+  color: var(--muted);
   font-size: 12px;
 }
 .conclusion {
@@ -535,20 +524,20 @@ onMounted(async () => {
   margin-bottom: 8px;
 }
 .tone-ok {
-  background: #f0f9eb;
-  color: #67c23a;
+  background: var(--success-weak);
+  color: var(--success);
 }
 .tone-error {
-  background: #fef0f0;
-  color: #f56c6c;
+  background: var(--danger-weak);
+  color: var(--danger);
 }
 .tone-stale {
-  background: #fdf6ec;
-  color: #e6a23c;
+  background: var(--warning-weak);
+  color: var(--warning);
 }
 .tone-none {
-  background: #f4f4f5;
-  color: #909399;
+  background: var(--neutral-weak);
+  color: var(--muted);
 }
 .payload-head {
   display: flex;
@@ -558,8 +547,8 @@ onMounted(async () => {
   font-size: 13px;
 }
 .json-block {
-  background: #f7f8fa;
-  border: 1px solid #ebeef5;
+  background: var(--neutral-weak);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 12px;
   font-size: 12px;
@@ -576,13 +565,13 @@ onMounted(async () => {
   font-size: 12px;
 }
 .key-help dt {
-  color: #606266;
-  font-family: Menlo, Consolas, monospace;
+  color: var(--text-2);
+  font-family: var(--mono);
   margin-top: 6px;
 }
 .key-help dd {
   margin: 0 0 2px 0;
-  color: #909399;
+  color: var(--muted);
 }
 .payload-help h5 {
   margin: 8px 0 4px;

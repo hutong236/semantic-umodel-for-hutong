@@ -69,6 +69,9 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
 
     // 最近一次试算（GET P/runs?kind=trial&limit=1）。
     latestTrial: null as RunDTO | null,
+
+    // 进行中的 bootstrap promise（瞬态，不参与任何持久化/序列化）。
+    bootstrapFlight: null as Promise<void> | null,
   }),
 
   getters: {
@@ -111,42 +114,58 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
   },
 
   actions: {
-    /** 布局挂载时拉取共享上下文：活动目标、连接、快照、两份配置、模型、最近试算。 */
+    /**
+     * 布局挂载时拉取共享上下文：活动目标、连接、快照、两份配置、模型、最近试算。
+     * 首屏 AppShell / SourceLayout / 页面视图会同时挂载并各自调用本方法，
+     * `targetsLoaded` 只在完成后置位，拦不住并发——用进行中 promise 复用（single-flight），
+     * 并发调用共享同一趟请求，避免 1 /targets + 8 子 GET 的成倍重复。
+     */
     async bootstrap(force = false): Promise<void> {
-      if (this.targetsLoaded && !force) return
-      this.bootstrapError = ''
-      try {
-        const { data } = await getWithETag<{ items: TargetDTO[] }>('/targets', { limit: 100 })
-        const active = data.items.find((t) => t.active)
-        if (!active) {
+      if (!force) {
+        if (this.targetsLoaded) return
+        if (this.bootstrapFlight) return this.bootstrapFlight
+      }
+      const flight: Promise<void> = (async () => {
+        this.bootstrapError = ''
+        try {
+          const { data } = await getWithETag<{ items: TargetDTO[] }>('/targets', { limit: 100 })
+          const active = data.items.find((t) => t.active)
+          if (!active) {
+            this.targetsLoaded = true
+            this.bootstrapError = '没有活动目标，请先在设置页登记并激活目标'
+            return
+          }
+          this.targetId = active.id
+          this.workspace = active.workspace
+          this.environment = active.environment
+          this.targetRevision = active.revision
           this.targetsLoaded = true
-          this.bootstrapError = '没有活动目标，请先在设置页登记并激活目标'
-          return
+          const settled = await Promise.allSettled([
+            this.loadConnection(),
+            this.loadCredential(),
+            this.loadSnapshot(),
+            this.loadSelection(),
+            this.loadMapping(),
+            this.loadModel(),
+            this.loadLatestTrial(),
+            this.loadLastCollect(),
+          ])
+          // 子加载失败不再吞错：聚合原因写入 bootstrapError（SourceLayout 全局警示，用户可见）。
+          const failures = settled
+            .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+            .map((r) => (r.reason instanceof Error ? r.reason.message : String(r.reason)))
+          if (failures.length > 0) {
+            this.bootstrapError = `部分共享状态加载失败（${failures.length} 项）：${failures.join('；')}，请刷新页面重试`
+          }
+        } catch (err) {
+          this.bootstrapError = err instanceof Error ? err.message : '加载共享状态失败'
         }
-        this.targetId = active.id
-        this.workspace = active.workspace
-        this.environment = active.environment
-        this.targetRevision = active.revision
-        this.targetsLoaded = true
-        const settled = await Promise.allSettled([
-          this.loadConnection(),
-          this.loadCredential(),
-          this.loadSnapshot(),
-          this.loadSelection(),
-          this.loadMapping(),
-          this.loadModel(),
-          this.loadLatestTrial(),
-          this.loadLastCollect(),
-        ])
-        // 子加载失败不再吞错：聚合原因写入 bootstrapError（SourceLayout 全局警示，用户可见）。
-        const failures = settled
-          .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
-          .map((r) => (r.reason instanceof Error ? r.reason.message : String(r.reason)))
-        if (failures.length > 0) {
-          this.bootstrapError = `部分共享状态加载失败（${failures.length} 项）：${failures.join('；')}，请刷新页面重试`
-        }
-      } catch (err) {
-        this.bootstrapError = err instanceof Error ? err.message : '加载共享状态失败'
+      })()
+      this.bootstrapFlight = flight
+      try {
+        await flight
+      } finally {
+        if (this.bootstrapFlight === flight) this.bootstrapFlight = null
       }
     },
 
