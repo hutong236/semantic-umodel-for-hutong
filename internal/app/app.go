@@ -59,6 +59,7 @@ type App struct {
 	sessions *auth.Sessions
 	limiter  *auth.Limiter
 	auditLog *audit.Recorder
+	runner   *jobs.Runner
 	handler  http.Handler
 	lockFile *os.File
 	ready    atomic.Bool
@@ -100,11 +101,24 @@ func Start(ctx context.Context, cfg Config) (*App, error) {
 	}
 	app.store = store
 
+	// 3.5 启动恢复：上次进程中断留下的孤儿 queued/running 任务写入终态
+	// （sync→unknown、collection/trial→failed），消除「重启后永久 JOB_BUSY」。
+	aborted, err := store.AbortActiveRuns(ctx, "RESTART_INTERRUPTED", "进程重启中断", time.Now().Unix())
+	if err != nil {
+		release()
+		_ = store.Close()
+		return nil, fmt.Errorf("app: 启动恢复孤儿任务: %w", err)
+	}
+	for _, id := range aborted {
+		logger.Warn("启动恢复：中断任务已标记终态", "run_id", id)
+	}
+
 	// 4. 会话、限速、审计与路由；迁移与密钥就绪后开放业务 API。
 	hasher := auth.NewPasswordHasher()
 	app.limiter = auth.NewLimiter(auth.DefaultLimiterPolicy())
 	app.sessions = auth.NewSessions(store, hasher, auth.SessionTTL, app.limiter)
 	app.auditLog = audit.NewRecorder(store, time.Now)
+	app.runner = app.buildRunner()
 	app.handler = app.buildHandler()
 
 	if err := store.Health(ctx); err != nil {
@@ -139,7 +153,7 @@ func (a *App) buildHandler() http.Handler {
 		Audit:          a.auditLog,
 		Logger:         a.logger,
 		TrustedProxies: a.cfg.TrustedProxies,
-		Runner:         a.buildRunner(),
+		Runner:         a.runner,
 		Now:            time.Now,
 	}))
 	root.Handle("/", a.staticHandler())
@@ -243,6 +257,10 @@ func (a *App) Run(ctx context.Context, listen string) error {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		_ = server.Shutdown(shutdownCtx)
+		// 停机兜底：未完成任务标记终态并等待执行 goroutine 退出（Runner.Shutdown 幂等）。
+		if a.runner != nil {
+			a.runner.Shutdown()
+		}
 		return nil
 	case err := <-serveErr:
 		if errors.Is(err, http.ErrServerClosed) {
@@ -255,6 +273,9 @@ func (a *App) Run(ctx context.Context, listen string) error {
 // Close 释放连接池并释放排他锁。
 func (a *App) Close() {
 	a.ready.Store(false)
+	if a.runner != nil {
+		a.runner.Shutdown()
+	}
 	if a.store != nil {
 		_ = a.store.Close()
 	}

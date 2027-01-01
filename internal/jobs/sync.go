@@ -70,12 +70,20 @@ func (r *Runner) executeSync(ctx context.Context, run storage.RunRow) (storage.R
 	// 6. T4：按序发送（sending 标记 → 事务外请求 → 新事务记录回执）。
 	writeState, errorCode, failedSeq := r.submitBatches(ctx, run)
 
+	// 6.5 回读核对（AC13 核对载体）：全部批次确认成功后按实体 ID 集合与关系
+	// 三元组读回远端图，与 T3 计划集对比；结果只记入 summary.readback，
+	// 回读失败或不一致不影响终态与基线（仅核对，不替代基线）。
+	var readback map[string]any
+	if writeState == "complete" {
+		readback = r.verifyReadback(ctx, run, result.Graph)
+	}
+
 	// 7. T5：全部确认才 succeeded + 推进基线；否则 partial/unknown 且基线不动。
-	return r.finishSync(ctx, run, f, result, writeState, errorCode, failedSeq)
+	return r.finishSync(ctx, run, f, result, writeState, errorCode, failedSeq, readback)
 }
 
 func (r *Runner) readModelForSync(ctx context.Context, run storage.RunRow) (domain.Model, bool, error) {
-	target, err := r.modelTarget(run.TargetID)
+	target, err := r.modelTarget(ctx, run.TargetID)
 	if err != nil {
 		return domain.Model{}, false, err
 	}
@@ -89,7 +97,7 @@ func (r *Runner) readModelForSync(ctx context.Context, run storage.RunRow) (doma
 // checkBeforeWrite 构建 ModelUse 并调用 Writer.Check。
 func (r *Runner) checkBeforeWrite(ctx context.Context, run storage.RunRow, f frozenContext, m domain.Model, result planResult) error {
 	use := modelUseOf(f, m, result.Graph)
-	target, err := r.modelTarget(run.TargetID)
+	target, err := r.modelTarget(ctx, run.TargetID)
 	if err != nil {
 		return err
 	}
@@ -167,7 +175,7 @@ func (r *Runner) planBatches(ctx context.Context, run storage.RunRow, f frozenCo
 				records = result.Graph.Relations
 			}
 			for start := 0; start < len(records); start += f.BatchSize {
-				end := minInt(start+f.BatchSize, len(records))
+				end := min(start+f.BatchSize, len(records))
 				batch := records[start:end]
 				seq++
 				if err := r.Store.InsertWriteBatchTx(tx, storage.WriteBatchRow{
@@ -199,7 +207,7 @@ func (r *Runner) submitBatches(ctx context.Context, run storage.RunRow) (writeSt
 		return "none", "PLAN_FAILED", 0
 	}
 	confirmed := 0
-	target, err := r.modelTarget(run.TargetID)
+	target, err := r.modelTarget(ctx, run.TargetID)
 	if err != nil {
 		return "none", "MODEL_UNAVAILABLE", 0
 	}
@@ -300,7 +308,7 @@ func (r *Runner) sliceForBatch(ctx context.Context, targetID, runID string, b st
 				return nil, fmt.Errorf("jobs: 批次 %d 与计划不一致", b.Seq)
 			}
 			start := local * f.BatchSize
-			end := minInt(start+f.BatchSize, len(records))
+			end := min(start+f.BatchSize, len(records))
 			return records[start:end], nil
 		}
 		idx += n
@@ -308,8 +316,8 @@ func (r *Runner) sliceForBatch(ctx context.Context, targetID, runID string, b st
 	return nil, fmt.Errorf("jobs: 批次种类 %s 不在计划内", b.Kind)
 }
 
-// finishSync T5 收尾：终态、必要时推进基线、写齐统计。
-func (r *Runner) finishSync(ctx context.Context, run storage.RunRow, f frozenContext, result planResult, writeState, errorCode string, failedSeq int) (storage.RunRow, error) {
+// finishSync T5 收尾：终态、必要时推进基线、写齐统计（含回读核对记录）。
+func (r *Runner) finishSync(ctx context.Context, run storage.RunRow, f frozenContext, result planResult, writeState, errorCode string, failedSeq int, readback map[string]any) (storage.RunRow, error) {
 	status := map[string]string{
 		"complete": "succeeded",
 		"partial":  "partial",
@@ -321,6 +329,9 @@ func (r *Runner) finishSync(ctx context.Context, run storage.RunRow, f frozenCon
 		"skipped":         result.Skipped,
 		"warnings":        result.Warnings,
 		"model_read_at":   r.modelReadAt(ctx, run.TargetID),
+	}
+	if readback != nil {
+		summary["readback"] = readback
 	}
 	err := r.Store.Tx(ctx, func(tx *sql.Tx) error {
 		batches, err := r.Store.WriteBatchListTx(tx, run.ID)
@@ -361,13 +372,6 @@ func (r *Runner) finishSync(ctx context.Context, run storage.RunRow, f frozenCon
 
 func fmtInt(n int) string {
 	return fmt.Sprintf("%d", n)
-}
-
-func minInt(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }
 
 // modelReaderAdapter 使 model.Reader 满足 modelReader 接口（编译期断言）。

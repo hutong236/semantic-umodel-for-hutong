@@ -40,8 +40,26 @@ type auditCursor struct {
 	ID        string `json:"i"`
 }
 
-// AppendAudit 追加一条审计记录。
+// AppendAudit 追加一条审计记录（自持事务）。
 func (s *Store) AppendAudit(ctx context.Context, e AuditEntry) error {
+	if err := insertAudit(s.write, ctx, e); err != nil {
+		return fmt.Errorf("storage: 写审计日志: %w", err)
+	}
+	return nil
+}
+
+// InsertAuditTx 在调用方事务内追加审计（T1 受理审计与业务写入同事务原子生效）。
+func (s *Store) InsertAuditTx(tx *sql.Tx, e AuditEntry) error {
+	if err := insertAudit(tx, context.Background(), e); err != nil {
+		return fmt.Errorf("storage: 写审计日志: %w", err)
+	}
+	return nil
+}
+
+// insertAudit 向 execer（写连接池或事务）插入审计行，共享列装配逻辑。
+func insertAudit(exec interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}, ctx context.Context, e AuditEntry) error {
 	var target, actor any
 	if e.TargetID != "" {
 		target = e.TargetID
@@ -53,14 +71,11 @@ func (s *Store) AppendAudit(ctx context.Context, e AuditEntry) error {
 	if len(detail) == 0 {
 		detail = []byte("{}")
 	}
-	_, err := s.write.ExecContext(ctx, `INSERT INTO audit_logs
+	_, err := exec.ExecContext(ctx, `INSERT INTO audit_logs
 		(id, target_id, actor_id, request_id, action, resource, outcome, detail, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		e.ID, target, actor, e.RequestID, e.Action, e.Resource, e.Outcome, string(detail), e.CreatedAt)
-	if err != nil {
-		return fmt.Errorf("storage: 写审计日志: %w", err)
-	}
-	return nil
+	return err
 }
 
 // QueryAudits 按 created_at DESC、id DESC 分页查询；返回 items 与 next_cursor（空表示结束）。

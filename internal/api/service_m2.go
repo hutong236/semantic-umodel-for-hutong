@@ -228,20 +228,15 @@ func (s *Service) previewConversion(ctx context.Context, targetID, source, snaps
 			"record": cand.RecordRef, "kind": cand.Kind, "key": cand.Key, "fields": cand.Fields,
 		})
 	}
-	counts := map[string]int{"entities": len(candidates)}
-	byKind := map[string]int{}
-	for _, cand := range candidates {
-		byKind[cand.Kind]++
-	}
-	counts["by_kind"] = 0
 	out := map[string]any{
-		"counts":   counts,
+		"counts": map[string]int{
+			"entities": len(candidates),
+			"skipped":  skippedCount(issues),
+			"warnings": warnCount(issues),
+		},
 		"examples": examples,
 		"issues":   issueDTOList(issues),
 	}
-	byKindRaw, _ := json.Marshal(byKind)
-	_ = byKindRaw
-	out["counts"] = map[string]int{"entities": len(candidates), "skipped": skippedCount(issues), "warnings": warnCount(issues)}
 	return out, nil
 }
 

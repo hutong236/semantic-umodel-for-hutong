@@ -153,6 +153,7 @@ func (rt *Router) handleCollect(c *gin.Context) {
 		IdempotencyKey:    key,
 		IdempotencyScope:  idemScope(actor.ID, c, targetID),
 		IdempotencyDigest: requestDigest(c),
+		RequestID:         requestID(c),
 	})
 	if err != nil {
 		rt.auditFailure(c, auditActionCollect, err)
@@ -161,7 +162,7 @@ func (rt *Router) handleCollect(c *gin.Context) {
 	}
 	c.Set("run_id", run.ID)
 	setETag(c, run.Revision)
-	c.JSON(http.StatusAccepted, acceptedDTO{RunID: run.ID, TargetID: run.TargetID, Status: run.Status})
+	c.JSON(http.StatusAccepted, acceptedDTO{RunID: run.ID, TargetID: run.TargetID, Status: acceptedStatus(run.Status)})
 }
 
 // ---------------------------------------------------------------- snapshot

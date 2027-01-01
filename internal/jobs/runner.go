@@ -6,18 +6,21 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/domain"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
 )
 
-// Runner 是统一任务入口与执行驱动（架构 §3）。M2a 在调用方请求内同步执行；
-// 活动任务唯一由 runs 表 single_job 唯一索引兜底。
+// Runner 是统一任务入口与执行驱动（架构 §3）。T1 准入在请求事务内完成后，
+// 执行路径交由进程内执行器异步驱动（202 仅表示受理）；活动任务唯一由 runs 表
+// single_job 唯一索引兜底，BeginRunTx 的行数校验兜底单次驱动。
 type Runner struct {
 	Store      *storage.Store
 	Secrets    secretManager
@@ -26,6 +29,11 @@ type Runner struct {
 	Writer     domain.Writer
 	Now        func() time.Time
 	Logger     *slog.Logger
+
+	// inFlight 跟踪在跑执行 goroutine；Stop 语义见 Shutdown。
+	inFlight sync.WaitGroup
+	stopMu   sync.Mutex
+	stopped  bool
 }
 
 // secretManager 是运行器需要的凭据解密能力（internal/secret.Manager 满足）。
@@ -53,8 +61,9 @@ func (r *Runner) log() *slog.Logger {
 }
 
 // Submit 统一准入（T1 单短事务）：幂等检查、活动任务唯一、目标活动状态、
-// confirm_workspace 匹配、试算资格；冻结配置修订、模型兼容指纹、来源集与
-// 批大小后插入 runs 与 run_sources。M2a 在返回前同步执行任务。
+// confirm_workspace 强制匹配、试算资格；冻结配置修订、模型兼容指纹、来源集与
+// 批大小后插入 runs、run_sources 与受理审计。T1 提交后由执行器异步驱动任务，
+// 本方法返回受理信息（202 queued），不等待终态。
 func (r *Runner) Submit(ctx context.Context, in domain.RunRequest) (storage.RunRow, error) {
 	now := r.now()
 	if in.IdempotencyScope == "" {
@@ -62,6 +71,7 @@ func (r *Runner) Submit(ctx context.Context, in domain.RunRequest) (storage.RunR
 	}
 
 	var accepted storage.RunRow
+	replayed := false
 	err := r.Store.Tx(ctx, func(tx *sql.Tx) error {
 		store := r.Store
 		// 1. 幂等：24 小时内同 scope+key 且内容一致返回首次受理；不一致 409 KEY_REUSED。
@@ -78,6 +88,7 @@ func (r *Runner) Submit(ctx context.Context, in domain.RunRequest) (storage.RunR
 				row, err := store.RunByIDAnyTx(tx, replay.RunID)
 				if err == nil {
 					accepted = row
+					replayed = true
 					return nil
 				}
 			} else if err != storage.ErrNotFound {
@@ -101,7 +112,12 @@ func (r *Runner) Submit(ctx context.Context, in domain.RunRequest) (storage.RunR
 		if !target.Active {
 			return targetInactive()
 		}
-		if (in.Kind == "sync" || in.Kind == "trial") && in.Entry != "" && in.ConfirmWorkspace != "" {
+		// confirm_workspace 是 sync 的强制人工确认（契约 required）：缺失或与目标
+		// 工作空间不一致都在准入拒绝；试算无此字段，不参与比对。
+		if in.Kind == "sync" {
+			if in.ConfirmWorkspace == "" {
+				return invalidScope("缺少 confirm_workspace 工作空间确认")
+			}
 			if in.ConfirmWorkspace != target.Workspace {
 				return invalidScope("confirm_workspace 与目标工作空间不一致")
 			}
@@ -273,7 +289,22 @@ func (r *Runner) Submit(ctx context.Context, in domain.RunRequest) (storage.RunR
 			return fmt.Errorf("jobs: 插入运行: %w", err)
 		}
 
-		// 7. 登记幂等受理。
+		// 7. 受理审计与业务写入同事务（02-database.md T1：受理即审计，outcome=accepted）。
+		if err := store.InsertAuditTx(tx, storage.AuditEntry{
+			ID:        domain.NewID(),
+			TargetID:  in.TargetID,
+			ActorID:   in.ActorID,
+			RequestID: in.RequestID,
+			Action:    admissionAction(in.Kind),
+			Resource:  "runs",
+			Outcome:   "accepted",
+			Detail:    admissionDetail(in, runID),
+			CreatedAt: now.Unix(),
+		}); err != nil {
+			return fmt.Errorf("jobs: 写受理审计: %w", err)
+		}
+
+		// 8. 登记幂等受理。
 		if in.IdempotencyKey != "" {
 			response, _ := json.Marshal(map[string]any{
 				"run_id": runID, "target_id": in.TargetID, "status": run.Status,
@@ -289,12 +320,52 @@ func (r *Runner) Submit(ctx context.Context, in domain.RunRequest) (storage.RunR
 	if err != nil {
 		return storage.RunRow{}, err
 	}
-	if accepted.Status == "succeeded" || accepted.Status == "failed" || accepted.Status == "partial" || accepted.Status == "unknown" {
-		// 幂等重放：直接返回首次受理的运行，不再执行。
+	if replayed {
+		// 幂等重放：返回首次受理的运行，绝不二次驱动（终态与否都以 run_id 查询为准）。
 		return accepted, nil
 	}
-	// M2a：受理后同步执行。
-	return r.execute(ctx, accepted, in)
+	// T1 已提交：异步执行。使用独立上下文，HTTP 请求取消不波及任务执行。
+	execCtx := context.WithoutCancel(ctx)
+	r.inFlight.Add(1)
+	go func() {
+		defer r.inFlight.Done()
+		r.execute(execCtx, accepted, in)
+	}()
+	return accepted, nil
+}
+
+// admissionAction 是任务种类的受理审计动作名（与 API 失败审计共用前缀）。
+func admissionAction(kind string) string {
+	if kind == "collection" {
+		return "run.collect"
+	}
+	return "run." + kind
+}
+
+// admissionDetail 组装受理审计的安全元数据（不含凭据与样本正文）。
+func admissionDetail(in domain.RunRequest, runID string) []byte {
+	body, _ := json.Marshal(map[string]any{
+		"run_id": runID, "kind": in.Kind, "entry": in.Entry,
+		"sources": in.Sources, "trigger": triggerOf(in.TriggerType),
+	})
+	return body
+}
+
+// Shutdown 停机兜底（M2a 简化口径）：把仍在跑/排队中的任务标记终态（sync→unknown、
+// collection/trial→failed）并停止调度，随后等待执行 goroutine 退出。重复调用安全。
+func (r *Runner) Shutdown() {
+	r.stopMu.Lock()
+	if r.stopped {
+		r.stopMu.Unlock()
+		return
+	}
+	r.stopped = true
+	r.stopMu.Unlock()
+	if _, err := r.Store.AbortActiveRuns(context.WithoutCancel(context.Background()),
+		"RUNNER_STOPPED", "进程停止中断", r.now().Unix()); err != nil {
+		r.log().Warn("停机标记未完成任务失败", "err", err)
+	}
+	r.inFlight.Wait()
 }
 
 func triggerOf(t string) string {
@@ -305,8 +376,17 @@ func triggerOf(t string) string {
 }
 
 // execute 驱动任务执行路径：受理冻结 → 采集 → 转换合成 → 复核提交 → 收尾。
+// BeginRunTx 影响 0 行（并发同键重放的胜方已在执行、幂等重放二次调度或停机
+// 已写入终态）时返回当前运行，不再驱动采集与写入。
 func (r *Runner) execute(ctx context.Context, run storage.RunRow, in domain.RunRequest) (storage.RunRow, error) {
 	if err := r.Store.Tx(ctx, func(tx *sql.Tx) error { return r.Store.BeginRunTx(tx, run.ID, r.now().Unix()) }); err != nil {
+		if errors.Is(err, storage.ErrRunNotQueued) {
+			r.log().Info("运行已被驱动或已终态，跳过执行", "run_id", run.ID, "kind", run.Kind)
+			if updated, readErr := r.Store.RunByID(context.WithoutCancel(ctx), run.TargetID, run.ID); readErr == nil {
+				return updated, nil
+			}
+			return run, nil
+		}
 		return run, fmt.Errorf("jobs: 启动运行: %w", err)
 	}
 	switch run.Kind {
@@ -482,8 +562,9 @@ func digestOf(payload []byte) string {
 }
 
 // modelTarget 从目标行组装写入目标（地址、工作空间、环境与 domain）。
-func (r *Runner) modelTarget(targetID string) (domain.Target, error) {
-	target, err := r.Store.TargetByID(context.Background(), targetID)
+// ctx 来自执行器上下文（HTTP 请求取消不波及），保留取消链与超时语义。
+func (r *Runner) modelTarget(ctx context.Context, targetID string) (domain.Target, error) {
+	target, err := r.Store.TargetByID(ctx, targetID)
 	if err != nil {
 		return domain.Target{}, fmt.Errorf("jobs: 读取目标: %w", err)
 	}

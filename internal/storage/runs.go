@@ -227,13 +227,85 @@ func (s *Store) RunStepList(ctx context.Context, runID string) ([]RunStepRow, er
 	return out, rows.Err()
 }
 
-// BeginRunTx 将运行转入 running 并记录 started_at。
+// ErrRunNotQueued 表示运行已不在 queued（并发下已有胜方启动、幂等重放或停机/
+// 启动恢复已写入终态），调用方必须终止执行，禁止二次驱动采集与写入。
+var ErrRunNotQueued = errors.New("storage: 运行不在 queued 状态")
+
+// BeginRunTx 将运行转入 running 并记录 started_at。影响 0 行（运行已被并发胜方
+// 启动或已写入终态）返回 ErrRunNotQueued，保证同一运行至多被驱动一次。
 func (s *Store) BeginRunTx(tx *sql.Tx, runID string, now int64) error {
-	if _, err := tx.Exec(`UPDATE runs SET status='running', started_at=?
-		WHERE id=? AND status='queued'`, now, runID); err != nil {
+	res, err := tx.Exec(`UPDATE runs SET status='running', started_at=?
+		WHERE id=? AND status='queued'`, now, runID)
+	if err != nil {
 		return fmt.Errorf("storage: 启动运行: %w", err)
 	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrRunNotQueued
+	}
 	return nil
+}
+
+// AbortActiveRuns 把全部孤儿 queued/running 运行写入终态并追加中断步骤，
+// 供进程启动恢复与停机兜底使用；返回被终止的运行 ID 列表。
+// 终态按 DDL 约束与远端副作用取诚实值：sync/model_apply 可能有远端写入
+// （write_state 不可证伪）→ unknown/unknown；collection/trial 全程零远端写
+// → failed/none。返回错误时整个操作回滚。
+func (s *Store) AbortActiveRuns(ctx context.Context, errorCode, stepDetail string, now int64) ([]string, error) {
+	var aborted []string
+	err := s.Tx(ctx, func(tx *sql.Tx) error {
+		ids, err := s.AbortActiveRunsTx(tx, errorCode, stepDetail, now)
+		aborted = ids
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return aborted, nil
+}
+
+// AbortActiveRunsTx 在事务内终止全部孤儿 queued/running 运行。步骤行先于终态
+// 写入（触发器禁止向已结束任务追加执行详情），seq 取该运行现有最大值 +1。
+func (s *Store) AbortActiveRunsTx(tx *sql.Tx, errorCode, stepDetail string, now int64) ([]string, error) {
+	rows, err := tx.Query(`SELECT id FROM runs WHERE status IN ('queued','running')`)
+	if err != nil {
+		return nil, fmt.Errorf("storage: 读取活动任务: %w", err)
+	}
+	ids := []string{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			_ = rows.Close()
+			return nil, fmt.Errorf("storage: 读取活动任务行: %w", err)
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return nil, fmt.Errorf("storage: 迭代活动任务: %w", err)
+	}
+	_ = rows.Close()
+	for _, id := range ids {
+		detail, _ := json.Marshal(map[string]any{"reason": stepDetail})
+		var seq int
+		if err := tx.QueryRow(`SELECT COALESCE(MAX(seq), 0) + 1 FROM run_steps WHERE run_id = ?`, id).Scan(&seq); err != nil {
+			return nil, fmt.Errorf("storage: 读取运行步骤序号: %w", err)
+		}
+		if err := s.InsertRunStepTx(tx, RunStepRow{
+			RunID: id, Seq: seq, Phase: "finish", StartedAt: now,
+			Status: "failed", Detail: string(detail),
+		}); err != nil {
+			return nil, err
+		}
+		// 终态满足全部 CHECK 约束：unknown ⇔ write_state=unknown；非写入种类恒 none。
+		if _, err := tx.Exec(`UPDATE runs SET
+			status = CASE WHEN kind IN ('sync','model_apply') THEN 'unknown' ELSE 'failed' END,
+			write_state = CASE WHEN kind IN ('sync','model_apply') THEN 'unknown' ELSE 'none' END,
+			phase = 'finish', error_code = ?, finished_at = ?
+			WHERE id = ? AND status IN ('queued','running')`, errorCode, now, id); err != nil {
+			return nil, fmt.Errorf("storage: 终止运行 %s: %w", id, err)
+		}
+	}
+	return ids, nil
 }
 
 // UpdateRunProgressTx 推进运行状态：phase/write_state/summary/error_code。

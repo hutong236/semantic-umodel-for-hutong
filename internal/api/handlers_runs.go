@@ -71,6 +71,9 @@ type trialInput struct {
 	Sources []string `json:"sources"`
 }
 
+// syncInput 对齐 SyncInput schema：confirm_workspace 是 required 的工作空间
+// 人工确认。缺失（含空串）或与目标工作空间不一致由 Runner 准入统一拒绝
+// （422 INVALID_SCOPE 并记 failure 审计），处理器不做第二处比对。
 type syncInput struct {
 	Entry            string `json:"entry"`
 	ConfirmWorkspace string `json:"confirm_workspace"`
@@ -101,6 +104,7 @@ func (rt *Router) handleCreateTrial(c *gin.Context) {
 		IdempotencyKey:    key,
 		IdempotencyScope:  idemScope(actor.ID, c, targetID),
 		IdempotencyDigest: requestDigest(c),
+		RequestID:         requestID(c),
 	})
 	if err != nil {
 		rt.auditFailure(c, auditActionTrial, err)
@@ -108,7 +112,7 @@ func (rt *Router) handleCreateTrial(c *gin.Context) {
 		return
 	}
 	c.Set("run_id", run.ID)
-	c.JSON(http.StatusAccepted, acceptedDTO{RunID: run.ID, TargetID: run.TargetID, Status: run.Status})
+	c.JSON(http.StatusAccepted, acceptedDTO{RunID: run.ID, TargetID: run.TargetID, Status: acceptedStatus(run.Status)})
 }
 
 func (rt *Router) handleCreateSync(c *gin.Context) {
@@ -138,6 +142,7 @@ func (rt *Router) handleCreateSync(c *gin.Context) {
 		IdempotencyKey:    key,
 		IdempotencyScope:  idemScope(actor.ID, c, targetID),
 		IdempotencyDigest: requestDigest(c),
+		RequestID:         requestID(c),
 	})
 	if err != nil {
 		rt.auditFailure(c, auditActionSync, err)
@@ -145,7 +150,19 @@ func (rt *Router) handleCreateSync(c *gin.Context) {
 		return
 	}
 	c.Set("run_id", run.ID)
-	c.JSON(http.StatusAccepted, acceptedDTO{RunID: run.ID, TargetID: run.TargetID, Status: run.Status})
+	c.JSON(http.StatusAccepted, acceptedDTO{RunID: run.ID, TargetID: run.TargetID, Status: acceptedStatus(run.Status)})
+}
+
+// acceptedStatus 把受理响应的 status 收敛进 Accepted schema 枚举（queued|running）。
+// 受理即异步：新任务恒为 queued；幂等重放到已终态的运行也只表示「该请求已受理」，
+// 按 run_id 查询真实结果。
+func acceptedStatus(status string) string {
+	switch status {
+	case "queued", "running":
+		return status
+	default:
+		return "queued"
+	}
 }
 
 // ---------------------------------------------------------------- P/runs 与 R/*

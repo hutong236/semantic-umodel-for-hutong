@@ -299,7 +299,8 @@ type Graph struct {
 	Lineage map[string]map[string]LineageEntry
 	// Skipped 记录本轮未输出的边（逐条原因），供 results/issues 呈现。
 	Skipped []SkipReason
-	// Source：合成判定用的来源引用（source/observed_sources 已在实体记录里）。
+	// IsBaselineEligible 标记该图是否满足基线资格：只有全部批次确认成功的
+	// 完整成功图才推进基线（合成层恒为完整图，最终由 T5 按批次回执判定）。
 	IsBaselineEligible bool
 }
 
@@ -456,5 +457,6 @@ type RunRequest struct {
 	IdempotencyScope  string // 用户、方法、规范路径与目标的组合
 	IdempotencyDigest string // 请求体与 If-Match 的摘要；同键不同内容拒绝复用
 	ConfirmWorkspace  string
+	RequestID         string // 访问日志与受理审计的关联 ID；可为空（调度触发）
 	WindowEnd         time.Time
 }

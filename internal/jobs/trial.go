@@ -99,7 +99,7 @@ func (r *Runner) convertAndStore(ctx context.Context, run storage.RunRow, f froz
 		}
 	}
 	// 2. 读模型（试算允许缓存；同步必须在线）。
-	target, err := r.modelTarget(run.TargetID)
+	target, err := r.modelTarget(ctx, run.TargetID)
 	if err != nil {
 		return run, err
 	}
