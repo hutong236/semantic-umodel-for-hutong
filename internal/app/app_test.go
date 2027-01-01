@@ -3,13 +3,16 @@ package app
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/testkit"
 )
 
@@ -93,11 +96,28 @@ func TestRestartSkipsMigrationAndKeepsState(t *testing.T) {
 	if err != nil {
 		t.Fatalf("首次启动: %v", err)
 	}
-	// 直接写一行数据模拟重启前状态。
-	if _, err := first.store.Write().Exec(`INSERT INTO users
-		(id, login, password_hash, role, enabled, version, created_at, updated_at)
-		VALUES ('u1','admin','hash','admin',1,1,1,1)`); err != nil {
-		t.Fatalf("写入数据: %v", err)
+	// 直接写用户、目标与会话，模拟重启前的持久化状态。
+	now := time.Now().Unix()
+	err = first.store.Tx(context.Background(), func(tx *sql.Tx) error {
+		if err := first.store.CreateUserTx(tx, storage.User{
+			ID: "u1", Login: "admin", Role: "admin", Enabled: true, Version: 1,
+			CreatedAt: now, UpdatedAt: now,
+		}, "hash"); err != nil {
+			return err
+		}
+		if err := first.store.CreateTargetTx(tx, storage.Target{
+			ID: "t1", Endpoint: "http://umodel.test", Workspace: "ymall-test", Environment: "prod",
+			Domain: "aiops", Revision: 1, ExecutionRevision: 1, CreatedAt: now,
+		}, []byte(`{"domain":"aiops"}`), []byte(`{"enabled":false}`), "u1", now); err != nil {
+			return err
+		}
+		return first.store.CreateSessionTx(tx, storage.SessionRow{
+			TokenHash: "tok-hash", UserID: "u1", CSRFHash: "csrf-hash",
+			ExpiresAt: now + 3600, CreatedAt: now,
+		})
+	})
+	if err != nil {
+		t.Fatalf("写入持久化状态: %v", err)
 	}
 	first.Close()
 
@@ -106,11 +126,23 @@ func TestRestartSkipsMigrationAndKeepsState(t *testing.T) {
 		t.Fatalf("重启失败: %v", err)
 	}
 	defer func() { second.Close() }()
-	var logins int
+	var logins, targets, sessions int
 	if err := second.store.Read().QueryRow("SELECT count(*) FROM users").Scan(&logins); err != nil {
 		t.Fatalf("读取 users: %v", err)
 	}
-	testkit.Expect(t, logins, 1)
+	if err := second.store.Read().QueryRow("SELECT count(*) FROM targets").Scan(&targets); err != nil {
+		t.Fatalf("读取 targets: %v", err)
+	}
+	if err := second.store.Read().QueryRow("SELECT count(*) FROM sessions").Scan(&sessions); err != nil {
+		t.Fatalf("读取 sessions: %v", err)
+	}
+	testkit.Expect(t, []int{logins, targets, sessions}, []int{1, 1, 1})
+	// 目标修订与配置版本保留。
+	target, err := second.store.TargetByID(context.Background(), "t1")
+	if err != nil {
+		t.Fatalf("读取目标: %v", err)
+	}
+	testkit.Expect(t, target.Revision, 1)
 }
 
 func TestStaticHandlerWhenDistExists(t *testing.T) {

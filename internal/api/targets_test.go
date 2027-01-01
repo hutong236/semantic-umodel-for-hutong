@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/audit"
@@ -118,6 +119,35 @@ func TestTargetAuthorizationAndRevision(t *testing.T) {
 		scheduleDTO{Enabled: true, SyncIntervalSeconds: 300, SyncRetryCount: 0, SyncRetryDelaySeconds: 60})
 	testkit.Expect(t, scheduleOn.Code, 409)
 	testkit.Expect(t, scheduleOn.str("code"), "TARGET_INACTIVE")
+
+	// 非活动目标插入 queued/running 任务被 run_target 触发器拒绝。
+	queuedContext, _ := json.Marshal(map[string]any{"workspace": "ymall-test", "environment": "prod"})
+	err = h.store.Tx(ctx, func(tx *sql.Tx) error {
+		return h.store.InsertFinishedRunTx(tx, "run-queued", targetA, "collection", "u-admin", targetAfter.Revision, queuedContext, h.now.Unix())
+	})
+	if err != nil {
+		t.Fatalf("已结束运行插入（对照，应成功）: %v", err)
+	}
+	_, err = h.store.Write().Exec(`INSERT INTO runs
+		(id, target_id, kind, trigger_type, actor_id, revision, execution_revision, context, status, phase,
+		 write_state, summary, created_at)
+		VALUES ('run-active', ?, 'collection', 'manual', NULL, ?, ?, ?, 'queued', 'queued', 'none', '{}', ?)`,
+		targetA, targetAfter.Revision, targetAfter.Revision, string(queuedContext), h.now.Unix())
+	if err == nil {
+		t.Fatalf("非活动目标插入 queued 任务应被 run_target 触发器拒绝")
+	}
+	if !strings.Contains(err.Error(), "inactive or stale target") {
+		t.Fatalf("触发器错误信息不符: %v", err)
+	}
+	// 活动目标上修订不符的 queued 任务同样被拒（冻结修订）。
+	_, err = h.store.Write().Exec(`INSERT INTO runs
+		(id, target_id, kind, trigger_type, actor_id, revision, execution_revision, context, status, phase,
+		 write_state, summary, created_at)
+		VALUES ('run-stale', ?, 'collection', 'manual', NULL, 1, 1, ?, 'queued', 'queued', 'none', '{}', ?)`,
+		targetB, string(queuedContext), h.now.Unix())
+	if err == nil {
+		t.Fatalf("修订不符的 queued 任务应被 run_target 触发器拒绝")
+	}
 }
 
 // TestTargetRegistration 覆盖登记校验与三元组唯一。
