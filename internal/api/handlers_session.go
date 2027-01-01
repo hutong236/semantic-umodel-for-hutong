@@ -42,7 +42,8 @@ func (rt *Router) handleLogin(c *gin.Context) {
 			_ = errors.As(err, &retry)
 			details := map[string]any{}
 			if retry != nil {
-				details["retry_after_seconds"] = int(retry.RetryAfter.Seconds())
+				// 下限取 1：不足 1 秒的等待窗口也给出非零建议值，客户端不会把 0 当作「未限速」。
+				details["retry_after_seconds"] = max(1, int(retry.RetryAfter.Seconds()))
 			}
 			_ = rt.deps.Audit.Record(c.Request.Context(), audit.Entry{
 				RequestID: requestID(c),

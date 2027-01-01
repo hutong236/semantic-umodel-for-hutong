@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -183,10 +184,19 @@ func TestStaticHandlerWhenDistExists(t *testing.T) {
 	rec = httptest.NewRecorder()
 	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/assets/app.js", nil))
 	testkit.Expect(t, rec.Code, http.StatusOK)
-	// API 未知路径仍返回 404 JSON。
+	// API 未知路径返回 404 错误信封 JSON（非纯文本）。
 	rec = httptest.NewRecorder()
 	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/api/v1/definitely-missing", nil))
 	testkit.Expect(t, rec.Code, http.StatusNotFound)
+	var envelope struct {
+		Code      string `json:"code"`
+		RequestID string `json:"request_id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &envelope); err != nil {
+		t.Fatalf("未知路径应返回 JSON 信封: %v (%s)", err, rec.Body.String())
+	}
+	testkit.Expect(t, envelope.Code, "NOT_FOUND")
+	testkit.Expect(t, envelope.RequestID != "", true)
 }
 
 func TestStaticHandlerMissingDistDoesNotFail(t *testing.T) {

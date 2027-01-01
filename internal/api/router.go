@@ -56,6 +56,14 @@ func NewRouter(deps Dependencies) http.Handler {
 		writeError(c, apiErrf(http.StatusInternalServerError, "INTERNAL", "服务器内部错误", nil))
 	}))
 	r.Use(requestIDMiddleware())
+	// 未知路径统一输出错误信封（gin 默认输出纯文本 404）。HandleMethodNotAllowed
+	// 保持默认关闭，方法不匹配同样落入 NoRoute 返回 404 NOT_FOUND；NoMethod
+	// 处理器兜底，未来若开启方法级判定仍输出结构化信封。
+	notFoundEnvelope := func(c *gin.Context) {
+		writeError(c, apiErrf(http.StatusNotFound, "NOT_FOUND", "请求的资源不存在", nil))
+	}
+	r.NoRoute(notFoundEnvelope)
+	r.NoMethod(notFoundEnvelope)
 
 	v1 := r.Group("/api/v1")
 	// 登录不校验会话。
