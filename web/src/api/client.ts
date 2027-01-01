@@ -26,6 +26,8 @@ export interface RequestOptions {
   body?: unknown
   ifMatch?: string
   query?: Record<string, string | number | undefined>
+  /** 附加请求头（If-Model-Match、If-Snapshot-Match、Idempotency-Key 等）。 */
+  headers?: Record<string, string>
 }
 
 type UnauthorizedHandler = () => void
@@ -62,7 +64,7 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
   return encoded ? `${url}?${encoded}` : url
 }
 
-function buildHeaders(method: string, ifMatch?: string): Record<string, string> {
+function buildHeaders(method: string, ifMatch?: string, extra?: Record<string, string>): Record<string, string> {
   const headers: Record<string, string> = {}
   if (method !== 'GET' && method !== 'HEAD') {
     headers['Content-Type'] = 'application/json'
@@ -70,6 +72,11 @@ function buildHeaders(method: string, ifMatch?: string): Record<string, string> 
     if (csrfToken) headers['X-CSRF-Token'] = csrfToken
   }
   if (ifMatch) headers['If-Match'] = ifMatch
+  if (extra) {
+    for (const [key, value] of Object.entries(extra)) {
+      if (value !== undefined && value !== '') headers[key] = value
+    }
+  }
   return headers
 }
 
@@ -78,7 +85,7 @@ export async function request<T>(method: string, path: string, options: RequestO
   const url = buildUrl(path, options.query)
   const response = await fetch(url, {
     method,
-    headers: buildHeaders(method, options.ifMatch),
+    headers: buildHeaders(method, options.ifMatch, options.headers),
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     credentials: 'same-origin',
   })
@@ -144,8 +151,10 @@ function asEnvelope(payload: unknown): ErrorEnvelope {
 export const client = {
   get: <T>(path: string, query?: RequestOptions['query']) => request<T>('GET', path, { query }),
   getWithETag,
-  post: <T>(path: string, body?: unknown, ifMatch?: string) => request<T>('POST', path, { body, ifMatch }),
-  put: <T>(path: string, body: unknown, ifMatch?: string) => request<T>('PUT', path, { body, ifMatch }),
+  post: <T>(path: string, body?: unknown, ifMatch?: string, headers?: Record<string, string>) =>
+    request<T>('POST', path, { body, ifMatch, headers }),
+  put: <T>(path: string, body: unknown, ifMatch?: string, headers?: Record<string, string>) =>
+    request<T>('PUT', path, { body, ifMatch, headers }),
   patch: <T>(path: string, body: unknown, ifMatch?: string) => request<T>('PATCH', path, { body, ifMatch }),
   delete: <T>(path: string, ifMatch?: string) => request<T>('DELETE', path, { ifMatch }),
   setCsrfToken,

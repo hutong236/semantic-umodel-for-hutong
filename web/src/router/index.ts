@@ -9,6 +9,28 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/Settings.vue'),
     meta: { requiresAuth: true },
   },
+  {
+    // CMDB 来源四页共享布局（架构 §2.2：SourceLayout + StageNav）。
+    path: '/sources/cmdb',
+    component: () => import('@/components/SourceLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      { path: 'discover', name: 'cmdb-discover', component: () => import('@/views/DiscoverView.vue') },
+      { path: 'collect', name: 'cmdb-collect', component: () => import('@/views/CollectView.vue') },
+      { path: 'mapping', name: 'cmdb-mapping', component: () => import('@/views/MappingView.vue') },
+      { path: 'input', name: 'cmdb-input', component: () => import('@/views/InputView.vue') },
+    ],
+  },
+  {
+    // 同步公共页（五子系统共用）：列表与运行详情。
+    path: '/sync',
+    component: () => import('@/components/SourceLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      { path: '', name: 'sync-list', component: () => import('@/views/SyncListView.vue') },
+      { path: ':runId', name: 'sync-detail', component: () => import('@/views/RunDetailView.vue') },
+    ],
+  },
   { path: '/', redirect: '/settings/workspace' },
   { path: '/:pathMatch(.*)*', redirect: '/settings/workspace' },
 ]
