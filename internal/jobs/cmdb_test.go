@@ -3,6 +3,7 @@ package jobs
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -10,6 +11,22 @@ import (
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/testkit"
 )
+
+// relationsDropWriter 模拟关系批 sending 后断连：请求已发出（服务端可能已生效）
+// 但客户端收不到回执——Submit 返回错误，回执状态按协议只能判 unknown。
+type relationsDropWriter struct{ inner domain.Writer }
+
+func (w *relationsDropWriter) Check(ctx context.Context, target domain.Target, use domain.ModelUse) error {
+	return w.inner.Check(ctx, target, use)
+}
+
+func (w *relationsDropWriter) Submit(ctx context.Context, target domain.Target, batch domain.Batch) (domain.Receipt, error) {
+	receipt, err := w.inner.Submit(ctx, target, batch)
+	if batch.Kind == domain.BatchRelation {
+		return domain.Receipt{}, fmt.Errorf("模拟 sending 后断连")
+	}
+	return receipt, err
+}
 
 // submit 简化提交：固定 digest。
 func (e *env) submit(req domain.RunRequest) (storage.RunRow, error) {
@@ -261,6 +278,47 @@ func TestCMDBTrialStale(t *testing.T) {
 	}
 	if _, err := e.syncFromTrial(trial3.ID); err == nil || !strings.Contains(err.Error(), "TRIAL_STALE") {
 		t.Fatalf("模型不兼容确认应 TRIAL_STALE: %v", err)
+	}
+}
+
+// TestCMDBRelationsBatchUnknown：关系批 sending 后断连——run 终态 unknown、
+// 批次落 unknown、不自动重发、基线不动（Tester 黑盒实证的固化为单测）。
+func TestCMDBRelationsBatchUnknown(t *testing.T) {
+	e := newEnv(t)
+	e.collect()
+	e.runner.Writer = &relationsDropWriter{inner: e.runner.Writer}
+
+	syncRun, err := e.syncManual()
+	if err != nil {
+		t.Fatalf("提交同步: %v", err)
+	}
+	testkit.Expect(t, syncRun.Status, "unknown")
+	testkit.Expect(t, syncRun.WriteState, "unknown")
+	testkit.Expect(t, syncRun.ErrorCode, "WRITE_UNKNOWN")
+
+	// 批次状态：实体批已确认，关系批 unknown（failed_seq 指向关系批）。
+	batches, err := e.store.WriteBatchList(context.Background(), syncRun.ID)
+	if err != nil {
+		t.Fatalf("读取批次: %v", err)
+	}
+	testkit.Expect(t, len(batches), 2)
+	testkit.Expect(t, batches[0].State, "accepted")
+	testkit.Expect(t, batches[1].State, "unknown")
+	summary := parseSummary(t, syncRun.Summary)
+	testkit.Expect(t, int(toFloat(summary["failed_seq"])), 2)
+
+	// 不自动重发：relations:write 恰好发出一次。
+	relWrites := 0
+	for _, r := range e.umodel.Requests() {
+		if strings.HasSuffix(r.Path, "relations:write") {
+			relWrites++
+		}
+	}
+	testkit.Expect(t, relWrites, 1)
+
+	// 基线不动：unknown 轮不推进基线。
+	if _, err := e.store.Baseline(context.Background(), e.targetID); err == nil {
+		t.Fatal("unknown 轮不应推进基线")
 	}
 }
 
