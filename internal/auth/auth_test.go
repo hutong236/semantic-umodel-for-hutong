@@ -79,12 +79,12 @@ func TestLoginIssuesSessionAndStoresOnlyHash(t *testing.T) {
 	testkit.Expect(t, tokenInDB, 0)
 
 	// Authenticate 用同一 token 通过，并回带 CSRF 摘要。
-	user, csrfHash, err := sessions.Authenticate(context.Background(), result.Token, nowForTest())
+	authCtx, err := sessions.Authenticate(context.Background(), result.Token, nowForTest())
 	if err != nil {
 		t.Fatalf("会话校验: %v", err)
 	}
-	testkit.Expect(t, user.ID, admin.ID)
-	testkit.Expect(t, csrfHash, hex.EncodeToString(sha256Sum(result.CSRFToken)))
+	testkit.Expect(t, authCtx.User.ID, admin.ID)
+	testkit.Expect(t, authCtx.CSRFHash, hex.EncodeToString(sha256Sum(result.CSRFToken)))
 }
 
 func sha256Sum(s string) []byte {
@@ -136,7 +136,7 @@ func TestChangePasswordRevokesSessions(t *testing.T) {
 		t.Fatalf("改密: %v", err)
 	}
 	// 旧会话失效。
-	if _, _, err := sessions.Authenticate(ctx, result.Token, nowForTest()); !errors.Is(err, ErrUnauthenticated) {
+	if _, err := sessions.Authenticate(ctx, result.Token, nowForTest()); !errors.Is(err, ErrUnauthenticated) {
 		t.Fatalf("改密后旧会话应失效: %v", err)
 	}
 	// 新口令可登录，旧口令不可。
@@ -162,7 +162,7 @@ func TestDisableUserRevokesSessions(t *testing.T) {
 	if err != nil {
 		t.Fatalf("禁用: %v", err)
 	}
-	if _, _, err := sessions.Authenticate(ctx, result.Token, nowForTest()); !errors.Is(err, ErrUnauthenticated) {
+	if _, err := sessions.Authenticate(ctx, result.Token, nowForTest()); !errors.Is(err, ErrUnauthenticated) {
 		t.Fatalf("禁用后旧会话应失效: %v", err)
 	}
 }
@@ -181,7 +181,7 @@ func TestAuthenticateRejectsExpiredSession(t *testing.T) {
 	); err != nil {
 		t.Fatalf("构造过期会话: %v", err)
 	}
-	if _, _, err := sessions.Authenticate(ctx, result.Token, nowForTest()); !errors.Is(err, ErrUnauthenticated) {
+	if _, err := sessions.Authenticate(ctx, result.Token, nowForTest()); !errors.Is(err, ErrUnauthenticated) {
 		t.Fatalf("过期会话应被拒绝: %v", err)
 	}
 }
@@ -196,7 +196,7 @@ func TestLogoutDeletesSession(t *testing.T) {
 	if err := sessions.Logout(ctx, result.Token); err != nil {
 		t.Fatalf("登出: %v", err)
 	}
-	if _, _, err := sessions.Authenticate(ctx, result.Token, nowForTest()); !errors.Is(err, ErrUnauthenticated) {
+	if _, err := sessions.Authenticate(ctx, result.Token, nowForTest()); !errors.Is(err, ErrUnauthenticated) {
 		t.Fatalf("登出后会话应失效: %v", err)
 	}
 }

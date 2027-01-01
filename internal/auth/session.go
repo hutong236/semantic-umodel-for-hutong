@@ -2,8 +2,10 @@ package auth
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -53,6 +55,9 @@ func NewSessions(store *storage.Store, hasher PasswordHasher, ttl time.Duration,
 	return &Sessions{store: store, hasher: hasher, ttl: ttl, limiter: limiter}
 }
 
+// Hasher 暴露口令哈希器（账号管理服务复用同一套参数）。
+func (s *Sessions) Hasher() PasswordHasher { return s.hasher }
+
 // Login 校验登录名与口令；成功后在同一事务内清理过期会话并写入新会话行。
 // 失败路径统一返回 ErrInvalidCredentials，不区分账号不存在与口令错误。
 func (s *Sessions) Login(ctx context.Context, login, password string, now time.Time, ip string) (LoginResult, error) {
@@ -80,12 +85,11 @@ func (s *Sessions) Login(ctx context.Context, login, password string, now time.T
 	if err != nil {
 		return LoginResult{}, err
 	}
-	csrf, err := randomToken()
-	if err != nil {
-		return LoginResult{}, err
-	}
+	tokenHash := hashToken(token)
+	// CSRF 令牌由会话令牌推导（HMAC），服务端只存其 SHA-256 摘要；GET /session 可重推导。
+	csrf := csrfTokenFor(token, tokenHash)
 	row := storage.SessionRow{
-		TokenHash: hashToken(token),
+		TokenHash: tokenHash,
 		UserID:    user.ID,
 		CSRFHash:  hashToken(csrf),
 		ExpiresAt: now.Add(s.ttl).Unix(),
@@ -112,20 +116,28 @@ func (s *Sessions) recordFailure(key string, now time.Time) {
 	}
 }
 
+// AuthContext 是通过会话校验后的请求上下文；Token 原文只存在于内存。
+type AuthContext struct {
+	User      storage.User
+	CSRFHash  string
+	ExpiresAt time.Time
+	Token     string
+}
+
 // Authenticate 按 token 摘要取会话；过期、缺失或账号不可用统一 ErrUnauthenticated。
 // 返回 csrf 摘要供变更请求比对（CSRF 原文由客户端携带，服务端只比对摘要）。
-func (s *Sessions) Authenticate(ctx context.Context, token string, now time.Time) (storage.User, string, error) {
+func (s *Sessions) Authenticate(ctx context.Context, token string, now time.Time) (*AuthContext, error) {
 	if token == "" {
-		return storage.User{}, "", ErrUnauthenticated
+		return nil, ErrUnauthenticated
 	}
 	row, user, err := s.store.SessionWithUser(ctx, hashToken(token))
 	if err != nil {
-		return storage.User{}, "", ErrUnauthenticated
+		return nil, ErrUnauthenticated
 	}
 	if row.ExpiresAt <= now.Unix() || !user.Enabled {
-		return storage.User{}, "", ErrUnauthenticated
+		return nil, ErrUnauthenticated
 	}
-	return user, row.CSRFHash, nil
+	return &AuthContext{User: user, CSRFHash: row.CSRFHash, ExpiresAt: time.Unix(row.ExpiresAt, 0).UTC(), Token: token}, nil
 }
 
 // Logout 按 token 摘要删除会话行；幂等。
@@ -157,6 +169,21 @@ func (s *Sessions) ChangePassword(ctx context.Context, userID, currentPassword, 
 func hashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])
+}
+
+// CSRFToken 由会话令牌重新推导 CSRF 令牌（csrf = HMAC-SHA256(key=token_hash, msg=token)），
+// 供 GET /session 返回；明文不落库。
+func (s *Sessions) CSRFToken(token string) string {
+	if token == "" {
+		return ""
+	}
+	return csrfTokenFor(token, hashToken(token))
+}
+
+func csrfTokenFor(token, tokenHash string) string {
+	mac := hmac.New(sha256.New, []byte(tokenHash))
+	_, _ = mac.Write([]byte(token))
+	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
 }
 
 func limiterKey(login, ip string) string {

@@ -177,18 +177,28 @@ func (s *Store) Path() string { return s.path }
 
 // Tx 在写池上开启 IMMEDIATE 事务并执行 fn；fn 返回错误则回滚，否则提交。
 func (s *Store) Tx(ctx context.Context, fn func(tx *sql.Tx) error) error {
+	_, err := TxResult(ctx, s, func(tx *sql.Tx) (struct{}, error) {
+		return struct{}{}, fn(tx)
+	})
+	return err
+}
+
+// TxResult 是带返回值的事务包装；fn 返回错误则回滚并透传错误，否则提交。
+func TxResult[T any](ctx context.Context, s *Store, fn func(tx *sql.Tx) (T, error)) (T, error) {
+	var zero T
 	tx, err := s.write.BeginTx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("storage: 开启事务: %w", err)
+		return zero, fmt.Errorf("storage: 开启事务: %w", err)
 	}
-	if err := fn(tx); err != nil {
+	result, err := fn(tx)
+	if err != nil {
 		_ = tx.Rollback()
-		return err
+		return zero, err
 	}
 	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("storage: 提交事务: %w", err)
+		return zero, fmt.Errorf("storage: 提交事务: %w", err)
 	}
-	return nil
+	return result, nil
 }
 
 // Health 检查迁移版本、双连接池可用性；不触发任何远端请求（/readyz 数据库部分使用）。
