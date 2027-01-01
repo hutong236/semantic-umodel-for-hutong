@@ -12,7 +12,10 @@ concurrency:
 
 jobs:
   verify:
-    name: verify
+    # The check run name must equal the branch-protection required check
+    # context ("Hulane PR Checks / verify"): GitHub matches required checks
+    # by the Actions job's check-run name, not by workflow/job composite.
+    name: Hulane PR Checks / verify
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
