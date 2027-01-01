@@ -179,6 +179,8 @@ func TestAccessLogRecordsRequestIDAndRunID(t *testing.T) {
 		Runner: runner,
 		Logger: slog.New(slog.NewJSONHandler(&buf, nil)),
 	})
+	// 受理后异步执行：测试结束前停掉执行器，保证无残留 goroutine 访问存储与模拟服务。
+	m.t.Cleanup(runner.Shutdown)
 
 	runID := m.collect()
 

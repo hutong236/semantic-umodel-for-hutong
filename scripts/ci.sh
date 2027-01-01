@@ -23,3 +23,6 @@ export OPENAPI_VALIDATOR_REQUIRED=1
 
 make contract
 go test ./...
+
+# M2b：前端检查进 CI（npm install + OpenAPI 类型生成 + typecheck + vitest + build；Playwright e2e 只在本地跑）。
+make web-check

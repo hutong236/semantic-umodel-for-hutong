@@ -174,6 +174,37 @@ func TestM2SyncRequiresConfirmWorkspace(t *testing.T) {
 	testkit.Expect(t, final.str("write_state"), "complete")
 }
 
+// TestM2SyncCollectFailureStopsRound：sync 级采集 503（REQ-4 补显式断言）——
+// 正式运行在采集阶段整轮停止：status=failed、write_state=none、零转换与零写入。
+func TestM2SyncCollectFailureStopsRound(t *testing.T) {
+	m := newM2(t)
+	m.collect() // 先成功一次，保证准入（最近采集成功）与旧快照在场。
+
+	m.cmdb.SetPage500(true)
+	op := m.loginRole("operator", "operator-pw")
+	syncResp := m.request("POST", "/api/v1/targets/"+m.target+"/sync-runs", op.token, op.csrf, m.etag,
+		map[string]any{"entry": "manual", "confirm_workspace": "ymall-test"}, "sync-collect-503-1")
+	testkit.Expect(t, syncResp.Code, http.StatusAccepted)
+
+	final := m.waitRunTerminal(syncResp.str("run_id"))
+	testkit.Expect(t, final.str("status"), "failed")
+	testkit.Expect(t, final.str("write_state"), "none")
+	testkit.Expect(t, final.str("error_code"), "SOURCE_FAILED")
+
+	// 整轮停止：没有模型复核、实体/关系写请求（只有首轮成功采集留下的写请求为零）。
+	for _, r := range m.umodel.Requests() {
+		if strings.HasSuffix(r.Path, ":write") || strings.HasSuffix(r.Path, "/elements") {
+			t.Fatalf("采集失败后不应有任何远端写入: %s", r.Path)
+		}
+	}
+	// 旧快照保留（T2 失败回滚）：current 快照仍是首轮采集的 generation 1。
+	snap, err := m.store.CurrentSnapshot(t.Context(), m.target, "cmdb")
+	if err != nil {
+		t.Fatalf("读取快照: %v", err)
+	}
+	testkit.Expect(t, snap.Generation, int64(1))
+}
+
 // TestM2ConcurrentSameKeySingleDrive：并发同键双提交——双方响应均为受理且
 // 指向同一运行，恰一个 runs 行、恰一次采集驱动（Major-4）。
 func TestM2ConcurrentSameKeySingleDrive(t *testing.T) {

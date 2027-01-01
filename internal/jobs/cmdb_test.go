@@ -595,6 +595,86 @@ func TestCMDBCollectionFailureKeepsOldSnapshot(t *testing.T) {
 	testkit.Expect(t, cur.ID, old.ID) // T2 失败回滚保留旧 current
 }
 
+// TestCMDBBatchRejectedPartial：writer 明确拒绝 → sync 级 partial（REQ-4 补显式断言）。
+// write_state=partial、第 11… 批停发（relations 批保持 planned）、基线不推进。
+func TestCMDBBatchRejectedPartial(t *testing.T) {
+	e := newEnv(t)
+	e.collect()
+	// 应用实体（设备 54）的 display_name 在远端明确拒绝：accepted!=批大小 → ReceiptRejected。
+	e.umodel.SetFailRecord("display_name", "电子商城")
+
+	syncRun, err := e.syncManual()
+	if err != nil {
+		t.Fatalf("提交同步: %v", err)
+	}
+	testkit.Expect(t, syncRun.Status, "partial")
+	testkit.Expect(t, syncRun.WriteState, "partial")
+	testkit.Expect(t, syncRun.ErrorCode, "BATCH_REJECTED")
+
+	// 批次：实体批 rejected（远端确认 6 条），关系批停发保持 planned。
+	batches, err := e.store.WriteBatchList(context.Background(), syncRun.ID)
+	if err != nil {
+		t.Fatalf("读取批次: %v", err)
+	}
+	testkit.Expect(t, len(batches), 2)
+	testkit.Expect(t, batches[0].State, "rejected")
+	testkit.Expect(t, batches[0].Confirmed, 6)
+	testkit.Expect(t, batches[0].ErrorCode, "BATCH_REJECTED")
+	testkit.Expect(t, batches[1].State, "planned")
+	testkit.Expect(t, batches[1].Confirmed, 0)
+
+	// 停发：relations:write 一次都没有发出。
+	relWrites := 0
+	for _, r := range e.umodel.Requests() {
+		if strings.HasSuffix(r.Path, "relations:write") {
+			relWrites++
+		}
+	}
+	testkit.Expect(t, relWrites, 0)
+
+	// 基线不推进。
+	if _, err := e.store.Baseline(context.Background(), e.targetID); err == nil {
+		t.Fatal("partial 轮不应推进基线")
+	}
+}
+
+// TestCMDBTrialSourceNotEnabled：未启用来源的单源试算分支（REQ-4 补显式断言）——
+// 试算照常读现有快照完成（succeeded、write_state=none、零远端写），但
+// eligible=false、stale_reasons=[sources_not_enabled]，确认入口被 409 拒绝。
+func TestCMDBTrialSourceNotEnabled(t *testing.T) {
+	e := newEnv(t)
+	e.collect()
+
+	// 启用来源清空（settings 新修订），试算来源仍是 cmdb。
+	if err := e.store.Tx(context.Background(), func(tx *sql.Tx) error {
+		_, err := e.store.AdvanceRevisionTx(tx, e.targetID, 1, false)
+		return err
+	}); err != nil {
+		t.Fatalf("推进修订: %v", err)
+	}
+	e.putConfig("settings", "", "", map[string]any{
+		"domain": "aiops", "formal": false, "batch_size": 100,
+		"history_retention_days": 90, "enabled_sources": []string{},
+		"umodel_auth": "none", "umodel_timeout_seconds": 5, "umodel_retries": 0,
+	}, 2)
+
+	trial := e.trial("cmdb")
+	testkit.Expect(t, trial.Status, "succeeded")
+	testkit.Expect(t, trial.WriteState, "none")
+	summary := parseSummary(t, trial.Summary)
+	testkit.Expect(t, summary["eligible"], false)
+	reasons, _ := summary["stale_reasons"].([]any)
+	if len(reasons) != 1 || reasons[0] != "sources_not_enabled" {
+		t.Fatalf("stale_reasons 应为 [sources_not_enabled]: %v", summary)
+	}
+	testkit.Expect(t, e.remoteWrites(), 0)
+
+	// 确认入口：资格不满足 → 409 TRIAL_STALE。
+	if _, err := e.syncFromTrial(trial.ID); err == nil || !strings.Contains(err.Error(), "TRIAL_STALE") {
+		t.Fatalf("未启用来源的试算不可确认: %v", err)
+	}
+}
+
 func skippedOf(issues []domain.Issue) int {
 	n := 0
 	for _, i := range issues {

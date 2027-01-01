@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"sync"
@@ -325,12 +326,20 @@ func (r *Runner) Submit(ctx context.Context, in domain.RunRequest) (storage.RunR
 		return accepted, nil
 	}
 	// T1 已提交：异步执行。使用独立上下文，HTTP 请求取消不波及任务执行。
+	// 执行器 panic 只影响本任务：recover 落日志并由停机兜底标记，不得带崩进程；
+	// execute 错误（终态写入失败等存储故障）落一行 Warn 便于对账。
 	execCtx := context.WithoutCancel(ctx)
-	r.inFlight.Add(1)
-	go func() {
-		defer r.inFlight.Done()
-		r.execute(execCtx, accepted, in)
-	}()
+	r.inFlight.Go(func() {
+		defer func() {
+			if rec := recover(); rec != nil {
+				r.log().Warn("任务执行器 panic 已捕获", "run_id", accepted.ID, "kind", accepted.Kind,
+					"panic", fmt.Sprint(rec), "stack", string(debug.Stack()))
+			}
+		}()
+		if _, err := r.execute(execCtx, accepted, in); err != nil {
+			r.log().Warn("任务执行返回错误", "run_id", accepted.ID, "kind", accepted.Kind, "err", err)
+		}
+	})
 	return accepted, nil
 }
 
