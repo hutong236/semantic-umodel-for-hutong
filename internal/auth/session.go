@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
@@ -58,6 +59,17 @@ func NewSessions(store *storage.Store, hasher PasswordHasher, ttl time.Duration,
 // Hasher 暴露口令哈希器（账号管理服务复用同一套参数）。
 func (s *Sessions) Hasher() PasswordHasher { return s.hasher }
 
+// dummyHash 进程内惰性预生成一次固定随机口令的 argon2id 哈希：未知账号登录
+// 路径用它执行一次完整 Verify，与存在账号路径（同样一次 argon2id 校验）对齐
+// 耗时，杜绝按响应时间枚举登录名。生成失败属于进程级故障（crypto/rand 不可用）。
+var dummyHash = sync.OnceValue(func() string {
+	password, err := randomToken()
+	if err != nil {
+		panic("auth: 生成计时对齐口令: " + err.Error())
+	}
+	return PasswordHasher{}.Hash(password)
+})
+
 // Login 校验登录名与口令；成功后在同一事务内清理过期会话并写入新会话行。
 // 失败路径统一返回 ErrInvalidCredentials，不区分账号不存在与口令错误。
 func (s *Sessions) Login(ctx context.Context, login, password string, now time.Time, ip string) (LoginResult, error) {
@@ -72,6 +84,8 @@ func (s *Sessions) Login(ctx context.Context, login, password string, now time.T
 	if err != nil {
 		if errors.Is(err, storage.ErrNotFound) {
 			s.recordFailure(key, now)
+			// 未知账号同样执行一次完整 argon2id 校验，抹平与存在账号路径的时序差异。
+			_ = PasswordHasher{}.Verify(dummyHash(), password)
 			return LoginResult{}, ErrInvalidCredentials
 		}
 		return LoginResult{}, err

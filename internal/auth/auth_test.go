@@ -104,6 +104,38 @@ func TestLoginErrorsAreUniform(t *testing.T) {
 	testkit.Expect(t, errors.Is(errNoUser, ErrInvalidCredentials), true)
 }
 
+// TestUnknownAccountTimingMatchesWrongPassword 断言未知账号路径同样执行了
+// 一次完整 argon2id 校验（dummy 哈希）：耗时与错误口令路径同量级。
+// 只做宽松断言（量级与倍数），避免脆弱的精确计时。
+func TestUnknownAccountTimingMatchesWrongPassword(t *testing.T) {
+	sessions, _, _ := newAuthForTest(t)
+	ctx := context.Background()
+	// 预热：首次未知账号登录触发 dummy 哈希惰性生成，不计入对比。
+	if _, err := sessions.Login(ctx, "warmup", "nope", nowForTest(), "10.0.0.9"); !errors.Is(err, ErrInvalidCredentials) {
+		t.Fatalf("预热登录: %v", err)
+	}
+	wrongStart := time.Now()
+	if _, err := sessions.Login(ctx, "admin", "nope", nowForTest(), "10.0.0.1"); !errors.Is(err, ErrInvalidCredentials) {
+		t.Fatalf("错误口令登录: %v", err)
+	}
+	wrongElapsed := time.Since(wrongStart)
+	unknownStart := time.Now()
+	if _, err := sessions.Login(ctx, "ghost", "nope", nowForTest(), "10.0.0.2"); !errors.Is(err, ErrInvalidCredentials) {
+		t.Fatalf("未知账号登录: %v", err)
+	}
+	unknownElapsed := time.Since(unknownStart)
+	// 两条路径都应包含一次 64MiB/3 轮 argon2id 校验（远大于 10ms）：
+	// 未知账号路径若跳过校验会落在微秒量级，此处直接暴露。
+	if wrongElapsed < 10*time.Millisecond || unknownElapsed < 10*time.Millisecond {
+		t.Fatalf("两条路径都应执行 argon2id 校验: wrong=%v unknown=%v", wrongElapsed, unknownElapsed)
+	}
+	ratio := float64(unknownElapsed) / float64(wrongElapsed)
+	if ratio > 4 || ratio < 0.25 {
+		t.Fatalf("未知账号与错误口令路径耗时应同量级: wrong=%v unknown=%v ratio=%.2f",
+			wrongElapsed, unknownElapsed, ratio)
+	}
+}
+
 func TestLoginCleansExpiredSessions(t *testing.T) {
 	sessions, store, admin := newAuthForTest(t)
 	ctx := context.Background()
