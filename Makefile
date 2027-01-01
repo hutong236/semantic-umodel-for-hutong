@@ -3,13 +3,14 @@
 #   make fixtures  从离线原型重新导出 testdata/ 三层夹具
 #   make test      Go 测试
 #   make openapi   只做 OpenAPI 结构校验
+#   make web-check 前端检查：npm install、OpenAPI 类型生成+typecheck、vitest、vite build
 PYTHON ?= python3
 NODE ?= node
 SQLITE3 ?= sqlite3
 CHECKS := docs/development/checks
 OPENAPI := docs/development/openapi.yaml
 
-.PHONY: contract fixtures test openapi
+.PHONY: contract fixtures test openapi web-check
 
 contract:
 	@echo "== 1/5 原型离线回归"
@@ -46,3 +47,9 @@ fixtures:
 
 test:
 	go test ./...
+
+web-check:
+	npm --prefix web install
+	npm --prefix web run typecheck
+	npm --prefix web run test
+	npm --prefix web run build
