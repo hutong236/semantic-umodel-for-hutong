@@ -5,7 +5,9 @@ import (
 	"database/sql"
 	"fmt"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/domain"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
@@ -91,17 +93,36 @@ func (e *env) syncFromTrial(trialID string) (storage.RunRow, error) {
 	return e.wait(run.ID), nil
 }
 
-// wait 读取运行终态（同步执行，直接读库）。
+// wait 轮询等待运行进入终态（受理后异步执行，有界等待 10 秒）。
 func (e *env) wait(runID string) storage.RunRow {
 	e.t.Helper()
-	run, err := e.store.RunByID(context.Background(), e.targetID, runID)
-	if err != nil {
-		e.t.Fatalf("读取运行 %s: %v", runID, err)
-	}
-	if run.Status == "queued" || run.Status == "running" {
-		e.t.Fatalf("运行 %s 未进入终态（M2a 同步执行）: %s/%s", runID, run.Status, run.Phase)
+	run, ok := eventually(e.t, 10*time.Second, func() (storage.RunRow, bool) {
+		run, err := e.store.RunByID(context.Background(), e.targetID, runID)
+		if err != nil {
+			e.t.Fatalf("读取运行 %s: %v", runID, err)
+		}
+		return run, run.Status != "queued" && run.Status != "running"
+	})
+	if !ok {
+		e.t.Fatalf("运行 %s 未在期限内进入终态: %s/%s", runID, run.Status, run.Phase)
 	}
 	return run
+}
+
+// eventually 有界轮询：cond 返回 true 时返回其结果；超时返回最后一次结果与 false。
+func eventually[T any](t *testing.T, limit time.Duration, cond func() (T, bool)) (T, bool) {
+	t.Helper()
+	deadline := time.Now().Add(limit)
+	for {
+		v, ok := cond()
+		if ok {
+			return v, true
+		}
+		if time.Now().After(deadline) {
+			return v, false
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 }
 
 // TestCMDBNormal 是计划文档 M2 的首断言：固定样本 7 实体、7 关系、跳过 1；
@@ -167,6 +188,12 @@ func TestCMDBNormal(t *testing.T) {
 		t.Fatalf("读取基线: %v", err)
 	}
 	testkit.Expect(t, baseline, syncRun.ID)
+
+	// AC13 核对载体：回读核对 matched（实体 ID 集合与关系三元组与计划一致）。
+	readback := readbackOfSummary(t, syncRun.Summary)
+	testkit.Expect(t, readback["status"], "matched")
+	testkit.Expect(t, int(toFloat(readback["planned_entities"])), 7)
+	testkit.Expect(t, int(toFloat(readback["readback_entities"])), 7)
 }
 
 // TestCMDBTrialMissingAppCode：缺 app_code 试算报错且远端写入数为 0（AC2）。
@@ -346,10 +373,12 @@ func TestCMDBJobBusy(t *testing.T) {
 	}
 }
 
-// TestCMDBIdempotentReplay：同键同内容重放返回首次受理信息，未新增任务。
+// TestCMDBIdempotentReplay：同键同内容重放返回首次受理信息，未新增任务；
+// 受理后立即重放（运行尚未终态）同样不二次驱动。
 func TestCMDBIdempotentReplay(t *testing.T) {
 	e := newEnv(t)
 	e.collect()
+	drivesBefore := e.collectDrives()
 	req := domain.RunRequest{
 		Kind: "trial", TriggerType: "manual", ActorID: "u-designer",
 		TargetID: e.targetID, Sources: []string{"cmdb"}, Entry: "input",
@@ -359,18 +388,184 @@ func TestCMDBIdempotentReplay(t *testing.T) {
 	if err != nil {
 		t.Fatalf("首次提交: %v", err)
 	}
-	e.wait(first.ID)
+	// 受理后立即重放（非终态）：返回首次受理的运行，不重复驱动。
+	replayEarly, err := e.runner.Submit(context.Background(), req)
+	if err != nil {
+		t.Fatalf("非终态重放: %v", err)
+	}
+	testkit.Expect(t, replayEarly.ID, first.ID)
+	final := e.wait(first.ID)
+	testkit.Expect(t, final.Status, "succeeded")
+	testkit.Expect(t, e.collectDrives(), drivesBefore) // 试算与重放都不驱动采集
+
 	replay, err := e.runner.Submit(context.Background(), req)
 	if err != nil {
 		t.Fatalf("重放: %v", err)
 	}
 	testkit.Expect(t, replay.ID, first.ID)
+	testkit.Expect(t, e.collectDrives(), drivesBefore)
 
 	// 同键不同内容 → 409 KEY_REUSED。
 	req.IdempotencyDigest = "digest-2"
 	if _, err := e.runner.Submit(context.Background(), req); err == nil || !strings.Contains(err.Error(), "KEY_REUSED") {
 		t.Fatalf("同键不同内容应 KEY_REUSED: %v", err)
 	}
+}
+
+// collectDrives 统计采集驱动次数（每次采集恰请求一次设备列表第 1 页）。
+func (e *env) collectDrives() int {
+	n := 0
+	for _, req := range e.cmdb.Requests() {
+		if req.Path == "/api/v1/devices" && strings.Contains(req.Query, "page=1") {
+			n++
+		}
+	}
+	return n
+}
+
+// TestCMDBConcurrentSameKey：并发同键双提交——双方均受理同一运行，恰一个
+// runs 行、恰一次采集驱动（Major-4：受理后异步执行，重放不得重复驱动）。
+func TestCMDBConcurrentSameKey(t *testing.T) {
+	e := newEnv(t)
+	e.collect() // 试算依据：先有快照
+	submit := func() storage.RunRow {
+		e.t.Helper()
+		run, err := e.runner.Submit(context.Background(), domain.RunRequest{
+			Kind: "trial", TriggerType: "manual", ActorID: "u-designer",
+			TargetID: e.targetID, Sources: []string{"cmdb"}, Entry: "input",
+			IdempotencyKey: "same-key", IdempotencyDigest: "digest-1",
+		})
+		if err != nil {
+			e.t.Fatalf("并发提交: %v", err)
+		}
+		return run
+	}
+	var wg sync.WaitGroup
+	runs := make([]storage.RunRow, 2)
+	for i := 0; i < 2; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			runs[i] = submit()
+		}(i)
+	}
+	wg.Wait()
+	testkit.Expect(t, runs[0].ID, runs[1].ID)
+
+	var count int
+	if err := e.store.Read().QueryRow(`SELECT count(*) FROM runs WHERE kind = 'trial'`).Scan(&count); err != nil {
+		t.Fatalf("统计 runs: %v", err)
+	}
+	testkit.Expect(t, count, 1) // 恰一个运行行（e.collect 的采集行不计）
+	final := e.wait(runs[0].ID)
+	testkit.Expect(t, final.Status, "succeeded")
+}
+
+// TestCMDBSingleDriveWhenNotQueued：同一运行被并发驱动两次（BeginRunTx 行数
+// 校验场景）——恰一次采集驱动，禁止与胜方竞争终态（Major-4 变异靶）。
+func TestCMDBSingleDriveWhenNotQueued(t *testing.T) {
+	e := newEnv(t)
+	e.collect()
+	drivesBefore := e.collectDrives()
+	run := storage.RunRow{
+		ID: "run-once", TargetID: e.targetID, Kind: "collection", TriggerType: "manual",
+		ActorID: "u-admin", Revision: 1, ExecutionRevision: 1,
+		Context: string(mustJSON(map[string]any{
+			"workspace": "ymall-test", "environment": "prod", "domain": "aiops",
+			"sources": []string{"cmdb"}, "batch_size": 100, "revision": 1, "execution_revision": 1,
+		})), Status: "queued", Phase: "queued",
+		WriteState: "none", Summary: "{}", CreatedAt: testNow.Unix(),
+	}
+	if err := e.store.Tx(context.Background(), func(tx *sql.Tx) error {
+		return e.store.InsertRunTx(tx, run, nil)
+	}); err != nil {
+		t.Fatalf("预置 queued 运行: %v", err)
+	}
+
+	var wg sync.WaitGroup
+	outcomes := make([]storage.RunRow, 2)
+	for i := 0; i < 2; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			row, err := e.runner.execute(context.Background(), run, domain.RunRequest{})
+			if err != nil {
+				e.t.Errorf("并发 execute: %v", err)
+			}
+			outcomes[i] = row
+		}(i)
+	}
+	wg.Wait()
+
+	final := e.wait(run.ID)
+	testkit.Expect(t, final.Status, "succeeded")
+	testkit.Expect(t, e.collectDrives(), drivesBefore+1) // 仅胜方驱动一次
+}
+
+// TestCMDBReadbackMismatch：回读缺一个实体——核对记录 mismatched 且列出缺失
+// 清单，终态与基线不受影响（仅核对，不替代基线）。
+func TestCMDBReadbackMismatch(t *testing.T) {
+	e := newEnv(t)
+	e.collect()
+	// 写入完成后回读前难以精确插桩：直接让回读查询省略一个已写入实体。
+	missingID := ""
+	syncManual := func() storage.RunRow {
+		e.t.Helper()
+		run, err := e.submit(domain.RunRequest{
+			Kind: "sync", TriggerType: "manual", ActorID: "u-operator",
+			TargetID: e.targetID, Entry: "manual", ConfirmWorkspace: "ymall-test",
+		})
+		if err != nil {
+			e.t.Fatalf("提交同步: %v", err)
+		}
+		return e.wait(run.ID)
+	}
+
+	// 首轮正常成功，取得应用实体 ID 作为回读省略目标。
+	first := syncManual()
+	testkit.Expect(t, first.Status, "succeeded")
+	entities, _, _ := e.graphOutput(first.ID)
+	for _, en := range entities {
+		if typ, _ := en["__entity_type__"].(string); typ == "aiops.application" {
+			id, _ := en["__entity_id__"].(string)
+			missingID = id
+		}
+	}
+	if missingID == "" {
+		t.Fatal("夹具应产生应用实体")
+	}
+	e.umodel.SetQueryOmitEntity(missingID)
+
+	second := syncManual()
+	// 终态与基线不受回读不一致影响。
+	testkit.Expect(t, second.Status, "succeeded")
+	testkit.Expect(t, second.WriteState, "complete")
+	baseline, err := e.store.Baseline(context.Background(), e.targetID)
+	if err != nil {
+		t.Fatalf("读取基线: %v", err)
+	}
+	testkit.Expect(t, baseline, second.ID)
+
+	readback := readbackOfSummary(t, second.Summary)
+	testkit.Expect(t, readback["status"], "mismatched")
+	missing, _ := readback["missing_entities"].([]any)
+	if len(missing) != 1 || missing[0] != missingID {
+		t.Fatalf("mismatch 清单应恰含缺失实体 %s: %v", missingID, missing)
+	}
+}
+
+func readbackOfSummary(t *testing.T, summary string) map[string]any {
+	t.Helper()
+	var parsed struct {
+		Readback map[string]any `json:"readback"`
+	}
+	if err := jsonUnmarshal([]byte(summary), &parsed); err != nil {
+		t.Fatalf("解析 summary: %v", err)
+	}
+	if parsed.Readback == nil {
+		t.Fatalf("summary 应含 readback 核对记录: %s", summary)
+	}
+	return parsed.Readback
 }
 
 // TestCMDBCollectionFailureKeepsOldSnapshot：采集失败整轮停止，旧快照保留。

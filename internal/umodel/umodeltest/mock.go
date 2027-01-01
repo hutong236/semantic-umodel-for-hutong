@@ -10,9 +10,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sort"
 	"strings"
 	"sync"
 
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/model"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/model/modeltest"
 )
 
@@ -26,10 +28,11 @@ type Mock struct {
 	relations map[string]map[string]any // src|type|dst → 记录
 
 	// 故障注入。
-	QueryFail     bool // query 端点返回 503
-	FailRecord    string
-	FailField     string // 需要失败的记录里的一个字段（如 __entity_id__），命中即让该条失败
-	DropAfterRead bool   // 读到请求体后直接断连（模拟 sending 后未知结果）
+	QueryFail       bool   // query 端点返回 503
+	QueryOmitEntity string // 回读查询时省略该实体（回读核对 mismatch 用例）
+	FailRecord      string
+	FailField       string // 需要失败的记录里的一个字段（如 __entity_id__），命中即让该条失败
+	DropAfterRead   bool   // 读到请求体后直接断连（模拟 sending 后未知结果）
 }
 
 // Req 是一次请求的记录。
@@ -65,6 +68,13 @@ func (m *Mock) Requests() []Req {
 
 // SetQueryFail 注入 query 端点故障。
 func (m *Mock) SetQueryFail(v bool) { m.mu.Lock(); m.QueryFail = v; m.mu.Unlock() }
+
+// SetQueryOmitEntity 注入回读查询省略指定实体（回读核对 mismatch 用例）。
+func (m *Mock) SetQueryOmitEntity(id string) {
+	m.mu.Lock()
+	m.QueryOmitEntity = id
+	m.mu.Unlock()
+}
 
 // SetFailRecord 注入某条记录失败（按 field 字段值匹配）。
 func (m *Mock) SetFailRecord(field, value string) {
@@ -105,25 +115,55 @@ func (m *Mock) log(method, path, body string) {
 	m.requests = append(m.requests, Req{Method: method, Path: path, Body: body})
 }
 
-// handleQuery 处理模型/实体/关系查询；故障注入返回 503。
-// 响应形状是推断的适配点（Gate A scope 决策 5）：data 直接是元素/记录列表。
+// handleQuery 处理模型/图记录查询；故障注入返回 503。按查询语句区分：模型语句
+// 返回 aiops 元素清单；其余语句视为图回读，返回内存图中的实体与关系记录（按
+// __entity_id__ 升序，保证回读确定性）。响应形状是推断的适配点（Gate A scope
+// 决策 5）：data 直接是元素/记录列表。
 func (m *Mock) handleQuery(w http.ResponseWriter, r *http.Request) {
 	body := readAll(r)
 	m.log("POST", r.URL.Path, body)
 	m.mu.Lock()
 	fail := m.QueryFail
+	omit := m.QueryOmitEntity
+	isModelQuery := strings.Contains(body, model.QueryStatement)
 	m.mu.Unlock()
 	if fail {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"code": 503, "message": "query unavailable"})
 		return
 	}
-	// 返回 aiops 模型元素清单（查询响应按文档推断：data 为元素数组）。
-	raw, err := modeltest.AiopsQueryBytes()
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"code": 500, "message": "夹具缺失"})
+	if isModelQuery {
+		// 返回 aiops 模型元素清单（查询响应按文档推断：data 为元素数组）。
+		raw, err := modeltest.AiopsQueryBytes()
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"code": 500, "message": "夹具缺失"})
+			return
+		}
+		writeJSON(w, http.StatusOK, json.RawMessage(raw))
 		return
 	}
-	writeJSON(w, http.StatusOK, json.RawMessage(raw))
+	// 图回读：返回已写入的实体与关系记录（写入核对查询）。
+	entities := []map[string]any{}
+	for id, rec := range m.entities {
+		if id == omit {
+			continue
+		}
+		entities = append(entities, rec)
+	}
+	sort.Slice(entities, func(i, j int) bool {
+		a, _ := entities[i]["__entity_id__"].(string)
+		b, _ := entities[j]["__entity_id__"].(string)
+		return a < b
+	})
+	relations := []map[string]any{}
+	for _, rec := range m.relations {
+		relations = append(relations, rec)
+	}
+	sort.Slice(relations, func(i, j int) bool {
+		return relID(relations[i]) < relID(relations[j])
+	})
+	writeJSON(w, http.StatusOK, map[string]any{"code": 0, "data": map[string]any{
+		"entities": entities, "relations": relations,
+	}})
 }
 
 // handleModel 处理 /umodel/{ws}/validate 与 /elements。

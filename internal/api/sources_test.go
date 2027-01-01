@@ -172,8 +172,9 @@ func (m *m2) put(path string, body map[string]any) {
 	m.etag = resp.Header.Get("ETag")
 }
 
-// collect 通过 API 执行一次独立采集。
+// collect 通过 API 执行一次独立采集并等待终态（受理后异步执行）。
 func (m *m2) collect() string {
+	m.t.Helper()
 	admin := m.loginAdmin()
 	resp := m.request("POST", "/api/v1/targets/"+m.target+"/sources/cmdb/collections",
 		admin.token, admin.csrf, m.etag, nil, "collect-key-1")
@@ -181,18 +182,23 @@ func (m *m2) collect() string {
 		m.t.Fatalf("采集受理失败: %d %v", resp.Code, resp.Body)
 	}
 	m.etag = resp.Header.Get("ETag")
-	return resp.str("run_id")
+	runID := resp.str("run_id")
+	m.waitRunTerminal(runID)
+	return runID
 }
 
-// trial 通过 API 执行一次试算（M2a 同步执行，返回即终态）。
+// trial 通过 API 执行一次试算并等待终态（受理后异步执行）。
 func (m *m2) trial() string {
+	m.t.Helper()
 	s := m.loginRole("designer", "designer-pw")
 	resp := m.request("POST", "/api/v1/targets/"+m.target+"/trials",
 		s.token, s.csrf, m.etag, map[string]any{"sources": []string{"cmdb"}}, "trial-key-1")
 	if resp.Code != http.StatusAccepted {
 		m.t.Fatalf("试算受理失败: %d %v", resp.Code, resp.Body)
 	}
-	return resp.str("run_id")
+	runID := resp.str("run_id")
+	m.waitRunTerminal(runID)
+	return runID
 }
 
 // loginRole 按角色登录。
@@ -355,16 +361,24 @@ func TestM2TrialAndSyncE2E(t *testing.T) {
 		t.Fatalf("试算应可确认: %v", runResp.Body["summary"])
 	}
 
-	// 确认同步（entry=input）。
+	// 确认同步（entry=input）；受理后异步执行，轮询等待终态。
 	syncResp := m.request("POST", "/api/v1/targets/"+m.target+"/sync-runs", op.token, op.csrf, m.etag,
 		map[string]any{"entry": "input", "confirm_workspace": "ymall-test", "trial_id": trialID}, "sync-key-1")
 	if syncResp.Code != http.StatusAccepted {
 		t.Fatalf("确认同步失败: %d %v", syncResp.Code, syncResp.Body)
 	}
 	syncID := syncResp.str("run_id")
-	final := m.request("GET", "/api/v1/targets/"+m.target+"/runs/"+syncID, op.token, "", "", nil)
+	final := m.waitRunTerminal(syncID)
 	testkit.Expect(t, final.str("status"), "succeeded")
 	testkit.Expect(t, final.str("write_state"), "complete")
+
+	// 回读核对记录随 summary 返回（R/ 端点可查），全部批次确认成功后 matched。
+	summary, _ := final.Body["summary"].(map[string]any)
+	readback, _ := summary["readback"].(map[string]any)
+	if readback == nil {
+		t.Fatalf("成功同步的 summary 应含 readback 核对记录: %v", summary)
+	}
+	testkit.Expect(t, readback["status"], "matched")
 
 	// 模拟 uModel 收到 7 条实体与 7 条关系。
 	testkit.Expect(t, m.umodel.EntityCount(), 7)

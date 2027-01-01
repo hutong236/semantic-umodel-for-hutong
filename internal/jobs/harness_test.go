@@ -121,6 +121,9 @@ func newEnv(t *testing.T) *env {
 		Writer: &umodel.Writer{HTTP: httpclient.New(5*time.Second, 0), Now: func() time.Time { return testNow }},
 		Now:    func() time.Time { return testNow },
 	}
+	// 任务在 T1 提交后异步执行：测试结束前停掉执行器，保证无残留 goroutine
+	// 访问存储与模拟服务（cleanup 后进先出：先停执行器再关模拟服务）。
+	t.Cleanup(e.runner.Shutdown)
 	return e
 }
 

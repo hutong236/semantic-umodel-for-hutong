@@ -201,3 +201,69 @@ func TestSubmitUnknownAfterDrop(t *testing.T) {
 		t.Log("注意：断连后模拟服务可能已入库，结果未知")
 	}
 }
+
+// Query：图回读查询返回已写入的实体与关系记录（回读核对的协议载体）；
+// 模型查询语句仍返回元素清单，两类查询互不干扰。
+func TestQueryReadsBackWrittenRecords(t *testing.T) {
+	m := umodeltest.New()
+	defer m.Close()
+	w := newWriter(m)
+	// 写入 1 实体 1 关系。
+	if _, err := w.Submit(context.Background(), target(m.URL()), domain.Batch{
+		Kind: domain.BatchEntities, Records: []map[string]any{
+			entityRecord("00000000000000000000000000000ee1", "application"),
+		}, IdempotencyKey: "rb-e",
+	}); err != nil {
+		t.Fatalf("写入实体: %v", err)
+	}
+	if _, err := w.Submit(context.Background(), target(m.URL()), domain.Batch{
+		Kind: domain.BatchRelation, Records: []map[string]any{{
+			"__domain__": "aiops", "__category__": "entity_link", "__method__": "Update",
+			"__src_entity_id__":  "00000000000000000000000000000ee1",
+			"__dest_entity_id__": "00000000000000000000000000000ee2",
+			"__relation_type__":  "runs_on",
+		}}, IdempotencyKey: "rb-r",
+	}); err != nil {
+		t.Fatalf("写入关系: %v", err)
+	}
+
+	// 回读：非模型语句返回图记录。
+	entities, relations, err := w.Query(context.Background(), target(m.URL()), ".umodel")
+	if err != nil {
+		t.Fatalf("回读查询: %v", err)
+	}
+	testkit.Expect(t, len(entities), 1)
+	testkit.Expect(t, len(relations), 1)
+	if entities[0]["__entity_id__"] != "00000000000000000000000000000ee1" {
+		t.Fatalf("回读实体 ID 不符: %v", entities[0])
+	}
+	if relations[0]["__relation_type__"] != "runs_on" {
+		t.Fatalf("回读关系不符: %v", relations[0])
+	}
+
+	// 注入省略：回读缺该实体（mismatch 清单的来源）。
+	m.SetQueryOmitEntity("00000000000000000000000000000ee1")
+	entities, _, err = w.Query(context.Background(), target(m.URL()), ".umodel")
+	if err != nil {
+		t.Fatalf("省略注入后回读: %v", err)
+	}
+	testkit.Expect(t, len(entities), 0)
+
+	// 模型查询语句不受影响：Check 仍走元素清单并通过。
+	if err := w.Check(context.Background(), target(m.URL()), domain.ModelUse{
+		EntitySets: []string{"aiops.application"},
+	}); err != nil {
+		t.Fatalf("模型核对应走元素清单: %v", err)
+	}
+}
+
+// Query：查询不可用时返回错误（核对侧按 unavailable 记录，不影响业务）。
+func TestQueryUnavailable(t *testing.T) {
+	m := umodeltest.New()
+	defer m.Close()
+	m.SetQueryFail(true)
+	w := newWriter(m)
+	if _, _, err := w.Query(context.Background(), target(m.URL()), ".umodel"); err == nil {
+		t.Fatal("查询不可用应返回错误")
+	}
+}
