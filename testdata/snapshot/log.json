@@ -1,0 +1,275 @@
+{
+  "elapsedSeconds": 1,
+  "fields": {
+    "kubernetes": [
+      [
+        "object",
+        false,
+        false
+      ]
+    ],
+    "stream.keyword": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "_index": [
+      [
+        "_index",
+        true,
+        true
+      ]
+    ],
+    "_feature": [
+      [
+        "_feature",
+        false,
+        false
+      ]
+    ],
+    "_ignored": [
+      [
+        "_ignored",
+        true,
+        false
+      ]
+    ],
+    "stream": [
+      [
+        "text",
+        true,
+        false
+      ]
+    ],
+    "_data_stream_timestamp": [
+      [
+        "_data_stream_timestamp",
+        false,
+        false
+      ]
+    ],
+    "env.keyword": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "kubernetes.container_image": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "kubernetes.host": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "app_id": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "_version": [
+      [
+        "_version",
+        false,
+        false
+      ]
+    ],
+    "timestamp": [
+      [
+        "date",
+        true,
+        true
+      ]
+    ],
+    "severity": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "_routing": [
+      [
+        "_routing",
+        true,
+        false
+      ]
+    ],
+    "trace_id": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "_doc_count": [
+      [
+        "long",
+        false,
+        false
+      ]
+    ],
+    "span_id": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "service_name": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "kubernetes.container_name": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "env": [
+      [
+        "text",
+        true,
+        false
+      ]
+    ],
+    "message": [
+      [
+        "text",
+        true,
+        false
+      ]
+    ],
+    "kubernetes.namespace_name": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "_seq_no": [
+      [
+        "_seq_no",
+        true,
+        true
+      ]
+    ],
+    "@timestamp": [
+      [
+        "date",
+        true,
+        true
+      ]
+    ],
+    "_nested_path": [
+      [
+        "_nested_path",
+        true,
+        false
+      ]
+    ],
+    "_field_names": [
+      [
+        "_field_names",
+        true,
+        false
+      ]
+    ],
+    "attributes": [
+      [
+        "flat_object",
+        true,
+        false
+      ]
+    ],
+    "kubernetes.pod_name": [
+      [
+        "keyword",
+        true,
+        true
+      ]
+    ],
+    "_source": [
+      [
+        "_source",
+        false,
+        false
+      ]
+    ],
+    "stack_trace": [
+      [
+        "text",
+        true,
+        false
+      ]
+    ],
+    "_id": [
+      [
+        "_id",
+        true,
+        true
+      ]
+    ]
+  },
+  "fieldCapsBytes": 3025,
+  "buckets24h": [
+    [
+      "xxl-job-admin",
+      258
+    ],
+    [
+      "yshop-auth",
+      187
+    ],
+    [
+      "yshop-gateway",
+      16200
+    ],
+    [
+      "yshop-gen",
+      154
+    ],
+    [
+      "yshop-mall",
+      105853
+    ],
+    [
+      "yshop-monitor",
+      307
+    ],
+    [
+      "yshop-upms",
+      440
+    ],
+    [
+      "yshop-weixin",
+      355
+    ]
+  ],
+  "buckets24hBytes": 723,
+  "page2Bytes": 235,
+  "hitsTotal": 10000,
+  "hitsRelation": "gte",
+  "shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "tookMs": 19
+}

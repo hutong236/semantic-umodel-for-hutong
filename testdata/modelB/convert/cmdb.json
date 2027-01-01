@@ -1,0 +1,212 @@
+{
+  "source": "cmdb",
+  "observedAt": 1798473797,
+  "entities": [
+    {
+      "kind": "application",
+      "key": "cmdb:54",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "54",
+        "display_name": "电子商城",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "version": "v1.0",
+        "app_code": "mall"
+      }
+    },
+    {
+      "kind": "k8s_cluster",
+      "key": "cmdb:59",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "59",
+        "display_name": "jm-poc",
+        "cluster_name": "<已脱敏>",
+        "k8s_version": "<已脱敏>",
+        "node_count": "<已脱敏>"
+      }
+    },
+    {
+      "kind": "dbserver",
+      "key": "cmdb:60",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "60",
+        "display_name": "电子商城数据库01",
+        "status": "online",
+        "owner": "<已脱敏>",
+        "db_type": "<已脱敏>",
+        "version": "8.0.46",
+        "port": "<已脱敏>"
+      }
+    },
+    {
+      "kind": "vm",
+      "key": "cmdb:55",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "55",
+        "display_name": "softc-yk-001",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "os_version": "<已脱敏>"
+      }
+    },
+    {
+      "kind": "vm",
+      "key": "cmdb:56",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "56",
+        "display_name": "softc-yk-002",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "os_version": "<已脱敏>"
+      }
+    },
+    {
+      "kind": "vm",
+      "key": "cmdb:57",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "57",
+        "display_name": "softc-yk-003",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "os_version": "<已脱敏>"
+      }
+    },
+    {
+      "kind": "vm",
+      "key": "cmdb:58",
+      "source": "cmdb",
+      "fields": {
+        "cmdb_id": "58",
+        "display_name": "softc-yk-004",
+        "status": "online",
+        "owner": "",
+        "department": "",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "os_version": "<已脱敏>"
+      }
+    }
+  ],
+  "relations": [],
+  "skipped": [
+    {
+      "id": 119,
+      "type": "belongs_to",
+      "typeName": "隶属",
+      "src": 60,
+      "dst": 54,
+      "srcName": "电子商城数据库01",
+      "dstName": "电子商城",
+      "reason": "端点组合不合法",
+      "detail": "数据库服务器 → 应用 不是 belongs_to 的合法端点"
+    },
+    {
+      "id": 118,
+      "type": "runs_on",
+      "typeName": "运行于",
+      "src": 60,
+      "dst": 59,
+      "srcName": "电子商城数据库01",
+      "dstName": "jm-poc",
+      "reason": "端点组合不合法",
+      "detail": "数据库服务器 → K8s 集群 不是 runs_on 的合法端点"
+    },
+    {
+      "id": 117,
+      "type": "belongs_to",
+      "typeName": "隶属",
+      "src": 54,
+      "dst": 53,
+      "srcName": "电子商城",
+      "dstName": "后市场",
+      "reason": "另一端不在采集范围内",
+      "detail": "设备 53 不在采集范围内"
+    },
+    {
+      "id": 115,
+      "type": "runs_on",
+      "typeName": "运行于",
+      "src": 54,
+      "dst": 59,
+      "srcName": "电子商城",
+      "dstName": "jm-poc",
+      "reason": "端点组合不合法",
+      "detail": "应用 → K8s 集群 不是 runs_on 的合法端点"
+    },
+    {
+      "id": 113,
+      "type": "runs_on",
+      "typeName": "运行于",
+      "src": 59,
+      "dst": 58,
+      "srcName": "jm-poc",
+      "dstName": "softc-yk-004",
+      "reason": "端点组合不合法",
+      "detail": "K8s 集群 → 虚拟机 不是 runs_on 的合法端点"
+    },
+    {
+      "id": 112,
+      "type": "runs_on",
+      "typeName": "运行于",
+      "src": 59,
+      "dst": 57,
+      "srcName": "jm-poc",
+      "dstName": "softc-yk-003",
+      "reason": "端点组合不合法",
+      "detail": "K8s 集群 → 虚拟机 不是 runs_on 的合法端点"
+    },
+    {
+      "id": 111,
+      "type": "runs_on",
+      "typeName": "运行于",
+      "src": 59,
+      "dst": 56,
+      "srcName": "jm-poc",
+      "dstName": "softc-yk-002",
+      "reason": "端点组合不合法",
+      "detail": "K8s 集群 → 虚拟机 不是 runs_on 的合法端点"
+    },
+    {
+      "id": 110,
+      "type": "runs_on",
+      "typeName": "运行于",
+      "src": 59,
+      "dst": 55,
+      "srcName": "jm-poc",
+      "dstName": "softc-yk-001",
+      "reason": "端点组合不合法",
+      "detail": "K8s 集群 → 虚拟机 不是 runs_on 的合法端点"
+    }
+  ],
+  "hints": [],
+  "errors": [],
+  "warnings": [],
+  "summary": {
+    "scope": 7,
+    "byKind": {
+      "application": 1,
+      "k8s_cluster": 1,
+      "dbserver": 1,
+      "vm": 4
+    },
+    "relations": {},
+    "relationsWritten": 0,
+    "skipped": 8
+  }
+}

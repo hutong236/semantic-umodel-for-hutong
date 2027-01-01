@@ -1,0 +1,84 @@
+{
+  "collected_at": 1798473797,
+  "workspace": "ymall-test",
+  "environment": "prod",
+  "domain": "aiops",
+  "layer": 1,
+  "sample": "default",
+  "note": "原型固定快照（data.js 的 SAMPLE，已脱敏），模型无关",
+  "prototype_sources": [
+    {
+      "path": "docs/product/prototype/data.js",
+      "sha256": "5bfa86f33c37d8f205f210e032d40b96ad962b811944ff93e8c906512dda0913"
+    },
+    {
+      "path": "docs/product/prototype/business-fixture.js",
+      "sha256": "ff436e02684de592b0f6e0733251e2c336aab5d2a1e39cd29336bcc94bdb5ef2"
+    },
+    {
+      "path": "docs/product/prototype/adapt.js",
+      "sha256": "8885bbab3ca5ff0b54e683237569ceb690e14d580d73a6c32b235463215364d5"
+    },
+    {
+      "path": "docs/product/prototype/model.js",
+      "sha256": "c8b438a1cae76bd41e6dc0b8adc5f9d7d71ed716f8723e04c26fa29010ff5bc5"
+    },
+    {
+      "path": "docs/product/prototype/engine.js",
+      "sha256": "a00c3d114ee9ccde42964a2152a5ea499c324e579d44c1613e9f2357c02ec52a"
+    }
+  ],
+  "files": [
+    {
+      "path": "alert.json",
+      "sha256": "552a8f98f34048aa19bf18ee2cc983e29b928ccbc439e3dd4346e739a48b46d8",
+      "bytes": 183992,
+      "records": {
+        "keys": 39,
+        "tagCombos": 8,
+        "events": 1056
+      }
+    },
+    {
+      "path": "cmdb.json",
+      "sha256": "db462438adfd2a18937a8fa11c236cb3e619fa4547f97b8f0662934586bc5f65",
+      "bytes": 181391,
+      "records": {
+        "commonFields": 2,
+        "models": 62,
+        "categories": 18,
+        "relationTypes": 12,
+        "devices": 59,
+        "relations": 112
+      }
+    },
+    {
+      "path": "log.json",
+      "sha256": "6b666ee348911521267498af95dabd1a14ce53259a20b20feba8d228ec87287c",
+      "bytes": 3559,
+      "records": {
+        "buckets24h": 8
+      }
+    },
+    {
+      "path": "metric.json",
+      "sha256": "6dd3d6d603154876f405a56cf96deaaa53324134d5f18ebd0a3631b9feb8d4ed",
+      "bytes": 14483,
+      "records": {
+        "rows": 63
+      }
+    },
+    {
+      "path": "trace.json",
+      "sha256": "1e65319270f1794f3ec394215aef97696cea5c14eda52b5a007c4e6eafe88d78",
+      "bytes": 50737,
+      "records": {
+        "services": 10,
+        "dependencies": 0,
+        "sampleTraces": 165,
+        "edges": 7,
+        "edgeCalls": 72
+      }
+    }
+  ]
+}

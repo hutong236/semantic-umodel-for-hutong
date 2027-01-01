@@ -4275,6 +4275,7 @@ components:
             uniqueItems: true
         fields:
           type: object
+          description: 键是实体类型短名，值是该实体类型各字段的归属规则。'*' 表示该实体类型其余可映射字段的默认规则；显式字段名的规则整体替换 '*' 规则（含 fallback），不做合并。
           additionalProperties:
             type: object
             additionalProperties:
@@ -4331,14 +4332,17 @@ components:
       - keepAlive
     FieldOwner:
       type: object
+      description: 合成规则中一个目标字段的归属，按 mode 分支。source 取指定来源的候选，省略 source 时取 providers 顺序的首个完整候选，可用 fallback 指定取不到值时的回退规则；perSource 各来源各写一个字段；key 取归一后的业务键；derived 只能是注册的派生函数名；const 常量；template 模板。fallback 只允许一层。
       properties:
         mode:
           type: string
           enum:
           - source
           - perSource
-          - derived
           - key
+          - derived
+          - const
+          - template
         source:
           type: string
           enum:
@@ -4349,17 +4353,213 @@ components:
           - alert
         derived:
           type: string
-          minLength: 1
-          maxLength: 128
+          enum:
+          - identityStatus
+          - alertStatus
+          - correlationStatus
         value: {}
         template:
           type: string
+          minLength: 1
+          maxLength: 128
         fallback:
-          type: object
-          additionalProperties: true
-      additionalProperties: false
+          $ref: '#/components/schemas/FieldFallback'
       required:
       - mode
+      additionalProperties: false
+      oneOf:
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - source
+          source:
+            type: string
+            enum:
+            - cmdb
+            - log
+            - metric
+            - trace
+            - alert
+          fallback:
+            $ref: '#/components/schemas/FieldFallback'
+        required:
+        - mode
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - perSource
+        required:
+        - mode
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - key
+        required:
+        - mode
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - derived
+          derived:
+            type: string
+            enum:
+            - identityStatus
+            - alertStatus
+            - correlationStatus
+        required:
+        - mode
+        - derived
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - const
+          value:
+            {}
+        required:
+        - mode
+        - value
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - template
+          template:
+            type: string
+            minLength: 1
+            maxLength: 128
+        required:
+        - mode
+        - template
+        additionalProperties: false
+    FieldFallback:
+      type: object
+      description: FieldOwner 的回退规则，分支与 FieldOwner 相同，但 source 分支不允许再出现 fallback（只允许一层）。
+      properties:
+        mode:
+          type: string
+          enum:
+          - source
+          - perSource
+          - key
+          - derived
+          - const
+          - template
+        source:
+          type: string
+          enum:
+          - cmdb
+          - log
+          - metric
+          - trace
+          - alert
+        derived:
+          type: string
+          enum:
+          - identityStatus
+          - alertStatus
+          - correlationStatus
+        value: {}
+        template:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - mode
+      additionalProperties: false
+      oneOf:
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - source
+          source:
+            type: string
+            enum:
+            - cmdb
+            - log
+            - metric
+            - trace
+            - alert
+        required:
+        - mode
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - perSource
+        required:
+        - mode
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - key
+        required:
+        - mode
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - derived
+          derived:
+            type: string
+            enum:
+            - identityStatus
+            - alertStatus
+            - correlationStatus
+        required:
+        - mode
+        - derived
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - const
+          value:
+            {}
+        required:
+        - mode
+        - value
+        additionalProperties: false
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - template
+          template:
+            type: string
+            minLength: 1
+            maxLength: 128
+        required:
+        - mode
+        - template
+        additionalProperties: false
     Model:
       type: object
       properties:

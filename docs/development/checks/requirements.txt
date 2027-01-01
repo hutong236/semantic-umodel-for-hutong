@@ -1,0 +1,10 @@
+# 文档与契约检查工具（docs/development/checks/contracts.py 与 OpenAPI 结构校验）。平台运行时不依赖 Python。
+# 安装：python3 -m pip install --target "$(python3 -m site --user-site)" --ignore-installed -r docs/development/checks/requirements.txt
+# 用 --target 而不是 --user：系统 Python 带 PEP 668 EXTERNALLY-MANAGED 标记时，pip 只对 --target 等安装到当前环境之外的选项跳过检查；
+# 落点是当前解释器的用户 site 目录（在 sys.path 上），不硬编码 ~/.local，也不依赖 pip 前缀安装的 scheme
+# （Debian 的 posix_local scheme 下，按前缀安装到 ~/.local 的包落在不在 sys.path 上的 ~/.local/local/lib/python3.X/dist-packages）；
+# 加 --ignore-installed：与 scripts/ci.sh 一致，显式声明不对照已安装包、不卸载发行版安装的无 RECORD 文件的包
+# （不带该开关的普通安装升级 Debian 的 typing_extensions 时会以 uninstall-no-record-file 失败）。
+PyYAML>=6.0
+jsonschema>=4.19
+openapi-spec-validator>=0.7

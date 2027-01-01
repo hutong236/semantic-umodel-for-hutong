@@ -1,0 +1,57 @@
+{
+  "sample": "business",
+  "collected_at": 1798473797,
+  "workspace": "ymall-test",
+  "environment": "prod",
+  "domain": "aiops",
+  "model": "aiops",
+  "documents": [
+    "docs/product/acceptance-scenarios.md（补充夹具）",
+    "docs/development/04-roadmap.md 第 1 节 F-11"
+  ],
+  "fixture": {
+    "file": "docs/product/prototype/business-fixture.js",
+    "event_id": 900001,
+    "service_name": "yshop-mall"
+  },
+  "convert": {
+    "cmdb": {
+      "entities": 7,
+      "relations": 7,
+      "skipped": 1,
+      "ref": "只增加一条模拟事件，其余来源与默认样本相同"
+    },
+    "log": {
+      "entities": 10,
+      "relations": 15,
+      "ref": "同默认样本"
+    },
+    "metric": {
+      "entities": 11,
+      "relations": 18,
+      "ref": "同默认样本"
+    },
+    "trace": {
+      "entities": 11,
+      "relations": 24,
+      "calls": 7,
+      "ref": "同默认样本"
+    }
+  },
+  "graph": {
+    "entities": 558,
+    "relations": 574,
+    "dangling": 0,
+    "ref": "F-11 补充样本"
+  },
+  "reachability": {
+    "application": "电子商城",
+    "contains_services": 10,
+    "reachable_datasets": 3,
+    "reachable_alerts": 1,
+    "alert_event_ids": [
+      "900001"
+    ],
+    "ref": "F-11 补充样本：恰好 1 条可达告警"
+  }
+}

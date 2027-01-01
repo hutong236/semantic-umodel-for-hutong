@@ -26,6 +26,23 @@ test('原始快照和业务可达性',()=>{
   assert.deepEqual([SAMPLE.alert.events.length,g.counts.entities.alert,g.counts.relations.affects],[1056,533,523]);
   assert.deepEqual([sources.cmdb.entities.length,sources.cmdb.relations.length,sources.cmdb.skipped.length],[7,7,1]);
 });
+test('ID-01 实体 ID 与 umodel-model.md 第 7 节七组向量逐字节一致',()=>{
+  // workspace=ymall、environment=prod；期望值抄自文档，不从引擎反推
+  const vectors=[
+    ['application','cmdb:54','0f597b3349a35192a0f5439db2fe0558'],
+    ['service','yshop-mall','09b8876149a55f0ab669e7a37c861d48'],
+    ['service','yshop-gateway','0457c7cc2f565f019f52a67618e54bf2'],
+    ['resource','cmdb:60','43a55cb814f851c5b9db8ada20f8d848'],
+    ['resource','cmdb:59','90a90748c048567ea4bea7ac38f4c949'],
+    ['dataset','metric:service-metrics','90d9640ed4615dd58cfb06f9a6bd789a'],
+    ['dataset','log:app-log-*','d1e6294d6c9e5b5a9c59787316ae0503'],
+  ];
+  for (const [kind,key,id] of vectors) assert.equal(E.entityId('ymall','prod',kind,key),id,kind+'/'+key);
+  // 中文与非 ASCII 原样进入序列化；<> & 不转义（与参考工程一致，期望值同 testdata/id-vectors.json 的 html-chars 向量）
+  assert.equal(E.entityId('ymall','prod','dataset','log:电子商城-日志'),'94a8905480345128a9c0962fbfadd2eb');
+  assert.equal(E.entityId('ymall','prod','service','<>&'),'13c187f15d1e5a3fac41dc04549805cd');
+  assert.notEqual(E.entityId('ymall-test','prod','service','yshop-mall'),E.entityId('ymall','prod','service','yshop-mall'));
+});
 test('独立补充样本只新增一条可达业务告警',()=>{
   const {g,alerts}=graph('aiops',fixture(SAMPLE));
   assert.deepEqual([g.entities.length,g.relations.length,alerts.length,SAMPLE.alert.events.length],[558,574,1,1056]);

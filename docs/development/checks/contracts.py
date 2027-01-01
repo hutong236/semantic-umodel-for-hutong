@@ -57,9 +57,46 @@ for name, x in [
     ("ValueRule", dict(mode="template")),
     ("SecretInput", dict(password="123")),
     ("DraftInput", dict(mode="copy", base_fingerprint="abc")),
+    # FieldOwner 按 mode 分支：缺必带属性、带不属于该分支的属性、回退超过一层均被拒
+    ("FieldOwner", dict(mode="derived")),
+    ("FieldOwner", dict(mode="const")),
+    ("FieldOwner", dict(mode="template")),
+    ("FieldOwner", dict(mode="key", source="cmdb")),
+    ("FieldOwner", dict(mode="perSource", derived="identityStatus")),
+    (
+        "FieldOwner",
+        dict(mode="source", fallback=dict(mode="key", fallback=dict(mode="key"))),
+    ),
 ]:
     assert not validator(name).is_valid(x), (name, x)
-print("Invalid cases rejected: 8")
+print("Invalid cases rejected: 14")
+# FieldOwner 的合法形态：原型默认规则用到的五种写法都通过，且恰好命中一个分支
+def branches(name):
+    return [
+        Draft4Validator(
+            {"$ref": f"#/components/schemas/{name}/oneOf/{i}", "components": d["components"]},
+            format_checker=FormatChecker(),
+        )
+        for i in range(len(schemas[name]["oneOf"]))
+    ]
+
+
+owner_branches = branches("FieldOwner")
+n = 0
+for x in [
+    dict(mode="source", source="cmdb"),
+    dict(mode="source"),
+    dict(mode="source", source="cmdb", fallback=dict(mode="key")),
+    dict(mode="perSource"),
+    dict(mode="derived", derived="identityStatus"),
+]:
+    validator("FieldOwner").validate(x)
+    assert sum(b.is_valid(x) for b in owner_branches) == 1, x
+    n += 1
+assert not validator("FieldFallback").is_valid(
+    dict(mode="source", fallback=dict(mode="key"))
+), "FieldFallback 不允许再出现 fallback"
+print("FieldOwner valid shapes:", n)
 for path, items in d["paths"].items():
     for meth, obj in items.items():
         if meth != "get" and obj["x-roles"]:

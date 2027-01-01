@@ -1,0 +1,557 @@
+{
+  "elapsedSeconds": 0.11,
+  "rows": [
+    {
+      "__name__": "app:container_memory_limit:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-h5"
+    },
+    {
+      "__name__": "app:container_cpu_usage:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gateway"
+    },
+    {
+      "__name__": "app:container_network_transmit:rate_bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-gen"
+    },
+    {
+      "__name__": "app:container_memory_working_set:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gateway"
+    },
+    {
+      "__name__": "app:container_cpu_usage:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gen"
+    },
+    {
+      "__name__": "app:container_cpu_usage:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-upms"
+    },
+    {
+      "__name__": "app:pod_status:ready",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-gen"
+    },
+    {
+      "__name__": "app:container_memory_limit:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-mall"
+    },
+    {
+      "__name__": "app:container_memory_limit:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-weixin"
+    },
+    {
+      "__name__": "app:container_cpu_usage:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-monitor"
+    },
+    {
+      "__name__": "app:container_restarts:total",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-xxljob"
+    },
+    {
+      "__name__": "app:container_memory_working_set:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-weixin"
+    },
+    {
+      "__name__": "app:container_cpu_limit:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-h5"
+    },
+    {
+      "__name__": "app:pod_status:ready",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-weixin"
+    },
+    {
+      "__name__": "app:container_network_transmit:rate_bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-auth"
+    },
+    {
+      "__name__": "app:container_cpu_usage:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-mall"
+    },
+    {
+      "__name__": "app:container_memory_limit:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gateway"
+    },
+    {
+      "__name__": "app:container_memory_working_set:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gen"
+    },
+    {
+      "__name__": "app:container_restarts:total",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gen"
+    },
+    {
+      "__name__": "app:container_cpu_limit:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-xxljob"
+    },
+    {
+      "__name__": "app:container_restarts:total",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-weixin"
+    },
+    {
+      "__name__": "app:container_restarts:total",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-auth"
+    },
+    {
+      "__name__": "app:container_memory_working_set:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-auth"
+    },
+    {
+      "__name__": "app:container_cpu_limit:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-weixin"
+    },
+    {
+      "__name__": "app:container_network_transmit:rate_bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-gateway"
+    },
+    {
+      "__name__": "app:container_memory_limit:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gen"
+    },
+    {
+      "__name__": "app:container_network_transmit:rate_bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-monitor"
+    },
+    {
+      "__name__": "app:container_restarts:total",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gateway"
+    },
+    {
+      "__name__": "app:container_cpu_limit:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-mall"
+    },
+    {
+      "__name__": "app:pod_status:ready",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-monitor"
+    },
+    {
+      "__name__": "app:pod_status:ready",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-h5"
+    },
+    {
+      "__name__": "app:container_network_transmit:rate_bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-weixin"
+    },
+    {
+      "__name__": "app:container_memory_working_set:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-monitor"
+    },
+    {
+      "__name__": "app:container_cpu_usage:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-h5"
+    },
+    {
+      "__name__": "app:pod_status:ready",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-upms"
+    },
+    {
+      "__name__": "app:pod_status:ready",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-gateway"
+    },
+    {
+      "__name__": "app:container_restarts:total",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-monitor"
+    },
+    {
+      "__name__": "app:container_memory_working_set:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-h5"
+    },
+    {
+      "__name__": "app:container_memory_working_set:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-mall"
+    },
+    {
+      "__name__": "app:container_cpu_limit:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gen"
+    },
+    {
+      "__name__": "app:pod_status:ready",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-xxljob"
+    },
+    {
+      "__name__": "app:pod_status:ready",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-mall"
+    },
+    {
+      "__name__": "app:container_memory_working_set:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-xxljob"
+    },
+    {
+      "__name__": "app:container_memory_working_set:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-upms"
+    },
+    {
+      "__name__": "app:container_memory_limit:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-xxljob"
+    },
+    {
+      "__name__": "app:container_cpu_limit:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-gateway"
+    },
+    {
+      "__name__": "app:container_cpu_usage:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-auth"
+    },
+    {
+      "__name__": "app:container_network_transmit:rate_bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-h5"
+    },
+    {
+      "__name__": "app:container_network_transmit:rate_bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-upms"
+    },
+    {
+      "__name__": "app:container_cpu_limit:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-monitor"
+    },
+    {
+      "__name__": "app:container_memory_limit:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-upms"
+    },
+    {
+      "__name__": "app:container_memory_limit:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-auth"
+    },
+    {
+      "__name__": "app:container_restarts:total",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-upms"
+    },
+    {
+      "__name__": "app:pod_status:ready",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-auth"
+    },
+    {
+      "__name__": "app:container_restarts:total",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-mall"
+    },
+    {
+      "__name__": "app:container_cpu_limit:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-auth"
+    },
+    {
+      "__name__": "app:container_cpu_usage:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-weixin"
+    },
+    {
+      "__name__": "app:container_memory_limit:bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-monitor"
+    },
+    {
+      "__name__": "app:container_cpu_usage:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-xxljob"
+    },
+    {
+      "__name__": "app:container_network_transmit:rate_bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-xxljob"
+    },
+    {
+      "__name__": "app:container_restarts:total",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-h5"
+    },
+    {
+      "__name__": "app:container_cpu_limit:cores",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "container": "<容器名>",
+      "service_name": "yshop-upms"
+    },
+    {
+      "__name__": "app:container_network_transmit:rate_bytes",
+      "namespace": "shopping",
+      "env": "prod",
+      "pod": "<Pod 名>",
+      "app_id": "mall",
+      "service_name": "yshop-mall"
+    }
+  ],
+  "rawBytes": 11052,
+  "avgRowBytes": 175.4,
+  "metadataStatus": 400
+}

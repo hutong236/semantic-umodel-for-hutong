@@ -1,0 +1,128 @@
+{
+  "collected_at": 1798473797,
+  "workspace": "ymall-test",
+  "environment": "prod",
+  "domain": "aiops",
+  "layer": [
+    2,
+    3
+  ],
+  "sample": "default",
+  "model": "aiops",
+  "note": "aiops 默认模型 + 默认样本",
+  "prototype_sources": [
+    {
+      "path": "docs/product/prototype/data.js",
+      "sha256": "5bfa86f33c37d8f205f210e032d40b96ad962b811944ff93e8c906512dda0913"
+    },
+    {
+      "path": "docs/product/prototype/business-fixture.js",
+      "sha256": "ff436e02684de592b0f6e0733251e2c336aab5d2a1e39cd29336bcc94bdb5ef2"
+    },
+    {
+      "path": "docs/product/prototype/adapt.js",
+      "sha256": "8885bbab3ca5ff0b54e683237569ceb690e14d580d73a6c32b235463215364d5"
+    },
+    {
+      "path": "docs/product/prototype/model.js",
+      "sha256": "c8b438a1cae76bd41e6dc0b8adc5f9d7d71ed716f8723e04c26fa29010ff5bc5"
+    },
+    {
+      "path": "docs/product/prototype/engine.js",
+      "sha256": "a00c3d114ee9ccde42964a2152a5ea499c324e579d44c1613e9f2357c02ec52a"
+    }
+  ],
+  "files": [
+    {
+      "path": "convert/alert.json",
+      "sha256": "e119933c91c9f7683e96142ab0cde243f90de66d2b2e8a37b6201f12960858bf",
+      "bytes": 726039,
+      "records": {
+        "entities": 535,
+        "relations": 523,
+        "skipped": 0,
+        "hints": 1,
+        "errors": 0,
+        "warnings": 2,
+        "excluded": 0,
+        "episodes": 533
+      }
+    },
+    {
+      "path": "convert/cmdb.json",
+      "sha256": "20f97c2a8514b85d818a6986b74a824661b458c53ad70ad9c1c769d3890bcd35",
+      "bytes": 7278,
+      "records": {
+        "entities": 7,
+        "relations": 7,
+        "skipped": 1,
+        "hints": 0,
+        "errors": 0,
+        "warnings": 7
+      }
+    },
+    {
+      "path": "convert/log.json",
+      "sha256": "85801e5583135a9901906b66704ee28dc548890b69c119eb594186f51e927b2e",
+      "bytes": 13054,
+      "records": {
+        "entities": 10,
+        "relations": 15,
+        "skipped": 0,
+        "hints": 0,
+        "errors": 0,
+        "warnings": 0,
+        "excluded": 0
+      }
+    },
+    {
+      "path": "convert/metric.json",
+      "sha256": "0aaafcc372b367d51c46bdbace9b3ac7855e52bc4037b8a9f926256748d6ba0a",
+      "bytes": 14732,
+      "records": {
+        "entities": 11,
+        "relations": 18,
+        "elements": 1,
+        "skipped": 0,
+        "hints": 1,
+        "errors": 0,
+        "warnings": 0,
+        "excluded": 0
+      }
+    },
+    {
+      "path": "convert/trace.json",
+      "sha256": "06ecbb1ce75ac23e688e5ca3762cd39e7f812619f49f9a807d6d37e23e5bcc6d",
+      "bytes": 20348,
+      "records": {
+        "entities": 11,
+        "relations": 24,
+        "skipped": 0,
+        "hints": 10,
+        "errors": 0,
+        "warnings": 0,
+        "excluded": 1,
+        "edges": 7
+      }
+    },
+    {
+      "path": "expected.json",
+      "sha256": "226e071174f2a81945bcc8901e6323b1912fc6691a842a4a7c434cdeaf889da9",
+      "bytes": 2353,
+      "records": {
+        "documents": 2
+      }
+    },
+    {
+      "path": "graph.json",
+      "sha256": "9a683b2f102dc6726a014c7c43efb463d439deef3cad685044503298181bfb19",
+      "bytes": 1275515,
+      "records": {
+        "entities": 557,
+        "relations": 573,
+        "elements": 1,
+        "dangling": 0
+      }
+    }
+  ]
+}

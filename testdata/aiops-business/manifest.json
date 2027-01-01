@@ -1,0 +1,134 @@
+{
+  "collected_at": 1798473797,
+  "workspace": "ymall-test",
+  "environment": "prod",
+  "domain": "aiops",
+  "layer": [
+    2,
+    3
+  ],
+  "sample": "business",
+  "model": "aiops",
+  "note": "aiops 默认模型 + 补充样本（snapshot.json 叠加在 ../snapshot 上）",
+  "prototype_sources": [
+    {
+      "path": "docs/product/prototype/data.js",
+      "sha256": "5bfa86f33c37d8f205f210e032d40b96ad962b811944ff93e8c906512dda0913"
+    },
+    {
+      "path": "docs/product/prototype/business-fixture.js",
+      "sha256": "ff436e02684de592b0f6e0733251e2c336aab5d2a1e39cd29336bcc94bdb5ef2"
+    },
+    {
+      "path": "docs/product/prototype/adapt.js",
+      "sha256": "8885bbab3ca5ff0b54e683237569ceb690e14d580d73a6c32b235463215364d5"
+    },
+    {
+      "path": "docs/product/prototype/model.js",
+      "sha256": "c8b438a1cae76bd41e6dc0b8adc5f9d7d71ed716f8723e04c26fa29010ff5bc5"
+    },
+    {
+      "path": "docs/product/prototype/engine.js",
+      "sha256": "a00c3d114ee9ccde42964a2152a5ea499c324e579d44c1613e9f2357c02ec52a"
+    }
+  ],
+  "files": [
+    {
+      "path": "convert/alert.json",
+      "sha256": "d3934485602f0a684b2039123f117c1b3abac2d8fdb9f9f0ae67f3d15ba08f42",
+      "bytes": 727901,
+      "records": {
+        "entities": 538,
+        "relations": 525,
+        "skipped": 0,
+        "hints": 1,
+        "errors": 0,
+        "warnings": 1,
+        "excluded": 0,
+        "episodes": 534
+      }
+    },
+    {
+      "path": "convert/cmdb.json",
+      "sha256": "20f97c2a8514b85d818a6986b74a824661b458c53ad70ad9c1c769d3890bcd35",
+      "bytes": 7278,
+      "records": {
+        "entities": 7,
+        "relations": 7,
+        "skipped": 1,
+        "hints": 0,
+        "errors": 0,
+        "warnings": 7
+      }
+    },
+    {
+      "path": "convert/log.json",
+      "sha256": "85801e5583135a9901906b66704ee28dc548890b69c119eb594186f51e927b2e",
+      "bytes": 13054,
+      "records": {
+        "entities": 10,
+        "relations": 15,
+        "skipped": 0,
+        "hints": 0,
+        "errors": 0,
+        "warnings": 0,
+        "excluded": 0
+      }
+    },
+    {
+      "path": "convert/metric.json",
+      "sha256": "0aaafcc372b367d51c46bdbace9b3ac7855e52bc4037b8a9f926256748d6ba0a",
+      "bytes": 14732,
+      "records": {
+        "entities": 11,
+        "relations": 18,
+        "elements": 1,
+        "skipped": 0,
+        "hints": 1,
+        "errors": 0,
+        "warnings": 0,
+        "excluded": 0
+      }
+    },
+    {
+      "path": "convert/trace.json",
+      "sha256": "06ecbb1ce75ac23e688e5ca3762cd39e7f812619f49f9a807d6d37e23e5bcc6d",
+      "bytes": 20348,
+      "records": {
+        "entities": 11,
+        "relations": 24,
+        "skipped": 0,
+        "hints": 10,
+        "errors": 0,
+        "warnings": 0,
+        "excluded": 1,
+        "edges": 7
+      }
+    },
+    {
+      "path": "expected.json",
+      "sha256": "9c0e2a3e321c9b0f5cc70b6d52340038300099d205beecbf93198d2fe32fe219",
+      "bytes": 1277,
+      "records": {
+        "documents": 2
+      }
+    },
+    {
+      "path": "graph.json",
+      "sha256": "f3c5a9dd8454992ea46fbd319bc586845ae5cfdd7b2cb43b5b8cb3b61092c7d6",
+      "bytes": 1277548,
+      "records": {
+        "entities": 558,
+        "relations": 574,
+        "elements": 1,
+        "dangling": 0
+      }
+    },
+    {
+      "path": "snapshot.json",
+      "sha256": "562cbfdbf4ae46f8286ea66e8e6b9a5721f23c9b1c2142f8347ce6b2fd673315",
+      "bytes": 595,
+      "records": {}
+    }
+  ]
+}

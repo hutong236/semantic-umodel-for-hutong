@@ -1,0 +1,8108 @@
+{
+  "elapsedSeconds": 1.1,
+  "commonFields": [
+    {
+      "id": 1,
+      "name": "department",
+      "label": "部门",
+      "code": null,
+      "type": "select",
+      "required": false
+    },
+    {
+      "id": 2,
+      "name": "owner",
+      "label": "负责人",
+      "code": null,
+      "type": "text",
+      "required": false
+    }
+  ],
+  "models": [
+    {
+      "id": 1,
+      "name": "物理服务器",
+      "code": "physical_server",
+      "category": "server",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "IP地址",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ipmi_ip",
+          "label": "IPMI地址",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "mac_address",
+          "label": "MAC地址",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "服务器型号",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "supplier",
+          "label": "供应商",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "monitoring_agent",
+          "label": "监控代理",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "os_version",
+          "label": "操作系统版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "os_type",
+          "label": "操作系统类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cpu_cores",
+          "label": "CPU核心数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "memory_gb",
+          "label": "内存(GB)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "disk_total",
+          "label": "磁盘总容量",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "tags",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后上报时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "虚拟机",
+      "code": "virtual_machine",
+      "category": "server",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "uuid",
+          "label": "VM UUID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "os_type",
+          "label": "操作系统类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "os_version",
+          "label": "操作系统版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cpu_cores",
+          "label": "CPU核心数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "memory_gb",
+          "label": "内存(GB)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "disk_total",
+          "label": "磁盘总容量",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vm_name",
+          "label": "虚拟机名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vm_id",
+          "label": "虚拟机ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "network",
+          "label": "网络",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "os_template",
+          "label": "操作系统模板",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "power_state",
+          "label": "电源状态",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cluster_name",
+          "label": "集群名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后上报时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "光纤交换机",
+      "code": "fiber_switch",
+      "category": "network",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "supplier",
+          "label": "供应商",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cost",
+          "label": "采购成本(元)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "存储设备",
+      "code": "storage_device",
+      "category": "storage",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "storage_type",
+          "label": "存储类型",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "total_capacity",
+          "label": "总容量",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "used_capacity",
+          "label": "已用容量",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "raid_level",
+          "label": "RAID级别",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "disk_count",
+          "label": "磁盘数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "supplier",
+          "label": "供应商",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cost",
+          "label": "采购成本(元)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "数据库服务器",
+      "code": "database_server",
+      "category": "database",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "db_type",
+          "label": "数据库类型",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "version",
+          "label": "数据库版本",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "port",
+          "label": "端口",
+          "type": "number",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "charset",
+          "label": "字符集",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "data_path",
+          "label": "数据目录",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "supplier",
+          "label": "供应商",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "负载均衡器",
+      "code": "load_balancer",
+      "category": "network",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "supplier",
+          "label": "供应商",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cost",
+          "label": "采购成本(元)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "防火墙",
+      "code": "firewall_device",
+      "category": "network",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "supplier",
+          "label": "供应商",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cost",
+          "label": "采购成本(元)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "路由器",
+      "code": "router",
+      "category": "network",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "routing_protocol",
+          "label": "路由协议",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "wan_ports",
+          "label": "WAN端口数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "lan_ports",
+          "label": "LAN端口数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "firmware_version",
+          "label": "固件版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "supplier",
+          "label": "供应商",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cost",
+          "label": "采购成本(元)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "交换机",
+      "code": "switch",
+      "category": "network",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "switch_type",
+          "label": "交换机类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "port_count",
+          "label": "端口数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "port_speed",
+          "label": "端口速率",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "stacking_support",
+          "label": "堆叠支持",
+          "type": "checkbox",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "firmware_version",
+          "label": "固件版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "supplier",
+          "label": "供应商",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cost",
+          "label": "采购成本(元)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "无线AP",
+      "code": "wireless_ap",
+      "category": "network",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "wifi_standard",
+          "label": "WiFi标准",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "frequency_band",
+          "label": "频段",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "max_clients",
+          "label": "最大接入数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "coverage_area",
+          "label": "覆盖面积(㎡)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "controller_ip",
+          "label": "控制器IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "无线控制器",
+      "code": "wireless_controller",
+      "category": "network",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "max_aps",
+          "label": "最大AP数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "managed_ap_count",
+          "label": "已管理AP数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "firmware_version",
+          "label": "固件版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "机柜",
+      "code": "rack",
+      "category": "infrastructure",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "rack_name",
+          "label": "机柜名称",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack_size_u",
+          "label": "总U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "used_u",
+          "label": "已用U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "location",
+          "label": "位置描述",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "power_capacity_w",
+          "label": "额定功率(W)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cooling_type",
+          "label": "散热方式",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "UPS",
+      "code": "ups",
+      "category": "infrastructure",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "设备名称",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "capacity_va",
+          "label": "额定容量(VA)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "capacity_w",
+          "label": "额定功率(W)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "battery_count",
+          "label": "电池数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "battery_runtime_min",
+          "label": "后备时间(分钟)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "firmware_version",
+          "label": "固件版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "PDU",
+      "code": "pdu",
+      "category": "infrastructure",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "设备名称",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "pdu_type",
+          "label": "PDU类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "outlet_count",
+          "label": "插座数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "max_current_a",
+          "label": "最大电流(A)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rated_power_w",
+          "label": "额定功率(W)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "firmware_version",
+          "label": "固件版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "VPN网关",
+      "code": "vpn_gateway",
+      "category": "security",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpn_type",
+          "label": "VPN类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "max_tunnels",
+          "label": "最大隧道数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "throughput",
+          "label": "吞吐量",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "firmware_version",
+          "label": "固件版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "IDS/IPS",
+      "code": "ids_ips",
+      "category": "security",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "detection_type",
+          "label": "检测类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "signature_version",
+          "label": "特征库版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "throughput",
+          "label": "吞吐量",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "firmware_version",
+          "label": "固件版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "WAF",
+      "code": "waf",
+      "category": "security",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "waf_type",
+          "label": "WAF类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "protected_domains",
+          "label": "防护域名数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "throughput",
+          "label": "吞吐量",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "firmware_version",
+          "label": "固件版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "K8s 节点",
+      "code": "k8s_node",
+      "category": "k8s",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "node_name",
+          "label": "节点名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "cluster_name",
+          "label": "所属集群",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "cluster_id",
+          "label": "集群ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "uid",
+          "label": "节点UID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "hostname",
+          "label": "主机名",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "ip_address",
+          "label": "IP 地址",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "node_role",
+          "label": "节点角色",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "k8s_version",
+          "label": "K8s 版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "os_type",
+          "label": "操作系统",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "os_image",
+          "label": "操作系统镜像",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "runtime_type",
+          "label": "运行时",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "container_runtime_version",
+          "label": "容器运行时版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cpu_cores",
+          "label": "CPU 核心数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "memory_gb",
+          "label": "内存大小(GB)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "labels",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "created_at",
+          "label": "创建时间",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后上报时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "K8s 集群",
+      "code": "k8s_cluster",
+      "category": "k8s",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "cluster_name",
+          "label": "集群名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "cluster_id",
+          "label": "集群ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "k8s_version",
+          "label": "K8s 版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "platform_type",
+          "label": "平台类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "api_endpoint",
+          "label": "API 地址",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "region",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "node_count",
+          "label": "节点数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "pod_count",
+          "label": "Pod 数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后上报时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "中间件",
+      "code": "middleware",
+      "category": "middleware",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "service_name",
+          "label": "服务名称",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "serial_number",
+          "label": "序列号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "asset_tag",
+          "label": "资产编号",
+          "type": "text",
+          "required": false,
+          "unique": true
+        },
+        {
+          "name": "middleware_type",
+          "label": "中间件类型",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "version",
+          "label": "版本",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "port",
+          "label": "端口",
+          "type": "number",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "ip_address",
+          "label": "管理IP地址",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "manufacturer",
+          "label": "厂商",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "model",
+          "label": "型号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "rack",
+          "label": "机柜名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_u",
+          "label": "起始U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "end_u",
+          "label": "结束U位",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "idc_location",
+          "label": "机房位置",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "purchase_date",
+          "label": "购买日期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "warranty_expiry",
+          "label": "保修到期",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "supplier",
+          "label": "供应商",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "environment",
+          "label": "环境",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "criticality",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "notes",
+          "label": "备注",
+          "type": "textarea",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "OA办公系统",
+      "code": "oa_system",
+      "category": "oa_system",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "app_code",
+          "label": "应用编码",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "app_type",
+          "label": "应用类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "business",
+          "label": "业务名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "importance",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "develop_team",
+          "label": "开发团队",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "git_repo",
+          "label": "Git仓库",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "version",
+          "label": "版本号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_time",
+          "label": "上线时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "tags",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "应用系统",
+      "code": "biz_application",
+      "category": "marketing_system",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "app_name",
+          "label": "应用名称",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "app_code",
+          "label": "应用编码",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "app_type",
+          "label": "应用类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "business",
+          "label": "所属业务",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "importance",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "develop_team",
+          "label": "负责团队",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "version",
+          "label": "版本号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "git_repo",
+          "label": "Git仓库",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "start_time",
+          "label": "上线时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "业务线",
+      "code": "marketing_biz",
+      "category": "marketing",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "app_code",
+          "label": "业务编码",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "business",
+          "label": "业务名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "importance",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "OA业务线",
+      "code": "oa_biz_line",
+      "category": "oa_system",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "app_code",
+          "label": "业务编码",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "business",
+          "label": "业务名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "importance",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "OA应用",
+      "code": "oa_application",
+      "category": "app_system",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "app_name",
+          "label": "应用名称",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "app_code",
+          "label": "应用编码",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "app_type",
+          "label": "应用类型",
+          "type": "select",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "business",
+          "label": "业务名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "importance",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "develop_team",
+          "label": "负责团队",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "version",
+          "label": "版本号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "容器",
+      "code": "container",
+      "category": "container",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "container_id",
+          "label": "容器 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "容器名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "host_id",
+          "label": "宿主机 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "image",
+          "label": "镜像",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "state",
+          "label": "状态",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "labels",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "networks",
+          "label": "网络配置",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "mounts",
+          "label": "挂载点",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "processes",
+          "label": "Top 进程",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后上报时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "华为云 ECS",
+      "code": "cloud_vm",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance_id",
+          "label": "实例 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "实例名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "flavor",
+          "label": "规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "image",
+          "label": "镜像",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "private_ip",
+          "label": "私网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "public_ip",
+          "label": "公网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "security_groups",
+          "label": "安全组",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "availability_zone",
+          "label": "可用区",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "华为云 RDS",
+      "code": "cloud_rds",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance_id",
+          "label": "实例 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "实例名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine",
+          "label": "数据库引擎",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine_version",
+          "label": "引擎版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "flavor",
+          "label": "规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "port",
+          "label": "端口",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "backup_strategy",
+          "label": "备份策略",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "IP",
+          "label": "IP",
+          "type": "text",
+          "required": true,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "华为云 OBS",
+      "code": "cloud_obs",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "bucket_name",
+          "label": "桶名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "bucket_type",
+          "label": "桶类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "storage_class",
+          "label": "存储类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "region",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "object_count",
+          "label": "对象数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "size",
+          "label": "桶容量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "华为云 VPC",
+      "code": "cloud_vpc",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "VPC 名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cidr",
+          "label": "CIDR 网段",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "subnets",
+          "label": "子网列表",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "华为云 ELB",
+      "code": "cloud_elb",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "loadbalancer_id",
+          "label": "负载均衡器 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "type",
+          "label": "类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "listeners",
+          "label": "监听器列表",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "pools",
+          "label": "后端服务器组",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "IP",
+          "label": "IP",
+          "type": "text",
+          "required": true,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "华为云 CDN",
+      "code": "cloud_cdn",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "domain_id",
+          "label": "域名 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "domain_name",
+          "label": "加速域名",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "service_type",
+          "label": "服务类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "business_type",
+          "label": "业务类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "华为云 CES",
+      "code": "cloud_ces",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "metric_name",
+          "label": "指标名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "namespace",
+          "label": "命名空间",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "dimensions",
+          "label": "维度",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "statistics",
+          "label": "统计数据",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "period",
+          "label": "周期",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "华为云 CCE",
+      "code": "cloud_cce",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "cluster_id",
+          "label": "集群 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "集群名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "version",
+          "label": "K8s 版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "nodes",
+          "label": "节点列表",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "IP",
+          "label": "IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "华为云 DMS",
+      "code": "cloud_dms",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance_id",
+          "label": "实例 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "实例名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine",
+          "label": "消息引擎",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine_version",
+          "label": "引擎版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "spec_code",
+          "label": "实例规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "storage_capacity",
+          "label": "存储容量(GB)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "partition_num",
+          "label": "分区数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "port",
+          "label": "端口",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "IP",
+          "label": "IP",
+          "type": "text",
+          "required": true,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "华为云 DCS",
+      "code": "cloud_dcs",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance_id",
+          "label": "实例 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "实例名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cache_engine",
+          "label": "缓存引擎",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine_version",
+          "label": "引擎版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "instance_class",
+          "label": "实例规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "capacity",
+          "label": "容量(GB)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "replica_count",
+          "label": "副本数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "port",
+          "label": "端口",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "IP",
+          "label": "IP",
+          "type": "text",
+          "required": true,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "华为云 CSS",
+      "code": "cloud_css",
+      "category": "huawei_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "cluster_id",
+          "label": "集群 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "集群名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "es_version",
+          "label": "ES 版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "security_mode",
+          "label": "安全模式",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "node_num",
+          "label": "节点数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "node_flavor",
+          "label": "节点规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "disk_capacity",
+          "label": "磁盘容量(GB)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "port",
+          "label": "端口",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "IP",
+          "label": "IP",
+          "type": "text",
+          "required": true,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "阿里云 ECS",
+      "code": "aliyun_ecs",
+      "category": "alibaba_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance_id",
+          "label": "实例 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "实例名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "instance_type",
+          "label": "实例规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "image_id",
+          "label": "镜像 ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "private_ip",
+          "label": "私网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "public_ip",
+          "label": "公网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "security_groups",
+          "label": "安全组",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "availability_zone",
+          "label": "可用区",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "region_id",
+          "label": "地域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "阿里云 RDS",
+      "code": "aliyun_rds",
+      "category": "alibaba_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance_id",
+          "label": "实例 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "实例名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine",
+          "label": "数据库引擎",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine_version",
+          "label": "引擎版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "instance_class",
+          "label": "实例规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "port",
+          "label": "端口",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "storage_size",
+          "label": "存储空间",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "阿里云 OSS",
+      "code": "aliyun_oss",
+      "category": "alibaba_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "bucket_name",
+          "label": "桶名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "storage_class",
+          "label": "存储类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "region",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "object_count",
+          "label": "对象数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "size",
+          "label": "桶容量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "acl",
+          "label": "访问控制",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "阿里云 VPC",
+      "code": "aliyun_vpc",
+      "category": "alibaba_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "VPC 名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "cidr",
+          "label": "CIDR 网段",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "region_id",
+          "label": "地域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vswitches",
+          "label": "交换机列表",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "阿里云 SLB",
+      "code": "aliyun_slb",
+      "category": "alibaba_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "loadbalancer_id",
+          "label": "负载均衡器 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "type",
+          "label": "类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "address",
+          "label": "服务地址",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "listeners",
+          "label": "监听器列表",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "AWS EC2",
+      "code": "aws_ec2",
+      "category": "aws",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance_id",
+          "label": "实例 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "实例名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "state",
+          "label": "状态",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "instance_type",
+          "label": "实例规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "image_id",
+          "label": "镜像 ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "private_ip",
+          "label": "私网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "public_ip",
+          "label": "公网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "security_groups",
+          "label": "安全组",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "availability_zone",
+          "label": "可用区",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "region",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "AWS RDS",
+      "code": "aws_rds",
+      "category": "aws",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "db_instance_identifier",
+          "label": "实例标识",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "engine",
+          "label": "数据库引擎",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine_version",
+          "label": "引擎版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "instance_class",
+          "label": "实例规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "port",
+          "label": "端口",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "allocated_storage",
+          "label": "已分配存储(GB)",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "multi_az",
+          "label": "多可用区",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "AWS S3",
+      "code": "aws_s3",
+      "category": "aws",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "bucket_name",
+          "label": "桶名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "region",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "creation_date",
+          "label": "创建时间",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "object_count",
+          "label": "对象数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "size",
+          "label": "桶容量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "versioning",
+          "label": "版本控制",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "AWS VPC",
+      "code": "aws_vpc",
+      "category": "aws",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "cidr",
+          "label": "CIDR 网段",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "state",
+          "label": "状态",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "is_default",
+          "label": "默认 VPC",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "region",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "subnets",
+          "label": "子网列表",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "AWS ELB",
+      "code": "aws_elb",
+      "category": "aws",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "loadbalancer_arn",
+          "label": "负载均衡器 ARN",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "type",
+          "label": "类型",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "scheme",
+          "label": "方案",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "listeners",
+          "label": "监听器列表",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "state",
+          "label": "状态",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "腾讯云 CVM",
+      "code": "tencent_cvm",
+      "category": "tencent_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance_id",
+          "label": "实例 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "实例名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "instance_type",
+          "label": "实例规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "image_id",
+          "label": "镜像 ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "private_ip",
+          "label": "私网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "public_ip",
+          "label": "公网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "security_groups",
+          "label": "安全组",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "region",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "腾讯云 CDB",
+      "code": "tencent_cdb",
+      "category": "tencent_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance_id",
+          "label": "实例 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "实例名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine",
+          "label": "数据库引擎",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "engine_version",
+          "label": "引擎版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "instance_type",
+          "label": "实例规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vpc_id",
+          "label": "VPC ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "port",
+          "label": "端口",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "volume_size",
+          "label": "磁盘容量(GB)",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "腾讯云 COS",
+      "code": "tencent_cos",
+      "category": "tencent_cloud",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "bucket_name",
+          "label": "桶名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "region",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "creation_date",
+          "label": "创建时间",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "object_count",
+          "label": "对象数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "size",
+          "label": "桶容量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "acl",
+          "label": "访问控制",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "Azure VM",
+      "code": "azure_vm",
+      "category": "azure",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "resource_id",
+          "label": "资源 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "虚拟机名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "power_state",
+          "label": "电源状态",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vm_size",
+          "label": "虚拟机规格",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "image",
+          "label": "镜像",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vnet_id",
+          "label": "虚拟网络 ID",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "private_ip",
+          "label": "私网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "public_ip",
+          "label": "公网 IP",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "resource_group",
+          "label": "资源组",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "location",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "Azure SQL",
+      "code": "azure_sql",
+      "category": "azure",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "resource_id",
+          "label": "资源 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "数据库名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "edition",
+          "label": "版本",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "compute_tier",
+          "label": "计算层级",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "vcore",
+          "label": "vCore 数",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "resource_group",
+          "label": "资源组",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "location",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "Azure Blob",
+      "code": "azure_blob",
+      "category": "azure",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "account_name",
+          "label": "存储账户名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "resource_group",
+          "label": "资源组",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "location",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "sku",
+          "label": "SKU",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "access_tier",
+          "label": "访问层级",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "blob_count",
+          "label": "Blob 数量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "size",
+          "label": "存储容量",
+          "type": "number",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "Azure VNet",
+      "code": "azure_vnet",
+      "category": "azure",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "resource_id",
+          "label": "资源 ID",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "label": "网络名称",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "address_space",
+          "label": "地址空间",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "resource_group",
+          "label": "资源组",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "location",
+          "label": "区域",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "subnets",
+          "label": "子网列表",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "label": "标签",
+          "type": "json",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "last_seen_at",
+          "label": "最后采集时间",
+          "type": "date",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "agent_id",
+          "label": "Agent标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_type",
+          "label": "来源类型",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "source_id",
+          "label": "来源标识",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "LTC系统-业务",
+      "code": "ltc_biz",
+      "category": "LTC",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "app_code",
+          "label": "业务编码",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "business",
+          "label": "业务名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "own",
+          "label": "业务负责人",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "LTC系统-应用",
+      "code": "ltc_application",
+      "category": "LTC_system",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "app_name",
+          "label": "应用名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "app_code",
+          "label": "应用编码",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "business",
+          "label": "业务名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "importance",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "develop_team",
+          "label": "负责团队",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "version",
+          "label": "版本号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "MySQL",
+      "code": "mysql",
+      "category": "database",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance",
+          "label": "",
+          "type": "string",
+          "required": true,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "Redis",
+      "code": "redis",
+      "category": "database",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance",
+          "label": "",
+          "type": "string",
+          "required": true,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "PostgreSQL",
+      "code": "postgresql",
+      "category": "database",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance",
+          "label": "",
+          "type": "string",
+          "required": true,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Nginx",
+      "code": "nginx",
+      "category": "middleware",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "instance",
+          "label": "",
+          "type": "string",
+          "required": true,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "邮件系统-业务",
+      "code": "mail_biz",
+      "category": "mail",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "app_code",
+          "label": "业务编码",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "business",
+          "label": "业务名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "own",
+          "label": "业务负责人",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "MAIL系统-应用",
+      "code": "mail_application",
+      "category": "mail_system",
+      "is_active": true,
+      "fields": [
+        {
+          "name": "app_name",
+          "label": "应用名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "app_code",
+          "label": "应用编码",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "business",
+          "label": "业务名称",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "importance",
+          "label": "重要等级",
+          "type": "select",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "develop_team",
+          "label": "负责团队",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "name": "version",
+          "label": "版本号",
+          "type": "text",
+          "required": false,
+          "unique": false
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": "LTC",
+      "name": "LTC系统-业务",
+      "children": [
+        {
+          "code": "LTC_system",
+          "name": "LTC系统-应用",
+          "children": []
+        }
+      ]
+    },
+    {
+      "code": "mail",
+      "name": "邮件系统-业务",
+      "children": [
+        {
+          "code": "mail_system",
+          "name": "邮件系统-应用",
+          "children": []
+        }
+      ]
+    },
+    {
+      "code": "server",
+      "name": "服务器",
+      "children": []
+    },
+    {
+      "code": "network",
+      "name": "网络设备",
+      "children": []
+    },
+    {
+      "code": "storage",
+      "name": "存储设备",
+      "children": []
+    },
+    {
+      "code": "database",
+      "name": "数据库",
+      "children": []
+    },
+    {
+      "code": "container",
+      "name": "容器平台",
+      "children": []
+    },
+    {
+      "code": "k8s",
+      "name": "Kubernetes",
+      "children": []
+    },
+    {
+      "code": "middleware",
+      "name": "中间件",
+      "children": []
+    },
+    {
+      "code": "huawei_cloud",
+      "name": "华为云",
+      "children": []
+    },
+    {
+      "code": "infrastructure",
+      "name": "基础设施",
+      "children": []
+    },
+    {
+      "code": "security",
+      "name": "安全设备",
+      "children": []
+    },
+    {
+      "code": "alibaba_cloud",
+      "name": "阿里云",
+      "children": []
+    },
+    {
+      "code": "oa_system",
+      "name": "OA办公系统",
+      "children": [
+        {
+          "code": "app_system",
+          "name": "应用系统",
+          "children": []
+        }
+      ]
+    },
+    {
+      "code": "aws",
+      "name": "AWS",
+      "children": []
+    },
+    {
+      "code": "tencent_cloud",
+      "name": "腾讯云",
+      "children": []
+    },
+    {
+      "code": "azure",
+      "name": "Azure",
+      "children": []
+    },
+    {
+      "code": "marketing",
+      "name": "营销业务",
+      "children": [
+        {
+          "code": "mall",
+          "name": "电子商城",
+          "children": []
+        },
+        {
+          "code": "marketing_system",
+          "name": "应用系统",
+          "children": []
+        }
+      ]
+    }
+  ],
+  "relationTypes": [
+    {
+      "id": 1,
+      "name": "包含",
+      "code": "contains",
+      "description": "组成关系，表示一个设备是另一个设备的组成部分",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 2,
+      "name": "运行于",
+      "code": "runs_on",
+      "description": "运行依赖，表示一个设备在另一个设备上运行",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 3,
+      "name": "连接",
+      "code": "connects_to",
+      "description": "网络连接，表示两个设备之间有网络连接",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 4,
+      "name": "依赖",
+      "code": "depends_on",
+      "description": "服务依赖，表示一个设备依赖另一个设备的服务",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 5,
+      "name": "归属",
+      "code": "owns",
+      "description": "归属关系，表示一个设备属于另一个设备或组织",
+      "is_active": false,
+      "status": null
+    },
+    {
+      "id": 6,
+      "name": "备份",
+      "code": "backup_of",
+      "description": "备份关系，表示一个设备是另一个设备的备份",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 7,
+      "name": "复制",
+      "code": "replicated_to",
+      "description": "数据复制，表示数据从一个设备复制到另一个设备",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 8,
+      "name": "支撑",
+      "code": "supports",
+      "description": "支撑关系，表示一个设备为另一个设备提供支撑服务",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 9,
+      "name": "隶属",
+      "code": "belongs_to",
+      "description": "隶属关系，表示子资源归属于父资源（如节点属于集群、工作负载属于命名空间）",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 11,
+      "name": "调用",
+      "code": "calls",
+      "description": "调用关系，表示一个服务调用另一个服务（应用层拓扑主关系）",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 12,
+      "name": "挂载",
+      "code": "mounts",
+      "description": "挂载关系，表示服务器/实例挂载存储资源",
+      "is_active": true,
+      "status": null
+    },
+    {
+      "id": 13,
+      "name": "使用存储网络",
+      "code": "uses_fabric",
+      "description": "光纤通道关系，表示服务器经由 FC 交换机接入存储网络",
+      "is_active": true,
+      "status": null
+    }
+  ],
+  "devices": [
+    {
+      "id": 7,
+      "cmdb_id": "CMDB-CI-0000000007",
+      "name": "演示-营销业务线",
+      "model_id": 23,
+      "model_name": "业务线",
+      "model_category": "marketing",
+      "status": "online",
+      "fv": {
+        "app_code": "MKT-BIZ-001",
+        "business": "演示-营销业务线",
+        "department": "<已脱敏>",
+        "owner": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 9,
+      "cmdb_id": "CMDB-CI-0000000009",
+      "name": "演示-OA办公业务线",
+      "model_id": 24,
+      "model_name": "OA业务线",
+      "model_category": "oa_system",
+      "status": "online",
+      "fv": {
+        "app_code": "OA-BIZ-001",
+        "business": "演示-OA办公业务线",
+        "department": "<已脱敏>",
+        "owner": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 34,
+      "cmdb_id": "CMDB-CI-0000000034",
+      "name": "jomoo-jmbpq-sit-by-cce",
+      "model_id": 31,
+      "model_name": "华为云 ELB",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "department": "<已脱敏>",
+        "loadbalancer_id": "<已脱敏>",
+        "name": "<已脱敏>",
+        "pools": "",
+        "type": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 44,
+      "cmdb_id": "CMDB-CI-0000000044",
+      "name": "bizc-es-dev-01-2",
+      "model_id": 37,
+      "model_name": "华为云 CSS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 43,
+      "cmdb_id": "CMDB-CI-0000000043",
+      "name": "bizc-es-dev-01-1",
+      "model_id": 37,
+      "model_name": "华为云 CSS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 42,
+      "cmdb_id": "CMDB-CI-0000000042",
+      "name": "ltc_test",
+      "model_id": 28,
+      "model_name": "华为云 RDS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "department": "<已脱敏>",
+        "instance_id": "<已脱敏>",
+        "name": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 41,
+      "cmdb_id": "CMDB-CI-0000000041",
+      "name": "ltc-uat-01",
+      "model_id": 34,
+      "model_name": "华为云 CCE",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 17,
+      "cmdb_id": "CMDB-CI-0000000017",
+      "name": "LTC系统",
+      "model_id": 55,
+      "model_name": "LTC系统-业务",
+      "model_category": "LTC",
+      "status": "online",
+      "fv": {
+        "app_code": "ltc_biz_001",
+        "business": "LTC系统-业务",
+        "department": "<已脱敏>",
+        "own": "<已脱敏>",
+        "owner": "<已脱敏>"
+      },
+      "tags": []
+    },
+    {
+      "id": 4,
+      "cmdb_id": "CMDB-CI-0000000004",
+      "name": "演示核心交换机",
+      "model_id": 9,
+      "model_name": "交换机",
+      "model_category": "network",
+      "status": "online",
+      "fv": {
+        "asset_tag": "",
+        "cost": "<已脱敏>",
+        "criticality": "",
+        "department": "<已脱敏>",
+        "environment": "",
+        "firmware_version": "",
+        "hostname": "<已脱敏>",
+        "idc_location": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "manufacturer": "<已脱敏>",
+        "model": "<已脱敏>",
+        "notes": "",
+        "owner": "<已脱敏>",
+        "port_count": "<已脱敏>",
+        "port_speed": "<已脱敏>",
+        "purchase_date": "",
+        "rack": "<已脱敏>",
+        "serial_number": "",
+        "stacking_support": "",
+        "start_u": "<已脱敏>",
+        "supplier": "",
+        "switch_type": "<已脱敏>",
+        "warranty_expiry": ""
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 5,
+      "cmdb_id": "CMDB-CI-0000000005",
+      "name": "演示K8s集群",
+      "model_id": 19,
+      "model_name": "K8s 集群",
+      "model_category": "k8s",
+      "status": "online",
+      "fv": {
+        "agent_id": "",
+        "api_endpoint": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "cluster_name": "<已脱敏>",
+        "department": "<已脱敏>",
+        "environment": "production",
+        "k8s_version": "<已脱敏>",
+        "last_seen_at": "",
+        "node_count": "<已脱敏>",
+        "owner": "<已脱敏>",
+        "platform_type": "<已脱敏>",
+        "pod_count": "<已脱敏>",
+        "region": "<已脱敏>",
+        "source_id": "",
+        "source_type": ""
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 10,
+      "cmdb_id": "CMDB-CI-0000000010",
+      "name": "演示-营销系统",
+      "model_id": 22,
+      "model_name": "应用系统",
+      "model_category": "marketing_system",
+      "status": "online",
+      "fv": {
+        "app_code": "MKT-APP-001",
+        "app_name": "演示-营销系统",
+        "app_type": "web",
+        "business": "演示-营销业务线",
+        "department": "<已脱敏>",
+        "develop_team": "<已脱敏>",
+        "git_repo": "",
+        "importance": "s",
+        "owner": "<已脱敏>",
+        "start_time": "",
+        "version": "1.0.0"
+      },
+      "tags": [
+        "业务应用"
+      ]
+    },
+    {
+      "id": 11,
+      "cmdb_id": "CMDB-CI-0000000011",
+      "name": "演示-销售管理系统",
+      "model_id": 22,
+      "model_name": "应用系统",
+      "model_category": "marketing_system",
+      "status": "online",
+      "fv": {
+        "app_code": "MKT-APP-002",
+        "app_name": "演示-销售管理系统",
+        "app_type": "web",
+        "business": "演示-营销业务线",
+        "department": "<已脱敏>",
+        "develop_team": "<已脱敏>",
+        "git_repo": "",
+        "importance": "a",
+        "owner": "<已脱敏>",
+        "start_time": "",
+        "version": "1.0.0"
+      },
+      "tags": [
+        "核心业务"
+      ]
+    },
+    {
+      "id": 12,
+      "cmdb_id": "CMDB-CI-0000000012",
+      "name": "演示-客户服务系统",
+      "model_id": 22,
+      "model_name": "应用系统",
+      "model_category": "marketing_system",
+      "status": "online",
+      "fv": {
+        "app_code": "MKT-APP-003",
+        "app_name": "演示-客户服务系统",
+        "app_type": "web",
+        "business": "演示-营销业务线",
+        "department": "<已脱敏>",
+        "develop_team": "<已脱敏>",
+        "git_repo": "",
+        "importance": "a",
+        "owner": "<已脱敏>",
+        "start_time": "",
+        "version": "1.0.0"
+      },
+      "tags": [
+        "电商业务"
+      ]
+    },
+    {
+      "id": 15,
+      "cmdb_id": "CMDB-CI-0000000015",
+      "name": "演示-OA审批系统",
+      "model_id": 25,
+      "model_name": "OA应用",
+      "model_category": "app_system",
+      "status": "online",
+      "fv": {
+        "app_code": "OA-APP-001",
+        "app_name": "演示-OA审批系统",
+        "app_type": "web",
+        "business": "演示-OA办公业务线",
+        "department": "<已脱敏>",
+        "develop_team": "<已脱敏>",
+        "importance": "a",
+        "owner": "<已脱敏>",
+        "version": "1.0.0"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 16,
+      "cmdb_id": "CMDB-CI-0000000016",
+      "name": "演示-OA门户系统",
+      "model_id": 25,
+      "model_name": "OA应用",
+      "model_category": "app_system",
+      "status": "online",
+      "fv": {
+        "app_code": "OA-APP-002",
+        "app_name": "演示-OA门户系统",
+        "app_type": "web",
+        "business": "演示-OA办公业务线",
+        "department": "<已脱敏>",
+        "develop_team": "<已脱敏>",
+        "importance": "b",
+        "owner": "<已脱敏>",
+        "version": "1.0.0"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 6,
+      "cmdb_id": "CMDB-CI-0000000006",
+      "name": "演示Redis中间件",
+      "model_id": 20,
+      "model_name": "中间件",
+      "model_category": "middleware",
+      "status": "online",
+      "fv": {
+        "department": "<已脱敏>",
+        "middleware_type": "<已脱敏>",
+        "owner": "<已脱敏>",
+        "port": "<已脱敏>",
+        "service_name": "<已脱敏>",
+        "version": "7.0.12"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 3,
+      "cmdb_id": "CMDB-CI-0000000003",
+      "name": "演示存储阵列",
+      "model_id": 4,
+      "model_name": "存储设备",
+      "model_category": "storage",
+      "status": "online",
+      "fv": {
+        "department": "<已脱敏>",
+        "disk_count": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "owner": "<已脱敏>",
+        "raid_level": "<已脱敏>",
+        "storage_type": "<已脱敏>",
+        "total_capacity": "<已脱敏>",
+        "used_capacity": "<已脱敏>"
+      },
+      "tags": [
+        "A重要"
+      ]
+    },
+    {
+      "id": 8,
+      "cmdb_id": "CMDB-CI-0000000008",
+      "name": "演示-支付业务线",
+      "model_id": 23,
+      "model_name": "业务线",
+      "model_category": "marketing",
+      "status": "online",
+      "fv": {
+        "app_code": "PAY-BIZ-001",
+        "business": "演示-支付业务线",
+        "department": "<已脱敏>",
+        "owner": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 2,
+      "cmdb_id": "CMDB-CI-0000000002",
+      "name": "演示MySQL数据库",
+      "model_id": 5,
+      "model_name": "数据库服务器",
+      "model_category": "database",
+      "status": "online",
+      "fv": {
+        "charset": "<已脱敏>",
+        "data_path": "<已脱敏>",
+        "db_type": "<已脱敏>",
+        "department": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "owner": "<已脱敏>",
+        "port": "<已脱敏>",
+        "version": "8.0.35"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 13,
+      "cmdb_id": "CMDB-CI-0000000013",
+      "name": "演示-支付系统",
+      "model_id": 22,
+      "model_name": "应用系统",
+      "model_category": "marketing_system",
+      "status": "online",
+      "fv": {
+        "app_code": "PAY-APP-001",
+        "app_name": "演示-支付系统",
+        "app_type": "微服务",
+        "business": "演示-支付业务线",
+        "department": "<已脱敏>",
+        "develop_team": "<已脱敏>",
+        "git_repo": "",
+        "importance": "s",
+        "owner": "<已脱敏>",
+        "start_time": "",
+        "version": "1.0.0"
+      },
+      "tags": [
+        "电商业务"
+      ]
+    },
+    {
+      "id": 14,
+      "cmdb_id": "CMDB-CI-0000000014",
+      "name": "演示-风控系统",
+      "model_id": 22,
+      "model_name": "应用系统",
+      "model_category": "marketing_system",
+      "status": "online",
+      "fv": {
+        "app_code": "PAY-APP-002",
+        "app_name": "演示-风控系统",
+        "app_type": "微服务",
+        "business": "演示-支付业务线",
+        "department": "<已脱敏>",
+        "develop_team": "<已脱敏>",
+        "git_repo": "",
+        "importance": "s",
+        "owner": "<已脱敏>",
+        "start_time": "",
+        "version": "1.0.0"
+      },
+      "tags": [
+        "电商业务"
+      ]
+    },
+    {
+      "id": 18,
+      "cmdb_id": "CMDB-CI-0000000018",
+      "name": "LTC系统-应用-PRD",
+      "model_id": 56,
+      "model_name": "LTC系统-应用",
+      "model_category": "LTC_system",
+      "status": "online",
+      "fv": {
+        "app_code": "ltc_application_001",
+        "app_name": "LTC系统-应用-PRD",
+        "business": "LTC系统-业务",
+        "department": "<已脱敏>",
+        "owner": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 19,
+      "cmdb_id": "CMDB-CI-0000000019",
+      "name": "LTC系统-应用-UAT",
+      "model_id": 56,
+      "model_name": "LTC系统-应用",
+      "model_category": "LTC_system",
+      "status": "online",
+      "fv": {
+        "app_code": "ltc_application_002",
+        "app_name": "LTC系统-应用-UAT",
+        "business": "LTC系统-业务",
+        "department": "<已脱敏>",
+        "owner": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 20,
+      "cmdb_id": "CMDB-CI-0000000020",
+      "name": "jomoo-jmbpq-pro-by-cce",
+      "model_id": 31,
+      "model_name": "华为云 ELB",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "department": "<已脱敏>",
+        "loadbalancer_id": "<已脱敏>",
+        "name": "<已脱敏>",
+        "type": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 21,
+      "cmdb_id": "CMDB-CI-0000000021",
+      "name": "jmbpq-pro-01",
+      "model_id": 34,
+      "model_name": "华为云 CCE",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 22,
+      "cmdb_id": "CMDB-CI-0000000022",
+      "name": "jmbpq-pro-02",
+      "model_id": 34,
+      "model_name": "华为云 CCE",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 23,
+      "cmdb_id": "CMDB-CI-0000000023",
+      "name": "jmbpq-pro-03",
+      "model_id": 34,
+      "model_name": "华为云 CCE",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 24,
+      "cmdb_id": "CMDB-CI-0000000024",
+      "name": "jmbpq-pro-04",
+      "model_id": 34,
+      "model_name": "华为云 CCE",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 25,
+      "cmdb_id": "CMDB-CI-0000000025",
+      "name": "jmbpq-pro-05",
+      "model_id": 34,
+      "model_name": "华为云 CCE",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 27,
+      "cmdb_id": "CMDB-CI-0000000027",
+      "name": "sysz-rds-pro",
+      "model_id": 28,
+      "model_name": "华为云 RDS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "engine": "<已脱敏>",
+        "instance_id": "<已脱敏>",
+        "name": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 28,
+      "cmdb_id": "CMDB-CI-0000000028",
+      "name": "sysz-kafka-pro-01",
+      "model_id": 35,
+      "model_name": "华为云 DMS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "engine": "<已脱敏>",
+        "instance_id": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 29,
+      "cmdb_id": "CMDB-CI-0000000029",
+      "name": "sysz-kafka-pro-02",
+      "model_id": 35,
+      "model_name": "华为云 DMS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "engine": "<已脱敏>",
+        "instance_id": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 30,
+      "cmdb_id": "CMDB-CI-0000000030",
+      "name": "sysz-kafka-pro-03",
+      "model_id": 35,
+      "model_name": "华为云 DMS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "engine": "<已脱敏>",
+        "instance_id": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 31,
+      "cmdb_id": "CMDB-CI-0000000031",
+      "name": "sysz-dcs-pro",
+      "model_id": 36,
+      "model_name": "华为云 DCS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cache_engine": "<已脱敏>",
+        "instance_id": "<已脱敏>",
+        "name": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 32,
+      "cmdb_id": "CMDB-CI-0000000032",
+      "name": "css-LTC-01",
+      "model_id": 37,
+      "model_name": "华为云 CSS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "name": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 33,
+      "cmdb_id": "CMDB-CI-0000000033",
+      "name": "css-LTC-02",
+      "model_id": 37,
+      "model_name": "华为云 CSS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "name": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 35,
+      "cmdb_id": "CMDB-CI-0000000035",
+      "name": "sysz-kafka-dev-01",
+      "model_id": 35,
+      "model_name": "华为云 DMS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "department": "<已脱敏>",
+        "engine": "<已脱敏>",
+        "instance_id": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 36,
+      "cmdb_id": "CMDB-CI-0000000036",
+      "name": "sysz-kafka-dev-02",
+      "model_id": 35,
+      "model_name": "华为云 DMS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "department": "<已脱敏>",
+        "engine": "<已脱敏>",
+        "instance_id": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 37,
+      "cmdb_id": "CMDB-CI-0000000037",
+      "name": "sysz-kafka-dev-03",
+      "model_id": 35,
+      "model_name": "华为云 DMS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "department": "<已脱敏>",
+        "engine": "<已脱敏>",
+        "instance_id": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 38,
+      "cmdb_id": "CMDB-CI-0000000038",
+      "name": "smart-redis-qa-01",
+      "model_id": 36,
+      "model_name": "华为云 DCS",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cache_engine": "<已脱敏>",
+        "department": "<已脱敏>",
+        "instance_id": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 40,
+      "cmdb_id": "CMDB-CI-0000000040",
+      "name": "ltc-dev-02",
+      "model_id": 34,
+      "model_name": "华为云 CCE",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 39,
+      "cmdb_id": "CMDB-CI-0000000039",
+      "name": "ltc-dev-01",
+      "model_id": 34,
+      "model_name": "华为云 CCE",
+      "model_category": "huawei_cloud",
+      "status": "online",
+      "fv": {
+        "IP": "<已脱敏>",
+        "cluster_id": "<已脱敏>",
+        "department": "<已脱敏>"
+      },
+      "tags": [
+        "测试环境"
+      ]
+    },
+    {
+      "id": 45,
+      "cmdb_id": "CMDB-CI-0000000045",
+      "name": "MAIL系统-业务",
+      "model_id": 61,
+      "model_name": "邮件系统-业务",
+      "model_category": "mail",
+      "status": "online",
+      "fv": {
+        "app_code": "mail_biz_001",
+        "business": "MAIL系统-业务",
+        "department": "<已脱敏>",
+        "own": "<已脱敏>",
+        "owner": "<已脱敏>"
+      },
+      "tags": []
+    },
+    {
+      "id": 52,
+      "cmdb_id": "CMDB-CI-0000000052",
+      "name": "mail.jomoo.com",
+      "model_id": 6,
+      "model_name": "负载均衡器",
+      "model_category": "network",
+      "status": "online",
+      "fv": {
+        "department": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "lb_type": "<已脱敏>",
+        "vip": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 46,
+      "cmdb_id": "CMDB-CI-0000000046",
+      "name": "邮件系统-应用-PROD",
+      "model_id": 62,
+      "model_name": "MAIL系统-应用",
+      "model_category": "mail_system",
+      "status": "online",
+      "fv": {
+        "app_code": "mail_application_001",
+        "app_name": "邮件系统-应用-PROD",
+        "business": "邮件系统-业务",
+        "department": "<已脱敏>",
+        "develop_team": "<已脱敏>",
+        "owner": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 1,
+      "cmdb_id": "CMDB-CI-0000000001",
+      "name": "演示物理服务器",
+      "model_id": 1,
+      "model_name": "物理服务器",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "agent_id": "",
+        "cpu": "<已脱敏>",
+        "cpu_cores": "<已脱敏>",
+        "department": "<已脱敏>",
+        "disk": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "idc_location": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "last_seen_at": "",
+        "mac_address": "<已脱敏>",
+        "manufacturer": "<已脱敏>",
+        "memory": "<已脱敏>",
+        "memory_gb": "<已脱敏>",
+        "model": "<已脱敏>",
+        "monitoring_agent": "<已脱敏>",
+        "notes": "<已脱敏>",
+        "os_type": "linux",
+        "os_version": "<已脱敏>",
+        "owner": "<已脱敏>",
+        "purchase_date": "<已脱敏>",
+        "rack": "<已脱敏>",
+        "source_id": "",
+        "source_type": "",
+        "supplier": "<已脱敏>",
+        "tags": "<已脱敏>",
+        "warranty_expiry": "<已脱敏>"
+      },
+      "tags": [
+        "S核心"
+      ]
+    },
+    {
+      "id": 48,
+      "cmdb_id": "CMDB-CI-0000000048",
+      "name": "Global-Email-Frontend-02",
+      "model_id": 2,
+      "model_name": "虚拟机",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "department": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "power_state": "running"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 49,
+      "cmdb_id": "CMDB-CI-0000000049",
+      "name": "Global-Email-Backend-01",
+      "model_id": 2,
+      "model_name": "虚拟机",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "power_state": "running"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 50,
+      "cmdb_id": "CMDB-CI-0000000050",
+      "name": "Global-Email-Backend-02",
+      "model_id": 2,
+      "model_name": "虚拟机",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "power_state": "running"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 51,
+      "cmdb_id": "CMDB-CI-0000000051",
+      "name": "Global-Email-Archive-01",
+      "model_id": 2,
+      "model_name": "虚拟机",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "power_state": "running"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 47,
+      "cmdb_id": "CMDB-CI-0000000047",
+      "name": "Global-Email-Frontend-01",
+      "model_id": 2,
+      "model_name": "虚拟机",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "department": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "power_state": "running"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 54,
+      "cmdb_id": "CMDB-CI-0000000054",
+      "name": "电子商城",
+      "model_id": 22,
+      "model_name": "应用系统",
+      "model_category": "marketing_system",
+      "status": "online",
+      "fv": {
+        "app_code": "mall",
+        "app_name": "电子商城",
+        "app_type": "web",
+        "business": "营销业务",
+        "develop_team": "",
+        "importance": "a",
+        "version": "v1.0"
+      },
+      "tags": [
+        "业务应用"
+      ]
+    },
+    {
+      "id": 55,
+      "cmdb_id": "CMDB-CI-0000000055",
+      "name": "softc-yk-001",
+      "model_id": 2,
+      "model_name": "虚拟机",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "cpu_cores": "<已脱敏>",
+        "disk_total": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "memory_gb": "<已脱敏>",
+        "network": "<已脱敏>",
+        "os_type": "linux",
+        "os_version": "<已脱敏>",
+        "power_state": "running",
+        "vm_name": "<已脱敏>"
+      },
+      "tags": [
+        "计算资源"
+      ]
+    },
+    {
+      "id": 56,
+      "cmdb_id": "CMDB-CI-0000000056",
+      "name": "softc-yk-002",
+      "model_id": 2,
+      "model_name": "虚拟机",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "cpu_cores": "<已脱敏>",
+        "disk_total": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "memory_gb": "<已脱敏>",
+        "network": "<已脱敏>",
+        "os_type": "linux",
+        "os_version": "<已脱敏>",
+        "power_state": "running",
+        "vm_name": "<已脱敏>"
+      },
+      "tags": [
+        "计算资源"
+      ]
+    },
+    {
+      "id": 57,
+      "cmdb_id": "CMDB-CI-0000000057",
+      "name": "softc-yk-003",
+      "model_id": 2,
+      "model_name": "虚拟机",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "cpu_cores": "<已脱敏>",
+        "disk_total": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "memory_gb": "<已脱敏>",
+        "network": "<已脱敏>",
+        "os_type": "linux",
+        "os_version": "<已脱敏>",
+        "power_state": "running",
+        "vm_name": "<已脱敏>"
+      },
+      "tags": [
+        "计算资源"
+      ]
+    },
+    {
+      "id": 58,
+      "cmdb_id": "CMDB-CI-0000000058",
+      "name": "softc-yk-004",
+      "model_id": 2,
+      "model_name": "虚拟机",
+      "model_category": "server",
+      "status": "online",
+      "fv": {
+        "cpu_cores": "<已脱敏>",
+        "disk_total": "<已脱敏>",
+        "hostname": "<已脱敏>",
+        "ip_address": "<已脱敏>",
+        "memory_gb": "<已脱敏>",
+        "network": "<已脱敏>",
+        "os_type": "linux",
+        "os_version": "<已脱敏>",
+        "power_state": "running",
+        "vm_name": "<已脱敏>"
+      },
+      "tags": [
+        "计算资源"
+      ]
+    },
+    {
+      "id": 59,
+      "cmdb_id": "CMDB-CI-0000000059",
+      "name": "jm-poc",
+      "model_id": 19,
+      "model_name": "K8s 集群",
+      "model_category": "k8s",
+      "status": "online",
+      "fv": {
+        "cluster_name": "<已脱敏>",
+        "environment": "production",
+        "k8s_version": "<已脱敏>",
+        "node_count": "<已脱敏>",
+        "platform_type": "<已脱敏>"
+      },
+      "tags": [
+        "容器平台"
+      ]
+    },
+    {
+      "id": 53,
+      "cmdb_id": "CMDB-CI-0000000053",
+      "name": "后市场",
+      "model_id": 23,
+      "model_name": "业务线",
+      "model_category": "marketing",
+      "status": "online",
+      "fv": {
+        "app_code": "MKT-BIZ-001",
+        "business": "演示-营销业务线",
+        "department": "<已脱敏>",
+        "importance": "a",
+        "owner": "<已脱敏>"
+      },
+      "tags": [
+        "生产环境"
+      ]
+    },
+    {
+      "id": 60,
+      "cmdb_id": "CMDB-CI-0000000060",
+      "name": "电子商城数据库01",
+      "model_id": 5,
+      "model_name": "数据库服务器",
+      "model_category": "database",
+      "status": "online",
+      "fv": {
+        "charset": "<已脱敏>",
+        "criticality": "a",
+        "data_path": "<已脱敏>",
+        "db_type": "<已脱敏>",
+        "department": "<已脱敏>",
+        "environment": "production",
+        "hostname": "<已脱敏>",
+        "owner": "<已脱敏>",
+        "port": "<已脱敏>",
+        "version": "8.0.46"
+      },
+      "tags": [
+        "关系型数据库",
+        "生产环境",
+        "电商业务"
+      ]
+    }
+  ],
+  "relations": [
+    [
+      119,
+      "belongs_to",
+      60,
+      54,
+      "active"
+    ],
+    [
+      118,
+      "runs_on",
+      60,
+      59,
+      "active"
+    ],
+    [
+      117,
+      "belongs_to",
+      54,
+      53,
+      "active"
+    ],
+    [
+      115,
+      "runs_on",
+      54,
+      59,
+      "active"
+    ],
+    [
+      113,
+      "runs_on",
+      59,
+      58,
+      "active"
+    ],
+    [
+      112,
+      "runs_on",
+      59,
+      57,
+      "active"
+    ],
+    [
+      111,
+      "runs_on",
+      59,
+      56,
+      "active"
+    ],
+    [
+      110,
+      "runs_on",
+      59,
+      55,
+      "active"
+    ],
+    [
+      109,
+      "backup_of",
+      50,
+      51,
+      "active"
+    ],
+    [
+      108,
+      "backup_of",
+      49,
+      51,
+      "active"
+    ],
+    [
+      107,
+      "depends_on",
+      48,
+      50,
+      "active"
+    ],
+    [
+      106,
+      "depends_on",
+      48,
+      49,
+      "active"
+    ],
+    [
+      105,
+      "depends_on",
+      47,
+      50,
+      "active"
+    ],
+    [
+      104,
+      "depends_on",
+      47,
+      49,
+      "active"
+    ],
+    [
+      103,
+      "supports",
+      52,
+      48,
+      "active"
+    ],
+    [
+      102,
+      "supports",
+      52,
+      47,
+      "active"
+    ],
+    [
+      101,
+      "supports",
+      52,
+      46,
+      "active"
+    ],
+    [
+      100,
+      "belongs_to",
+      46,
+      45,
+      "active"
+    ],
+    [
+      94,
+      "contains",
+      1,
+      3,
+      "active"
+    ],
+    [
+      93,
+      "supports",
+      44,
+      40,
+      "active"
+    ],
+    [
+      92,
+      "supports",
+      44,
+      39,
+      "active"
+    ],
+    [
+      91,
+      "supports",
+      44,
+      41,
+      "active"
+    ],
+    [
+      90,
+      "supports",
+      43,
+      40,
+      "active"
+    ],
+    [
+      89,
+      "supports",
+      43,
+      39,
+      "active"
+    ],
+    [
+      88,
+      "supports",
+      43,
+      41,
+      "active"
+    ],
+    [
+      87,
+      "supports",
+      37,
+      40,
+      "active"
+    ],
+    [
+      86,
+      "supports",
+      37,
+      39,
+      "active"
+    ],
+    [
+      85,
+      "supports",
+      37,
+      41,
+      "active"
+    ],
+    [
+      84,
+      "supports",
+      36,
+      40,
+      "active"
+    ],
+    [
+      83,
+      "supports",
+      36,
+      39,
+      "active"
+    ],
+    [
+      82,
+      "supports",
+      36,
+      41,
+      "active"
+    ],
+    [
+      81,
+      "supports",
+      35,
+      40,
+      "active"
+    ],
+    [
+      80,
+      "supports",
+      35,
+      39,
+      "active"
+    ],
+    [
+      79,
+      "supports",
+      35,
+      41,
+      "active"
+    ],
+    [
+      78,
+      "supports",
+      38,
+      40,
+      "active"
+    ],
+    [
+      77,
+      "supports",
+      38,
+      39,
+      "active"
+    ],
+    [
+      76,
+      "supports",
+      38,
+      41,
+      "active"
+    ],
+    [
+      75,
+      "depends_on",
+      42,
+      41,
+      "active"
+    ],
+    [
+      74,
+      "depends_on",
+      42,
+      40,
+      "active"
+    ],
+    [
+      73,
+      "depends_on",
+      42,
+      39,
+      "active"
+    ],
+    [
+      72,
+      "belongs_to",
+      19,
+      34,
+      "active"
+    ],
+    [
+      71,
+      "connects_to",
+      34,
+      41,
+      "active"
+    ],
+    [
+      70,
+      "connects_to",
+      34,
+      40,
+      "active"
+    ],
+    [
+      69,
+      "connects_to",
+      34,
+      39,
+      "active"
+    ],
+    [
+      68,
+      "belongs_to",
+      18,
+      20,
+      "active"
+    ],
+    [
+      67,
+      "supports",
+      33,
+      25,
+      "active"
+    ],
+    [
+      66,
+      "supports",
+      33,
+      24,
+      "active"
+    ],
+    [
+      65,
+      "supports",
+      33,
+      23,
+      "active"
+    ],
+    [
+      64,
+      "supports",
+      33,
+      22,
+      "active"
+    ],
+    [
+      63,
+      "supports",
+      33,
+      21,
+      "active"
+    ],
+    [
+      62,
+      "supports",
+      32,
+      25,
+      "active"
+    ],
+    [
+      61,
+      "supports",
+      32,
+      24,
+      "active"
+    ],
+    [
+      60,
+      "supports",
+      32,
+      23,
+      "active"
+    ],
+    [
+      59,
+      "supports",
+      32,
+      22,
+      "active"
+    ],
+    [
+      58,
+      "supports",
+      32,
+      21,
+      "active"
+    ],
+    [
+      57,
+      "supports",
+      30,
+      25,
+      "active"
+    ],
+    [
+      56,
+      "supports",
+      30,
+      24,
+      "active"
+    ],
+    [
+      55,
+      "supports",
+      30,
+      23,
+      "active"
+    ],
+    [
+      54,
+      "supports",
+      30,
+      22,
+      "active"
+    ],
+    [
+      53,
+      "supports",
+      30,
+      21,
+      "active"
+    ],
+    [
+      52,
+      "supports",
+      29,
+      25,
+      "active"
+    ],
+    [
+      51,
+      "supports",
+      29,
+      24,
+      "active"
+    ],
+    [
+      50,
+      "supports",
+      29,
+      23,
+      "active"
+    ],
+    [
+      49,
+      "supports",
+      29,
+      22,
+      "active"
+    ],
+    [
+      48,
+      "supports",
+      29,
+      21,
+      "active"
+    ],
+    [
+      47,
+      "supports",
+      28,
+      25,
+      "active"
+    ],
+    [
+      46,
+      "supports",
+      28,
+      24,
+      "active"
+    ],
+    [
+      45,
+      "supports",
+      28,
+      23,
+      "active"
+    ],
+    [
+      44,
+      "supports",
+      28,
+      22,
+      "active"
+    ],
+    [
+      43,
+      "supports",
+      28,
+      21,
+      "active"
+    ],
+    [
+      42,
+      "supports",
+      25,
+      31,
+      "active"
+    ],
+    [
+      41,
+      "supports",
+      24,
+      31,
+      "active"
+    ],
+    [
+      40,
+      "supports",
+      23,
+      31,
+      "active"
+    ],
+    [
+      39,
+      "supports",
+      22,
+      31,
+      "active"
+    ],
+    [
+      38,
+      "supports",
+      21,
+      31,
+      "active"
+    ],
+    [
+      37,
+      "depends_on",
+      25,
+      27,
+      "active"
+    ],
+    [
+      36,
+      "depends_on",
+      24,
+      27,
+      "active"
+    ],
+    [
+      35,
+      "depends_on",
+      23,
+      27,
+      "active"
+    ],
+    [
+      34,
+      "depends_on",
+      22,
+      27,
+      "active"
+    ],
+    [
+      33,
+      "depends_on",
+      21,
+      27,
+      "active"
+    ],
+    [
+      32,
+      "connects_to",
+      20,
+      25,
+      "active"
+    ],
+    [
+      31,
+      "connects_to",
+      20,
+      24,
+      "active"
+    ],
+    [
+      30,
+      "connects_to",
+      20,
+      23,
+      "active"
+    ],
+    [
+      29,
+      "connects_to",
+      20,
+      22,
+      "active"
+    ],
+    [
+      28,
+      "connects_to",
+      20,
+      21,
+      "active"
+    ],
+    [
+      27,
+      "belongs_to",
+      19,
+      17,
+      "active"
+    ],
+    [
+      26,
+      "belongs_to",
+      18,
+      17,
+      "active"
+    ],
+    [
+      25,
+      "runs_on",
+      5,
+      1,
+      "active"
+    ],
+    [
+      24,
+      "runs_on",
+      6,
+      1,
+      "active"
+    ],
+    [
+      23,
+      "runs_on",
+      2,
+      1,
+      "active"
+    ],
+    [
+      22,
+      "connects_to",
+      1,
+      4,
+      "active"
+    ],
+    [
+      21,
+      "connects_to",
+      16,
+      4,
+      "active"
+    ],
+    [
+      20,
+      "depends_on",
+      16,
+      6,
+      "active"
+    ],
+    [
+      19,
+      "belongs_to",
+      16,
+      9,
+      "active"
+    ],
+    [
+      18,
+      "depends_on",
+      15,
+      2,
+      "active"
+    ],
+    [
+      17,
+      "runs_on",
+      15,
+      1,
+      "active"
+    ],
+    [
+      16,
+      "belongs_to",
+      15,
+      9,
+      "active"
+    ],
+    [
+      15,
+      "connects_to",
+      14,
+      3,
+      "active"
+    ],
+    [
+      14,
+      "depends_on",
+      14,
+      2,
+      "active"
+    ],
+    [
+      13,
+      "belongs_to",
+      14,
+      8,
+      "active"
+    ],
+    [
+      12,
+      "depends_on",
+      13,
+      2,
+      "active"
+    ],
+    [
+      11,
+      "runs_on",
+      13,
+      5,
+      "active"
+    ],
+    [
+      10,
+      "belongs_to",
+      13,
+      8,
+      "active"
+    ],
+    [
+      9,
+      "connects_to",
+      12,
+      4,
+      "active"
+    ],
+    [
+      8,
+      "depends_on",
+      12,
+      6,
+      "active"
+    ],
+    [
+      7,
+      "belongs_to",
+      12,
+      7,
+      "active"
+    ],
+    [
+      6,
+      "depends_on",
+      11,
+      2,
+      "active"
+    ],
+    [
+      5,
+      "runs_on",
+      11,
+      1,
+      "active"
+    ],
+    [
+      4,
+      "belongs_to",
+      11,
+      7,
+      "active"
+    ],
+    [
+      3,
+      "depends_on",
+      10,
+      6,
+      "active"
+    ],
+    [
+      2,
+      "runs_on",
+      10,
+      5,
+      "active"
+    ],
+    [
+      1,
+      "belongs_to",
+      10,
+      7,
+      "active"
+    ]
+  ]
+}
