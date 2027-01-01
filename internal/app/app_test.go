@@ -1,0 +1,221 @@
+package app
+
+import (
+	"bytes"
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/testkit"
+)
+
+// testConfig 在临时目录构造部署配置；WebDist 默认不存在。
+func testConfig(t *testing.T) Config {
+	t.Helper()
+	return Config{
+		DataDir: t.TempDir(),
+		WebDist: filepath.Join(t.TempDir(), "missing-dist"),
+	}
+}
+
+func TestStartEmptyDatabaseSequencesAndKey(t *testing.T) {
+	cfg := testConfig(t)
+	a, err := Start(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("空库启动失败: %v", err)
+	}
+	defer func() { a.Close() }()
+
+	// 密钥文件已生成，权限 0600。
+	info, err := os.Stat(filepath.Join(cfg.DataDir, "master.key"))
+	if err != nil {
+		t.Fatalf("密钥文件未生成: %v", err)
+	}
+	testkit.Expect(t, info.Mode().Perm().String(), "-rw-------")
+
+	// /healthz 免登录；/readyz 迁移完成后就绪。
+	rec := httptest.NewRecorder()
+	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/healthz", nil))
+	testkit.Expect(t, rec.Code, http.StatusOK)
+	testkit.Expect(t, strings.TrimSpace(rec.Body.String()), `{"ok":true}`)
+
+	rec = httptest.NewRecorder()
+	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/readyz", nil))
+	testkit.Expect(t, rec.Code, http.StatusOK)
+}
+
+func TestSecondInstanceRejectedByLock(t *testing.T) {
+	cfg := testConfig(t)
+	first, err := Start(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("首个实例启动失败: %v", err)
+	}
+	defer func() { first.Close() }()
+
+	// 第二实例无法取得排他锁，启动失败。
+	_, err = Start(context.Background(), cfg)
+	if err == nil {
+		t.Fatalf("第二实例应启动失败")
+	}
+	if !strings.Contains(err.Error(), "占用") {
+		t.Fatalf("错误应报告数据目录被占用: %v", err)
+	}
+}
+
+func TestStartRefusesWhenDataExistsWithoutKey(t *testing.T) {
+	cfg := testConfig(t)
+	a, err := Start(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("首次启动: %v", err)
+	}
+	a.Close()
+	// 删除密钥文件模拟“已有数据缺密钥”。
+	if err := os.Remove(filepath.Join(cfg.DataDir, "master.key")); err != nil {
+		t.Fatalf("删除密钥: %v", err)
+	}
+	_, err = Start(context.Background(), cfg)
+	if err == nil {
+		t.Fatalf("缺密钥应拒绝启动")
+	}
+	// 未生成新密钥覆盖。
+	if _, statErr := os.Stat(filepath.Join(cfg.DataDir, "master.key")); !os.IsNotExist(statErr) {
+		t.Fatalf("拒绝启动时不得生成新密钥")
+	}
+}
+
+func TestRestartSkipsMigrationAndKeepsState(t *testing.T) {
+	cfg := testConfig(t)
+	first, err := Start(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("首次启动: %v", err)
+	}
+	// 直接写一行数据模拟重启前状态。
+	if _, err := first.store.Write().Exec(`INSERT INTO users
+		(id, login, password_hash, role, enabled, version, created_at, updated_at)
+		VALUES ('u1','admin','hash','admin',1,1,1,1)`); err != nil {
+		t.Fatalf("写入数据: %v", err)
+	}
+	first.Close()
+
+	second, err := Start(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("重启失败: %v", err)
+	}
+	defer func() { second.Close() }()
+	var logins int
+	if err := second.store.Read().QueryRow("SELECT count(*) FROM users").Scan(&logins); err != nil {
+		t.Fatalf("读取 users: %v", err)
+	}
+	testkit.Expect(t, logins, 1)
+}
+
+func TestStaticHandlerWhenDistExists(t *testing.T) {
+	cfg := testConfig(t)
+	dist := t.TempDir()
+	cfg.WebDist = dist
+	if err := os.WriteFile(filepath.Join(dist, "index.html"),
+		[]byte("<html>SPA</html>"), 0o644); err != nil {
+		t.Fatalf("写 index.html: %v", err)
+	}
+	if err := os.Mkdir(filepath.Join(dist, "assets"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dist, "assets", "app.js"), []byte("//app"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a, err := Start(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("启动: %v", err)
+	}
+	defer func() { a.Close() }()
+
+	// 根路径返回 index.html。
+	rec := httptest.NewRecorder()
+	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	testkit.Expect(t, rec.Code, http.StatusOK)
+	if !strings.Contains(rec.Body.String(), "SPA") {
+		t.Fatalf("根路径应返回 index.html: %s", rec.Body.String())
+	}
+	// SPA 回退：任意页面导航路径返回 index.html。
+	rec = httptest.NewRecorder()
+	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/settings/workspace", nil))
+	testkit.Expect(t, rec.Code, http.StatusOK)
+	if !strings.Contains(rec.Body.String(), "SPA") {
+		t.Fatalf("页面导航应回退 index.html")
+	}
+	// 静态资源按路径服务。
+	rec = httptest.NewRecorder()
+	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/assets/app.js", nil))
+	testkit.Expect(t, rec.Code, http.StatusOK)
+	// API 未知路径仍返回 404 JSON。
+	rec = httptest.NewRecorder()
+	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/api/v1/definitely-missing", nil))
+	testkit.Expect(t, rec.Code, http.StatusNotFound)
+}
+
+func TestStaticHandlerMissingDistDoesNotFail(t *testing.T) {
+	cfg := testConfig(t) // WebDist 指向不存在的目录
+	a, err := Start(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("无静态目录时启动应成功: %v", err)
+	}
+	defer func() { a.Close() }()
+	rec := httptest.NewRecorder()
+	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	testkit.Expect(t, rec.Code, http.StatusNotFound)
+}
+
+func TestInitAdminCreatesFirstAdminOnly(t *testing.T) {
+	cfg := testConfig(t)
+	stdin := strings.NewReader("admin\nadmin-pw-9\nadmin-pw-9\n")
+	if err := InitAdmin(context.Background(), cfg, stdin, &bytes.Buffer{}, func() (string, error) {
+		return "admin-pw-9", nil
+	}); err != nil {
+		t.Fatalf("初始化管理员: %v", err)
+	}
+	// 已有账号后再次初始化被拒绝。
+	err := InitAdmin(context.Background(), cfg, strings.NewReader("x\n"), &bytes.Buffer{}, func() (string, error) {
+		return "x", nil
+	})
+	if err == nil {
+		t.Fatalf("非空库应拒绝再次初始化")
+	}
+	if !strings.Contains(err.Error(), "禁止再次初始化") {
+		t.Fatalf("错误信息不明确: %v", err)
+	}
+}
+
+func TestInitAdminPasswordMismatch(t *testing.T) {
+	cfg := testConfig(t)
+	calls := 0
+	err := InitAdmin(context.Background(), cfg,
+		strings.NewReader("admin\n"), &bytes.Buffer{}, func() (string, error) {
+			calls++
+			if calls == 1 {
+				return "pw-a", nil
+			}
+			return "pw-b", nil
+		})
+	if err == nil {
+		t.Fatalf("口令不一致应失败")
+	}
+}
+
+func TestReadyzFailsBeforeReady(t *testing.T) {
+	cfg := testConfig(t)
+	a, err := Start(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("启动: %v", err)
+	}
+	defer func() { a.Close() }()
+	// 手动降级 ready 标记模拟未完成迁移的窗口期。
+	a.ready.Store(false)
+	rec := httptest.NewRecorder()
+	a.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/readyz", nil))
+	testkit.Expect(t, rec.Code, http.StatusServiceUnavailable)
+	testkit.Expect(t, strings.TrimSpace(rec.Body.String()), `{"ok":false}`)
+}

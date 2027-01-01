@@ -58,6 +58,18 @@ func (s *Store) CreateUser(ctx context.Context, u User, passwordHash string) err
 	return nil
 }
 
+// CreateUserTx 在事务内插入账号（首次管理员初始化使用）。
+func (s *Store) CreateUserTx(tx *sql.Tx, u User, passwordHash string) error {
+	_, err := tx.Exec(`INSERT INTO users
+		(id, login, password_hash, role, enabled, version, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+		u.ID, u.Login, passwordHash, u.Role, boolToInt(u.Enabled), u.Version, u.CreatedAt, u.UpdatedAt)
+	if err != nil {
+		return fmt.Errorf("storage: 创建用户 %s: %w", u.Login, err)
+	}
+	return nil
+}
+
 // UserByLogin 按登录名（大小写不敏感，DDL COLLATE NOCASE）取账号与口令哈希。
 func (s *Store) UserByLogin(ctx context.Context, login string) (User, string, error) {
 	var u User
