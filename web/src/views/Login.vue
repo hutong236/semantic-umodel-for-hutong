@@ -60,15 +60,22 @@ async function submit(): Promise<void> {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
+  background: var(--bg);
 }
 .login-card {
   width: 360px;
   padding: 24px;
-  border: 1px solid #dcdfe6;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.login-card h2 {
+  font-size: 18px;
+  margin-bottom: 16px;
 }
 .error {
-  color: #f56c6c;
+  color: var(--danger);
   margin-bottom: 12px;
 }
 </style>

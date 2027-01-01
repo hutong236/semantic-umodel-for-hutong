@@ -16,6 +16,7 @@ Go + Vue 3 + SQLite 是已选方案。下表将分散在各子系统的建议整
 | A1–A4 | 当前与历史按页码采集，事件增量入库，恢复优先，未恢复的 recover_time 为 0 | [数据生命周期](data-lifecycle.md)，验证重叠与失败恢复 |
 | 规则对齐 | 原型默认映射与合成规则须通过 OpenAPI 的 `Mapping`、`Composition` 校验。CMDB 的界面固定项不写入配置；夜莺字段用 `paths` 和标签块 `tags`；派生关系的属性与关系映射同为字段规则 | [原型规则与契约对齐](../development/09-contract-alignment.md)，`contracts.py` 的原型默认规则校验 |
 | 派生规则 | 派生函数注册名固定为 `identityStatus`、`alertStatus`、`correlationStatus`；`FieldOwner` 按 `mode` 分支，`fallback` 只允许一层，`'*'` 为整体替换的默认规则；`derivedRelations[]` 的目标形状、根参数泛化、`perSource` 取值与字段目录 M3 随原型收口 | [派生规则清单](derived-rules.md)，`FieldOwner` 正反例由 `contracts.py` 校验 |
+| 视觉口径（BUG-5） | 前端视觉权威为 `docs/product/prototype/`（styles.css 设计系统 + app.js 布局外壳）；实现策略为 Element Plus + 全局 token 映射（`web/src/styles/index.css`，主色 #2563eb 系、固定 light 不做深色适配），行为与文案零变更。两项有意偏离原型：顶栏写入目标为只读徽标（切换操作仍留在设置页，新增切换控件属行为变更不做）；侧栏只渲染 CMDB 来源组（其余来源未接入，不渲染假入口） | [原型样式](prototype/styles.css)，`web/src/styles/index.css`，`web/e2e/shell.spec.ts`（深色模式无黑底 + 全局壳可见性回归） |
 
 ## 开发与验收顺序
 
