@@ -290,7 +290,7 @@ onMounted(async () => {
       <el-button link type="primary" data-testid="go-input" @click="goInput">去试算</el-button>
     </el-alert>
 
-    <div class="layout">
+    <div class="collect-grid">
       <div class="left">
         <div class="card flush">
           <CatalogTable
@@ -339,7 +339,8 @@ onMounted(async () => {
   color: var(--muted);
   font-size: 12px;
 }
-.layout {
+/* 内层两栏网格：类名避开全局壳 .layout（index.css 高度锁定 100vh），防止采集页被强制一屏高。 */
+.collect-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
   gap: 16px;

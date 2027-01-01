@@ -16,9 +16,10 @@ const draft = useSourceDraftStore()
 
 /** CMDB 来源组：未采集成功时后续三项置灰（纯展示，与 StageNav 同口径：hasSnapshot）。 */
 const sourceReady = computed(() => draft.hasSnapshot)
+/** 状态点优先级对齐原型 app.js sidebar()：collectError（err）优先于已采集（ok）。 */
 const sourceDot = computed(() => {
-  if (draft.hasSnapshot) return 'ok'
   if (draft.bootstrapError) return 'err'
+  if (draft.hasSnapshot) return 'ok'
   if (draft.connectionConfigured) return 'warn'
   return 'off'
 })
