@@ -5,6 +5,7 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/domain"
+	"github.com/hutong236/semantic-umodel-for-hutong/internal/model"
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/storage"
 )
 
@@ -29,6 +31,12 @@ func (rt *Router) handleGetModel(c *gin.Context) {
 		Environment: target.Environment, DomainName: target.Domain,
 	})
 	if err != nil {
+		// 模型完全不可读且无本地副本：503 MODEL_UNAVAILABLE（openapi.yaml 该端点
+		// 已声明 503）。有本地副本时 Reader 返回 200 cached=true，不走此分支。
+		if errors.Is(err, model.ErrModelUnavailable) {
+			writeError(c, apiErrf(http.StatusServiceUnavailable, "MODEL_UNAVAILABLE", err.Error(), nil))
+			return
+		}
 		failOrInternal(c, err)
 		return
 	}
