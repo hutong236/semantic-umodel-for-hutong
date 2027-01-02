@@ -82,6 +82,13 @@ export interface RecordsPageDTO {
   next_cursor?: string
 }
 
+/** 查询响应 data 节的真实形状（BUG-6 实测）：行式信封，header 按列声明 kind/domain/name/version/spec。 */
+export interface ModelRowEnvelopeDTO {
+  header?: unknown[]
+  data?: unknown[]
+  [key: string]: unknown
+}
+
 /** uModel 模型（GET P/model）。document 为查询响应完整副本（elements 提取见 modelElements）。 */
 export interface ModelDTO {
   fingerprint: string
@@ -89,7 +96,7 @@ export interface ModelDTO {
   read_at: string
   cached: boolean
   document: {
-    data?: ModelElementDTO[]
+    data?: ModelElementDTO[] | ModelRowEnvelopeDTO
     items?: ModelElementDTO[]
     elements?: ModelElementDTO[]
     result?: ModelElementDTO[]
@@ -114,10 +121,13 @@ export interface ParsedModel {
   links: { name: string; type: string; src: string; dst: string }[]
 }
 
-/** 由模型副本 document 提取元素列表（data/items/elements/result 顺序兜底）。 */
+/** 由模型副本 document 提取元素列表：真实形状 data.data 行式（header 列名定位）优先，
+ * data/items/elements/result 旧推断形状兜底（与 internal/model.rowEnvelopeElements/extractElements 同口径）。 */
 export function modelElements(model: ModelDTO | null): ModelElementDTO[] {
   const doc = model?.document
   if (!doc) return []
+  const rows = rowEnvelopeElements(doc)
+  if (rows !== null) return rows
   for (const key of ['data', 'items', 'elements', 'result'] as const) {
     const value = doc[key]
     if (Array.isArray(value)) return value as ModelElementDTO[]
@@ -125,24 +135,131 @@ export function modelElements(model: ModelDTO | null): ModelElementDTO[] {
   return []
 }
 
+/** 提取真实查询响应（data.data 行式数组）的元素列表：数组行按 header 列名转元素映射，
+ * 对象行直接作为元素；无列名或无有效行返回 null，走旧形状兜底。 */
+function rowEnvelopeElements(doc: ModelDTO['document']): ModelElementDTO[] | null {
+  const envelope = doc['data']
+  if (envelope === null || typeof envelope !== 'object' || Array.isArray(envelope)) return null
+  const rows = (envelope as ModelRowEnvelopeDTO)['data']
+  if (!Array.isArray(rows)) return null
+  const header = headerNames((envelope as ModelRowEnvelopeDTO)['header'])
+  const out: ModelElementDTO[] = []
+  for (const row of rows) {
+    if (Array.isArray(row)) {
+      if (header.length === 0) continue // 无列名可定位，交由旧形状兜底判定
+      const el: Record<string, unknown> = {}
+      const width = Math.min(header.length, row.length)
+      for (let i = 0; i < width; i++) {
+        const col = header[i]
+        if (col === '') continue // 无名列：保留位置但跳过命名
+        el[col] = row[i]
+      }
+      out.push(el as ModelElementDTO)
+    } else if (row !== null && typeof row === 'object') {
+      out.push(row as ModelElementDTO)
+    }
+  }
+  return out.length > 0 ? out : null
+}
+
+/** 按位置对齐 header 列名：非字符串项视为无名列（保留位置、置空名），不压缩索引，
+ * 避免后续列名映射整体错位；全部无名时视为无 header。 */
+function headerNames(header: unknown): string[] {
+  if (!Array.isArray(header)) return []
+  const names = header.map((item) => (typeof item === 'string' ? item : ''))
+  return names.some((name) => name !== '') ? names : []
+}
+
 export function parseModel(model: ModelDTO | null): ParsedModel {
   const entitySets: ParsedModel['entitySets'] = []
   const links: ParsedModel['links'] = []
   for (const el of modelElements(model)) {
+    const name = typeof el.name === 'string' ? el.name : ''
+    if (name === '') continue
+    const spec = specOf(el)
     if (el.kind === 'entity_set') {
-      const name = el.name ?? ''
       const short = name.startsWith('aiops.') ? name.slice('aiops.'.length) : name
       entitySets.push({
         name,
         short,
-        label: el.label ?? short,
-        fields: (el.fields ?? []).map((f) => ({ name: f.name, label: f.label ?? f.name, type: f.type ?? '' })),
+        label: elementLabel(el, spec) || short,
+        fields: specFields(spec),
       })
     } else if (el.kind === 'entity_set_link') {
-      links.push({ name: el.name ?? '', type: el.relation_type ?? '', src: el.src ?? '', dst: el.dst ?? '' })
+      // 关系语义与 Go 侧同口径：Type 取 entity_link_type 短类型（contains/affects），
+      // Src/Dst 取端点实体集全名（消费方 validate/isLegalPair 按短类型与全名比较）。
+      const src = linkEndpoint(spec['src'])
+      let dst = linkEndpoint(spec['dest'])
+      if (dst === '') dst = linkEndpoint(spec['dst'])
+      let type = textOf(spec['entity_link_type'])
+      if (type === '') type = textOf(spec['relation_type'])
+      if (src === '' || dst === '' || type === '') continue
+      links.push({ name, type, src, dst })
     }
   }
   return { entitySets, links }
+}
+
+/** 元素定义对象：真实形状在 spec 列里，旧推断形状直接在元素上（与 Go specOf 同口径）。 */
+function specOf(el: ModelElementDTO): Record<string, unknown> {
+  const spec: unknown = el.spec
+  if (spec !== null && typeof spec === 'object' && !Array.isArray(spec)) {
+    return spec as Record<string, unknown>
+  }
+  return el as Record<string, unknown>
+}
+
+/** 实体集字段清单：取 spec.fields，跳过无名字段与协议字段（__ 前缀，与 Go 同口径）。 */
+function specFields(spec: Record<string, unknown>): ParsedModel['entitySets'][number]['fields'] {
+  const fields: ParsedModel['entitySets'][number]['fields'] = []
+  const raw = spec['fields']
+  if (!Array.isArray(raw)) return fields
+  for (const item of raw) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) continue
+    const f = item as Record<string, unknown>
+    const name = textOf(f['name'])
+    if (name === '' || name.startsWith('__')) continue
+    fields.push({ name, label: fieldLabel(f) || name, type: textOf(f['type']) })
+  }
+  return fields
+}
+
+/** 取实体集显示名：旧形状顶层 label；真实形状 spec.label 或 spec.display_name。
+ * 字符串与双语对象统一经 displayNameLabel 归一（与 Go elementLabel 同口径）。 */
+function elementLabel(el: ModelElementDTO, spec: Record<string, unknown>): string {
+  return displayNameLabel(el.label) || displayNameLabel(spec['label']) || displayNameLabel(spec['display_name'])
+}
+
+/** 取字段显示名：旧形状 label；真实形状 display_name（与 Go fieldLabel 同口径）。 */
+function fieldLabel(f: Record<string, unknown>): string {
+  const label = textOf(f['label'])
+  if (label !== '') return label
+  return displayNameLabel(f['display_name'])
+}
+
+/** 解析显示名：字符串直接用；双语对象中文优先、英文兜底（与 Go displayNameLabel 同口径）。 */
+function displayNameLabel(value: unknown): string {
+  if (typeof value === 'string') return value
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    const t = value as Record<string, unknown>
+    const zh = textOf(t['zh_cn'])
+    if (zh !== '') return zh
+    return textOf(t['en_us'])
+  }
+  return ''
+}
+
+/** 关系端点实体集全名：真实形状是 {domain,kind,name} 对象（取 name），旧形状是全名字符串。 */
+function linkEndpoint(v: unknown): string {
+  if (typeof v === 'string') return v
+  if (v !== null && typeof v === 'object' && !Array.isArray(v)) {
+    return textOf((v as Record<string, unknown>)['name'])
+  }
+  return ''
+}
+
+function textOf(v: unknown): string {
+  return typeof v === 'string' ? v : ''
 }
 
 /** 预览（POST S/preview）。 */
