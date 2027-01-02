@@ -84,16 +84,19 @@ func TestParseAiopsRealQueryResponse(t *testing.T) {
 	testkit.Expect(t, len(m.EntitySets), 5)
 	testkit.Expect(t, len(m.Relations), 9)
 
-	// 实体集：Name 取行内全名，Kind 维持 shortName 语义。
+	// 实体集：Name 取行内全名，Kind 维持 shortName 语义；显示名取 spec.label
+	// （真实形状为字符串，display_name 为 null，顶层无 label 列）。
 	app, ok := m.EntitySetByName("aiops.application")
 	if !ok {
 		t.Fatal("缺少 aiops.application")
 	}
 	testkit.Expect(t, app.Kind, "application")
+	testkit.Expect(t, app.Label, "应用")
 	alert, ok := m.EntitySetByName("aiops.alert")
 	if !ok {
 		t.Fatal("缺少 aiops.alert")
 	}
+	testkit.Expect(t, alert.Label, "告警")
 	// alert：公共 5 + 特有 9 = 14 个字段（真实样本 spec.fields 共 14 个）。
 	testkit.Expect(t, len(alert.Fields), 14)
 	// 字段显示名取 display_name.zh_cn（中文优先，英文兜底）。
@@ -220,6 +223,110 @@ func TestFingerprints(t *testing.T) {
 	}
 	if m.Compatibility == m3.Compatibility {
 		t.Fatal("兼容指纹应随关系端点变化")
+	}
+}
+
+// TestRealFixtureFingerprintDrift：真实形状（spec 列）的动态指标漂移——
+// metric_set 行的 spec.metrics 变化不改变兼容指纹，但改变完整指纹。
+// compatibilityFingerprint 的 spec.metrics 剔除分支仅真实形状触发，此处覆盖。
+func TestRealFixtureFingerprintDrift(t *testing.T) {
+	m, err := ParseQueryResponse("ymall-test", "aiops", realFixtureBytes(t), 1798473797)
+	if err != nil {
+		t.Fatalf("解析真实形状夹具: %v", err)
+	}
+	var envelope map[string]any
+	if err := json.Unmarshal(realFixtureBytes(t), &envelope); err != nil {
+		t.Fatalf("解析真实夹具: %v", err)
+	}
+	data, ok := envelope["data"].(map[string]any)
+	if !ok {
+		t.Fatal("真实夹具缺少 data 对象")
+	}
+	header, _ := data["header"].([]any)
+	col := map[string]int{}
+	for i, h := range header {
+		if name, ok := h.(string); ok {
+			col[name] = i
+		}
+	}
+	kindCol, specCol := col["kind"], col["spec"]
+	rows, _ := data["data"].([]any)
+	drifted := false
+	for _, raw := range rows {
+		row, ok := raw.([]any)
+		if !ok || kindCol >= len(row) || row[kindCol] != "metric_set" {
+			continue
+		}
+		spec, ok := row[specCol].(map[string]any)
+		if !ok {
+			continue
+		}
+		metrics, ok := spec["metrics"].([]any)
+		if !ok || len(metrics) == 0 {
+			continue
+		}
+		first, ok := metrics[0].(map[string]any)
+		if !ok {
+			continue
+		}
+		orig, _ := first["name"].(string)
+		if orig == "" || orig == "app:pod_status:drifted" {
+			t.Fatal("夹具调整使指纹用例失效")
+		}
+		first["name"] = "app:pod_status:drifted"
+		drifted = true
+	}
+	if !drifted {
+		t.Fatal("真实夹具缺少 metric_set 行或动态指标")
+	}
+	driftedRaw, err := json.Marshal(envelope)
+	if err != nil {
+		t.Fatalf("序列化漂移响应: %v", err)
+	}
+	m2, err := ParseQueryResponse("ymall-test", "aiops", driftedRaw, 1)
+	if err != nil {
+		t.Fatalf("解析漂移响应: %v", err)
+	}
+	if m.Compatibility != m2.Compatibility {
+		t.Fatal("兼容指纹应忽略 spec.metrics 动态指标变化")
+	}
+	if m.Fingerprint == m2.Fingerprint {
+		t.Fatal("完整指纹应随 spec.metrics 变化")
+	}
+}
+
+// TestElementLabelFallback：实体集显示名回退链 el["label"] → spec["label"] →
+// spec["display_name"]，字符串与双语对象统一归一，全部缺失时为空串。
+func TestElementLabelFallback(t *testing.T) {
+	cases := []struct {
+		name string
+		el   map[string]any
+		spec map[string]any
+		want string
+	}{
+		{"旧形状顶层label", map[string]any{"label": "应用"}, map[string]any{"label": "应用"}, "应用"},
+		{"真实形状spec.label字符串", map[string]any{}, map[string]any{"label": "告警", "display_name": nil}, "告警"},
+		{"spec.label双语对象中文优先", map[string]any{}, map[string]any{"label": map[string]any{"zh_cn": "实体", "en_us": "Entity"}}, "实体"},
+		{"spec.label双语对象英文兜底", map[string]any{}, map[string]any{"label": map[string]any{"en_us": "Entity"}}, "Entity"},
+		{"spec.label缺失退display_name", map[string]any{}, map[string]any{"display_name": "应用"}, "应用"},
+		{"全部缺失为空串", map[string]any{}, map[string]any{}, ""},
+	}
+	for _, tc := range cases {
+		if got := elementLabel(tc.el, tc.spec); got != tc.want {
+			t.Errorf("%s: elementLabel = %q, 期望 %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// TestHeaderNamesPositional：header 列名按位置对齐——非字符串项视为无名列
+// （保留位置、置空名），不压缩索引，后续列不整体错位；全部无名视为无 header。
+func TestHeaderNamesPositional(t *testing.T) {
+	testkit.Expect(t, headerNames([]any{"kind", nil, "name", 5}), []string{"kind", "", "name", ""})
+	if got := headerNames([]any{nil, 5}); got != nil {
+		t.Fatalf("全部无名应视为无 header: %v", got)
+	}
+	if headerNames("not-array") != nil {
+		t.Fatal("非数组 header 应视为无 header")
 	}
 }
 

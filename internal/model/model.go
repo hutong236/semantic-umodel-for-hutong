@@ -153,6 +153,9 @@ func rowEnvelopeElements(envelope map[string]any) []map[string]any {
 				if i >= len(header) {
 					break
 				}
+				if header[i] == "" {
+					continue // 无名列：保留位置但跳过命名
+				}
 				el[header[i]] = cell
 			}
 			out = append(out, el)
@@ -166,16 +169,23 @@ func rowEnvelopeElements(envelope map[string]any) []map[string]any {
 	return out
 }
 
+// headerNames 按位置对齐 header 列名：非字符串项视为无名列（保留位置、置空名），
+// 不压缩索引，避免压缩列表导致后续列名映射整体错位；全部无名时视为无 header。
 func headerNames(v any) []string {
 	arr, ok := v.([]any)
 	if !ok {
 		return nil
 	}
-	names := make([]string, 0, len(arr))
-	for _, raw := range arr {
+	names := make([]string, len(arr))
+	named := 0
+	for i, raw := range arr {
 		if name, ok := raw.(string); ok {
-			names = append(names, name)
+			names[i] = name
+			named++
 		}
+	}
+	if named == 0 {
+		return nil
 	}
 	return names
 }
@@ -193,9 +203,14 @@ func linkEndpoint(v any) string {
 	return ""
 }
 
-// elementLabel 取实体集显示名：旧形状顶层 label；真实形状 spec.display_name。
+// elementLabel 取实体集显示名：旧形状顶层 label；真实形状 spec.label（实测为
+// 字符串，display_name 为 null）或 spec.display_name。字符串与双语对象统一经
+// displayNameLabel 归一，旧形状（字符串 label）行为不变。
 func elementLabel(el, spec map[string]any) string {
-	if label, _ := el["label"].(string); label != "" {
+	if label := displayNameLabel(el["label"]); label != "" {
+		return label
+	}
+	if label := displayNameLabel(spec["label"]); label != "" {
 		return label
 	}
 	return displayNameLabel(spec["display_name"])
