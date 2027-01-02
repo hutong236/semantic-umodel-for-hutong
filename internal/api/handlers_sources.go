@@ -55,6 +55,9 @@ func (rt *Router) handleGetConnection(c *gin.Context) {
 	body, _, err := rt.svc.store.LatestConfig(c.Request.Context(), targetID, "connection", source, "", target.Revision)
 	if err != nil {
 		if err == storage.ErrNotFound {
+			// 未配置 404 同样携带 ETag：If-Match 基线是目标共享修订而非连接自身
+			// 版本，前端未配置时的首存依赖此头（BUG-9）。
+			setETag(c, target.Revision)
 			writeError(c, apiErrf(http.StatusNotFound, "NOT_FOUND", "来源尚未配置连接", nil))
 			return
 		}
@@ -66,6 +69,8 @@ func (rt *Router) handleGetConnection(c *gin.Context) {
 		failOrInternal(c, err)
 		return
 	}
+	// ETag=目标修订，与 selection/mapping GET（getConfigComponent）同口径（BUG-9）。
+	setETag(c, target.Revision)
 	c.JSON(http.StatusOK, dto)
 }
 
