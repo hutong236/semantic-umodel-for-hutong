@@ -47,10 +47,14 @@ const filters: CatalogFilter[] = [
   { key: 'model_category', label: '类别', kind: 'equal' },
 ]
 
-/** 实体类型列：映射配置保存过用保存值，否则用预填默认值（'*' 行）。 */
+/**
+ * 实体类型列三态（BUG-7 消歧），只按已保存映射计算（草稿仅触发提示，不参与取值）：
+ * 无任何已保存映射规则 → 「未映射」（配置缺口，右侧标签走 info 灰）；
+ * 有已保存映射 → 命中规则显示实体类型名；显式规则或默认行不转换 → 「不转换」（有意决策）。
+ */
 function entityTypeOf(row: Record<string, unknown>): string {
-  const mapping = draft.savedMapping ?? draft.mapping
-  if (!mapping) return '—'
+  const mapping = draft.savedMapping
+  if (!mapping || (mapping.entities?.length ?? 0) === 0) return '未映射'
   const modelId = deviceText(row, 'model_id')
   const entry = mapping.entities?.find((e) => e.record === modelId) ?? mapping.entities?.find((e) => e.record === '*')
   return entry?.entityType ? entry.entityType : '不转换'
@@ -272,6 +276,8 @@ onMounted(async () => {
     />
 
     <p class="hint">采集配置只选对象，不选字段。设备的全部字段都在原始层里，用哪些字段到映射配置里选。</p>
+
+    <p v-if="draft.mappingDirty" class="hint" data-testid="mapping-dirty-note">映射有未保存的修改，本列按已保存配置计算</p>
 
     <el-alert
       v-if="draft.selectionConflict && serverDiff"
