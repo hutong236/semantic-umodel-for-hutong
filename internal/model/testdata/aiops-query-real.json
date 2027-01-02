@@ -1,0 +1,971 @@
+{
+  "code": "200",
+  "message": "successful",
+  "success": true,
+  "data": {
+    "header": [
+      "kind",
+      "domain",
+      "name",
+      "version",
+      "spec"
+    ],
+    "data": [
+      [
+        "entity_set",
+        "aiops",
+        "aiops.alert",
+        "v1.0.0",
+        {
+          "id_generator": "id",
+          "name_fields": [
+            "display_name"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "display_name": {
+                "en_us": "id",
+                "zh_cn": "id"
+              }
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "display_name": {
+                "en_us": "display_name",
+                "zh_cn": "显示名称"
+              }
+            },
+            {
+              "name": "environment",
+              "type": "string",
+              "display_name": {
+                "en_us": "environment",
+                "zh_cn": "环境"
+              }
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "display_name": {
+                "en_us": "source",
+                "zh_cn": "来源"
+              }
+            },
+            {
+              "name": "observed_sources",
+              "type": "json_array",
+              "display_name": {
+                "en_us": "observed_sources",
+                "zh_cn": "观测来源"
+              }
+            },
+            {
+              "name": "source_event_id",
+              "type": "string",
+              "display_name": {
+                "en_us": "source_event_id",
+                "zh_cn": "事件 id"
+              }
+            },
+            {
+              "name": "rule_id",
+              "type": "string",
+              "display_name": {
+                "en_us": "rule_id",
+                "zh_cn": "规则 id"
+              }
+            },
+            {
+              "name": "severity",
+              "type": "string",
+              "display_name": {
+                "en_us": "severity",
+                "zh_cn": "级别"
+              }
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "display_name": {
+                "en_us": "status",
+                "zh_cn": "状态"
+              }
+            },
+            {
+              "name": "trigger_time",
+              "type": "time",
+              "display_name": {
+                "en_us": "trigger_time",
+                "zh_cn": "触发时间"
+              }
+            },
+            {
+              "name": "recover_time",
+              "type": "time",
+              "display_name": {
+                "en_us": "recover_time",
+                "zh_cn": "恢复时间"
+              }
+            },
+            {
+              "name": "tags",
+              "type": "json_object",
+              "display_name": {
+                "en_us": "tags",
+                "zh_cn": "标签"
+              }
+            },
+            {
+              "name": "evidence_url",
+              "type": "string",
+              "display_name": {
+                "en_us": "evidence_url",
+                "zh_cn": "证据地址"
+              }
+            },
+            {
+              "name": "correlation_status",
+              "type": "string",
+              "display_name": {
+                "en_us": "correlation_status",
+                "zh_cn": "服务关联方式"
+              }
+            }
+          ],
+          "label": "告警",
+          "primary_key_fields": [
+            "id"
+          ]
+        }
+      ],
+      [
+        "entity_set_link",
+        "aiops",
+        "aiops.alert_affects_service",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.alert"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.service"
+          },
+          "entity_link_type": "affects"
+        }
+      ],
+      [
+        "entity_set",
+        "aiops",
+        "aiops.application",
+        "v1.0.0",
+        {
+          "id_generator": "id",
+          "name_fields": [
+            "display_name"
+          ],
+          "first_observed_time_field": "__first_observed_time__",
+          "last_observed_time_field": "__last_observed_time__",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "display_name": {
+                "en_us": "id",
+                "zh_cn": "id"
+              }
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "display_name": {
+                "en_us": "display_name",
+                "zh_cn": "显示名称"
+              }
+            },
+            {
+              "name": "environment",
+              "type": "string",
+              "display_name": {
+                "en_us": "environment",
+                "zh_cn": "环境"
+              }
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "display_name": {
+                "en_us": "source",
+                "zh_cn": "来源"
+              }
+            },
+            {
+              "name": "observed_sources",
+              "type": "json_array",
+              "display_name": {
+                "en_us": "observed_sources",
+                "zh_cn": "观测来源"
+              }
+            },
+            {
+              "name": "cmdb_id",
+              "type": "string",
+              "display_name": {
+                "en_us": "cmdb_id",
+                "zh_cn": "CMDB 设备 id"
+              }
+            },
+            {
+              "name": "owner",
+              "type": "string",
+              "display_name": {
+                "en_us": "owner",
+                "zh_cn": "负责人"
+              }
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "display_name": {
+                "en_us": "status",
+                "zh_cn": "状态"
+              }
+            },
+            {
+              "name": "department",
+              "type": "string",
+              "display_name": {
+                "en_us": "department",
+                "zh_cn": "部门"
+              }
+            },
+            {
+              "name": "version",
+              "type": "string",
+              "display_name": {
+                "en_us": "version",
+                "zh_cn": "版本"
+              }
+            },
+            {
+              "name": "app_code",
+              "type": "string",
+              "display_name": {
+                "en_us": "app_code",
+                "zh_cn": "应用编码"
+              }
+            }
+          ],
+          "label": "应用",
+          "primary_key_fields": [
+            "id"
+          ]
+        }
+      ],
+      [
+        "entity_set_link",
+        "aiops",
+        "aiops.application_contains_service",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.application"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.service"
+          },
+          "entity_link_type": "contains"
+        }
+      ],
+      [
+        "entity_set_link",
+        "aiops",
+        "aiops.application_runs_on_resource",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.application"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.resource"
+          },
+          "entity_link_type": "runs_on"
+        }
+      ],
+      [
+        "data_link",
+        "aiops",
+        "aiops.data_link.log_service_vm",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "log_set",
+            "name": "aiops.log.service"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "external_storage",
+            "name": "aiops.external_storage.victoriametrics"
+          },
+          "link_type": "data"
+        }
+      ],
+      [
+        "entity_set",
+        "aiops",
+        "aiops.dataset",
+        "v1.0.0",
+        {
+          "id_generator": "id",
+          "name_fields": [
+            "display_name"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "display_name": {
+                "en_us": "id",
+                "zh_cn": "id"
+              }
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "display_name": {
+                "en_us": "display_name",
+                "zh_cn": "显示名称"
+              }
+            },
+            {
+              "name": "environment",
+              "type": "string",
+              "display_name": {
+                "en_us": "environment",
+                "zh_cn": "环境"
+              }
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "display_name": {
+                "en_us": "source",
+                "zh_cn": "来源"
+              }
+            },
+            {
+              "name": "observed_sources",
+              "type": "json_array",
+              "display_name": {
+                "en_us": "observed_sources",
+                "zh_cn": "观测来源"
+              }
+            },
+            {
+              "name": "dataset_kind",
+              "type": "string",
+              "display_name": {
+                "en_us": "dataset_kind",
+                "zh_cn": "数据集种类"
+              }
+            },
+            {
+              "name": "model_name",
+              "type": "string",
+              "display_name": {
+                "en_us": "model_name",
+                "zh_cn": "观测数据集"
+              }
+            },
+            {
+              "name": "endpoint",
+              "type": "string",
+              "display_name": {
+                "en_us": "endpoint",
+                "zh_cn": "端点"
+              }
+            },
+            {
+              "name": "fields",
+              "type": "json_object",
+              "display_name": {
+                "en_us": "fields",
+                "zh_cn": "字段"
+              }
+            },
+            {
+              "name": "metric_names",
+              "type": "json_array",
+              "display_name": {
+                "en_us": "metric_names",
+                "zh_cn": "指标名"
+              }
+            }
+          ],
+          "label": "数据集",
+          "primary_key_fields": [
+            "id"
+          ]
+        }
+      ],
+      [
+        "event_set",
+        "aiops",
+        "aiops.event.alert",
+        "v1.0.0",
+        {
+          "fields": [
+            {
+              "name": "timestamp",
+              "type": "time"
+            },
+            {
+              "name": "rule_id",
+              "type": "string"
+            }
+          ],
+          "time_field": "timestamp"
+        }
+      ],
+      [
+        "external_storage",
+        "aiops",
+        "aiops.external_storage.victoriametrics",
+        "v1.0.0",
+        {
+          "storage_type": "victoriametrics",
+          "endpoint": "http://vminsert.prod"
+        }
+      ],
+      [
+        "log_set",
+        "aiops",
+        "aiops.log.service",
+        "v1.0.0",
+        {
+          "time_field": "timestamp",
+          "tag_fields": [
+            "service_name",
+            "environment",
+            "level"
+          ],
+          "fields": [
+            {
+              "name": "timestamp",
+              "type": "time",
+              "label": "时间"
+            },
+            {
+              "name": "service_name",
+              "type": "string",
+              "label": "service_name"
+            },
+            {
+              "name": "environment",
+              "type": "string",
+              "label": "环境"
+            },
+            {
+              "name": "level",
+              "type": "string",
+              "label": "级别"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "label": "消息"
+            },
+            {
+              "name": "trace_id",
+              "type": "string",
+              "label": "Trace id"
+            }
+          ]
+        }
+      ],
+      [
+        "metric_set",
+        "aiops",
+        "aiops.metric.service",
+        "v1.0.0",
+        {
+          "query_type": "prom",
+          "needs_processing": false,
+          "labels": {
+            "keys": [
+              {
+                "name": "service_name",
+                "type": "string",
+                "dynamic": true
+              }
+            ]
+          },
+          "metrics": [
+            {
+              "name": "app:container_cpu_limit:cores",
+              "type": "gauge",
+              "query_mode": "range",
+              "golden_metric": false,
+              "generator": "app:container_cpu_limit:cores{service_name=\"$service_name\",app_id=\"mall\",env=\"prod\",namespace=\"shopping\"}"
+            },
+            {
+              "name": "app:pod_status:ready",
+              "type": "gauge",
+              "query_mode": "range",
+              "golden_metric": false,
+              "generator": "app:pod_status:ready{service_name=\"$service_name\",app_id=\"mall\",env=\"prod\",namespace=\"shopping\"}"
+            }
+          ]
+        }
+      ],
+      [
+        "entity_set",
+        "aiops",
+        "aiops.resource",
+        "v1.0.0",
+        {
+          "id_generator": "id",
+          "name_fields": [
+            "display_name"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "display_name": {
+                "en_us": "id",
+                "zh_cn": "id"
+              }
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "display_name": {
+                "en_us": "display_name",
+                "zh_cn": "显示名称"
+              }
+            },
+            {
+              "name": "environment",
+              "type": "string",
+              "display_name": {
+                "en_us": "environment",
+                "zh_cn": "环境"
+              }
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "display_name": {
+                "en_us": "source",
+                "zh_cn": "来源"
+              }
+            },
+            {
+              "name": "observed_sources",
+              "type": "json_array",
+              "display_name": {
+                "en_us": "observed_sources",
+                "zh_cn": "观测来源"
+              }
+            },
+            {
+              "name": "cmdb_id",
+              "type": "string",
+              "display_name": {
+                "en_us": "cmdb_id",
+                "zh_cn": "CMDB 设备 id"
+              }
+            },
+            {
+              "name": "resource_type",
+              "type": "string",
+              "display_name": {
+                "en_us": "resource_type",
+                "zh_cn": "资源类型"
+              }
+            },
+            {
+              "name": "owner",
+              "type": "string",
+              "display_name": {
+                "en_us": "owner",
+                "zh_cn": "负责人"
+              }
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "display_name": {
+                "en_us": "status",
+                "zh_cn": "状态"
+              }
+            },
+            {
+              "name": "ip_address",
+              "type": "string",
+              "display_name": {
+                "en_us": "ip_address",
+                "zh_cn": "IP 地址"
+              }
+            },
+            {
+              "name": "hostname",
+              "type": "string",
+              "display_name": {
+                "en_us": "hostname",
+                "zh_cn": "主机名"
+              }
+            },
+            {
+              "name": "department",
+              "type": "string",
+              "display_name": {
+                "en_us": "department",
+                "zh_cn": "部门"
+              }
+            },
+            {
+              "name": "version",
+              "type": "string",
+              "display_name": {
+                "en_us": "version",
+                "zh_cn": "版本"
+              }
+            }
+          ],
+          "label": "资源",
+          "primary_key_fields": [
+            "id"
+          ]
+        }
+      ],
+      [
+        "entity_set_link",
+        "aiops",
+        "aiops.resource_belongs_to_application",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.resource"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.application"
+          },
+          "entity_link_type": "belongs_to"
+        }
+      ],
+      [
+        "entity_set_link",
+        "aiops",
+        "aiops.resource_runs_on_resource",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.resource"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.resource"
+          },
+          "entity_link_type": "runs_on"
+        }
+      ],
+      [
+        "entity_set",
+        "aiops",
+        "aiops.service",
+        "v1.0.0",
+        {
+          "id_generator": "id",
+          "name_fields": [
+            "display_name"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "display_name": {
+                "en_us": "id",
+                "zh_cn": "id"
+              }
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "display_name": {
+                "en_us": "display_name",
+                "zh_cn": "显示名称"
+              }
+            },
+            {
+              "name": "environment",
+              "type": "string",
+              "display_name": {
+                "en_us": "environment",
+                "zh_cn": "环境"
+              }
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "display_name": {
+                "en_us": "source",
+                "zh_cn": "来源"
+              }
+            },
+            {
+              "name": "observed_sources",
+              "type": "json_array",
+              "display_name": {
+                "en_us": "observed_sources",
+                "zh_cn": "观测来源"
+              }
+            },
+            {
+              "name": "service_key",
+              "type": "string",
+              "display_name": {
+                "en_us": "service_key",
+                "zh_cn": "服务名"
+              }
+            },
+            {
+              "name": "cmdb_id",
+              "type": "string",
+              "display_name": {
+                "en_us": "cmdb_id",
+                "zh_cn": "CMDB 设备 id"
+              }
+            },
+            {
+              "name": "owner",
+              "type": "string",
+              "display_name": {
+                "en_us": "owner",
+                "zh_cn": "负责人"
+              }
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "display_name": {
+                "en_us": "status",
+                "zh_cn": "状态"
+              }
+            },
+            {
+              "name": "department",
+              "type": "string",
+              "display_name": {
+                "en_us": "department",
+                "zh_cn": "部门"
+              }
+            },
+            {
+              "name": "version",
+              "type": "string",
+              "display_name": {
+                "en_us": "version",
+                "zh_cn": "版本"
+              }
+            },
+            {
+              "name": "identity_status",
+              "type": "string",
+              "display_name": {
+                "en_us": "identity_status",
+                "zh_cn": "身份状态"
+              }
+            },
+            {
+              "name": "service_name_log",
+              "type": "string",
+              "display_name": {
+                "en_us": "service_name_log",
+                "zh_cn": "日志里的服务名"
+              }
+            },
+            {
+              "name": "service_name_metric",
+              "type": "string",
+              "display_name": {
+                "en_us": "service_name_metric",
+                "zh_cn": "指标里的服务名"
+              }
+            },
+            {
+              "name": "service_name_trace",
+              "type": "string",
+              "display_name": {
+                "en_us": "service_name_trace",
+                "zh_cn": "Trace 里的服务名"
+              }
+            },
+            {
+              "name": "service_name_alert",
+              "type": "string",
+              "display_name": {
+                "en_us": "service_name_alert",
+                "zh_cn": "告警里的服务名"
+              }
+            }
+          ],
+          "label": "服务",
+          "primary_key_fields": [
+            "id"
+          ]
+        }
+      ],
+      [
+        "entity_set_link",
+        "aiops",
+        "aiops.service_calls_service",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.service"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.service"
+          },
+          "entity_link_type": "calls"
+        }
+      ],
+      [
+        "entity_set_link",
+        "aiops",
+        "aiops.service_depends_on_service",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.service"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.service"
+          },
+          "entity_link_type": "depends_on"
+        }
+      ],
+      [
+        "entity_set_link",
+        "aiops",
+        "aiops.service_has_dataset_dataset",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.service"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.dataset"
+          },
+          "entity_link_type": "has_dataset"
+        }
+      ],
+      [
+        "entity_set_link",
+        "aiops",
+        "aiops.service_runs_on_resource",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.service"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "entity_set",
+            "name": "aiops.resource"
+          },
+          "entity_link_type": "runs_on"
+        }
+      ],
+      [
+        "storage_link",
+        "aiops",
+        "aiops.storage_link.log_service_vm",
+        "v1.0.0",
+        {
+          "src": {
+            "domain": "aiops",
+            "kind": "log_set",
+            "name": "aiops.log.service"
+          },
+          "dest": {
+            "domain": "aiops",
+            "kind": "external_storage",
+            "name": "aiops.external_storage.victoriametrics"
+          },
+          "link_type": "storage"
+        }
+      ],
+      [
+        "trace_set",
+        "aiops",
+        "aiops.trace.service",
+        "v1.0.0",
+        {
+          "fields": [
+            {
+              "name": "trace_id",
+              "type": "string"
+            },
+            {
+              "name": "service_name",
+              "type": "string"
+            }
+          ],
+          "time_field": "timestamp"
+        }
+      ],
+      [
+        "victoriametrics",
+        "aiops",
+        "aiops.victoriametrics.prod",
+        "v1.0.0",
+        {
+          "query_type": "prom",
+          "needs_processing": false
+        }
+      ]
+    ],
+    "responseStatus": {
+      "elapsed": "1ms"
+    }
+  }
+}

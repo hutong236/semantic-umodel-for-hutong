@@ -22,9 +22,21 @@ import (
 // 避免测试内 import 环）。
 func fixtureBytes(t *testing.T) []byte {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("testdata", "aiops-query.json"))
+	return fixtureFile(t, "aiops-query.json")
+}
+
+// realFixtureBytes 是真实查询响应形状夹具（BUG-6 ymall-test 实测形状：
+// data.data 行式数组 + header 五列，5 entity_set + 9 entity_set_link + 8 其他 kind 行）。
+func realFixtureBytes(t *testing.T) []byte {
+	t.Helper()
+	return fixtureFile(t, "aiops-query-real.json")
+}
+
+func fixtureFile(t *testing.T, name string) []byte {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("testdata", name))
 	if err != nil {
-		t.Fatalf("读取 aiops 模型夹具: %v", err)
+		t.Fatalf("读取 aiops 模型夹具 %s: %v", name, err)
 	}
 	return raw
 }
@@ -57,6 +69,105 @@ func TestParseAiopsQueryResponse(t *testing.T) {
 			t.Fatalf("关系元素缺少端点: %+v", r)
 		}
 	}
+}
+
+// TestParseAiopsRealQueryResponse：真实查询响应形状（BUG-6 ymall-test 实测）——
+// data.data 行式数组按 header 列名定位，entity_set_link 语义与映射关系规则、
+// C-01 派生规则（application contains service）同口径；其他 kind 不入模型元素。
+func TestParseAiopsRealQueryResponse(t *testing.T) {
+	raw := realFixtureBytes(t)
+	m, err := ParseQueryResponse("ymall-test", "aiops", raw, 1798473797)
+	if err != nil {
+		t.Fatalf("解析真实形状夹具: %v", err)
+	}
+	// 5 entity_set + 9 entity_set_link；其余 8 行其他 kind 不入元素。
+	testkit.Expect(t, len(m.EntitySets), 5)
+	testkit.Expect(t, len(m.Relations), 9)
+
+	// 实体集：Name 取行内全名，Kind 维持 shortName 语义。
+	app, ok := m.EntitySetByName("aiops.application")
+	if !ok {
+		t.Fatal("缺少 aiops.application")
+	}
+	testkit.Expect(t, app.Kind, "application")
+	alert, ok := m.EntitySetByName("aiops.alert")
+	if !ok {
+		t.Fatal("缺少 aiops.alert")
+	}
+	// alert：公共 5 + 特有 9 = 14 个字段（真实样本 spec.fields 共 14 个）。
+	testkit.Expect(t, len(alert.Fields), 14)
+	// 字段显示名取 display_name.zh_cn（中文优先，英文兜底）。
+	for _, f := range app.Fields {
+		if f.Name != "environment" {
+			continue
+		}
+		testkit.Expect(t, f.Type, "string")
+		testkit.Expect(t, f.Label, "环境")
+	}
+	if !FieldsInclude(app, "app_code") {
+		t.Fatal("aiops.application 应声明 app_code")
+	}
+
+	// 关系：Type 取 entity_link_type 短类型，Src/Dst 取端点全名——与默认关系
+	// 映射规则（config defaults From/Type "contains"）、validate.RelationsOf 按
+	// 短类型校验、convert.isLegalPair 按全名比较端点同口径；C-01 派生规则
+	// （application contains service）据此可匹配。
+	contains := m.RelationsOf("contains")
+	testkit.Expect(t, len(contains), 1)
+	testkit.Expect(t, contains[0].Name, "aiops.application_contains_service")
+	testkit.Expect(t, contains[0].Src, "aiops.application")
+	testkit.Expect(t, contains[0].Dst, "aiops.service")
+	affects := m.RelationsOf("affects")
+	testkit.Expect(t, len(affects), 1)
+	testkit.Expect(t, affects[0].Src, "aiops.alert")
+	testkit.Expect(t, affects[0].Dst, "aiops.service")
+
+	// 其他 kind（event_set/log_set/metric_set/trace_set/storage_link/data_link/
+	// external_storage/victoriametrics）不进实体集与关系元素。
+	for _, name := range []string{
+		"aiops.event.alert", "aiops.log.service", "aiops.metric.service",
+		"aiops.trace.service", "aiops.victoriametrics.prod",
+		"aiops.storage_link.log_service_vm", "aiops.data_link.log_service_vm",
+		"aiops.external_storage.victoriametrics",
+	} {
+		if _, ok := m.EntitySetByName(name); ok {
+			t.Fatalf("其他 kind %s 不应入实体集", name)
+		}
+		for _, r := range m.Relations {
+			if r.Name == name {
+				t.Fatalf("其他 kind %s 不应入关系元素", name)
+			}
+		}
+	}
+
+	// 完整响应 envelope 保留在 Document（含信封与全部 22 行原始数据）。
+	testkit.Expect(t, m.Document["code"], "200")
+	data, _ := m.Document["data"].(map[string]any)
+	rows, _ := data["data"].([]any)
+	testkit.Expect(t, len(rows), 22)
+}
+
+// TestQueryURLEscapesWorkspace：工作空间按 URL 路径段编码，含空格也能正确请求。
+func TestQueryURLEscapesWorkspace(t *testing.T) {
+	testkit.Expect(t, queryURL(domain.Target{Endpoint: "http://umodel.test", Workspace: "ymall AIOPS"}),
+		"http://umodel.test/api/v1/query/ymall%20AIOPS/execute")
+}
+
+// Reader 在线读取含空格的工作空间：请求路径按编码后的形式到达查询端点。
+func TestReaderWorkspacePathEscaped(t *testing.T) {
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.EscapedPath()
+		_, _ = w.Write(fixtureBytes(t))
+	}))
+	defer srv.Close()
+	r := newModelStore(t)
+	tg := target(srv.URL)
+	tg.Workspace = "ymall AIOPS"
+	if _, cached, err := r.Read(context.Background(), "t1", tg); err != nil || cached {
+		t.Fatalf("含空格工作空间读取失败: cached=%v err=%v", cached, err)
+	}
+	testkit.Expect(t, gotPath, "/api/v1/query/ymall%20AIOPS/execute")
 }
 
 // 兼容指纹剔除动态指标列表与版本漂移：metrics 变化不改变兼容指纹，但改变完整指纹。

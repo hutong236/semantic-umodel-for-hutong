@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"time"
 
 	"github.com/hutong236/semantic-umodel-for-hutong/internal/domain"
@@ -89,6 +90,8 @@ func (r *Reader) saveSnapshot(ctx context.Context, targetID string, m domain.Mod
 	})
 }
 
+// queryURL 构造查询端点地址：工作空间按 URL 路径段编码（含空格等字符的
+// 工作空间也能正确请求）。
 func queryURL(target domain.Target) string {
-	return target.Endpoint + "/api/v1/query/" + target.Workspace + "/execute"
+	return target.Endpoint + "/api/v1/query/" + url.PathEscape(target.Workspace) + "/execute"
 }
