@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { useSourceDraftStore } from '@/stores/sourceDraft'
 import { errorResponse, jsonResponse, stubFetch } from './helpers'
-import { m2Routes, mountSourcePage, resetM2Interactions } from './m2helpers'
+import { m2Routes, mappingBody, mountSourcePage, resetM2Interactions } from './m2helpers'
 
 describe('采集配置页', () => {
   let stub: ReturnType<typeof stubFetch>
@@ -83,5 +83,68 @@ describe('采集配置页', () => {
     const alert = wrapper.find('[data-testid="records-truncated"]')
     expect(alert.exists()).toBe(true)
     expect(alert.text()).toContain('数据超过读取上限，仅显示部分数据')
+  })
+
+  it('实体类型列三态：无任何已保存映射规则时全列显示「未映射」，不再显示「不转换」', async () => {
+    // 后端对未保存过的映射回 200 {}（getConfigComponent），savedMapping 无实体条目 → 配置缺口。
+    stub = stubFetch([
+      { method: 'GET', url: '/sources/cmdb/mapping', status: 200, body: {}, etag: '"12"' },
+      ...m2Routes(),
+    ])
+    const { wrapper } = await mountSourcePage((await import('@/views/CollectView.vue')).default, '/sources/cmdb/collect')
+    await flushPromises()
+    const table = wrapper.find('[data-testid="catalog-table"]')
+    expect(table.text()).toContain('未映射')
+    expect(table.text()).not.toContain('不转换')
+    // 草稿与已保存一致（均为空映射）：不显示未保存提示。
+    expect(wrapper.find('[data-testid="mapping-dirty-note"]').exists()).toBe(false)
+  })
+
+  it('实体类型列三态：有已保存映射时按保存值计算——命中显示类型名、显式不转换显示「不转换」', async () => {
+    // 模型 22 显式映射 application；模型 19 显式不转换（空类型）；无默认行。
+    const explicitNoConvert = {
+      ...mappingBody,
+      entities: [
+        { record: '22', entityType: 'application' },
+        { record: '19', entityType: '' },
+      ],
+    }
+    stub = stubFetch([
+      { method: 'GET', url: '/sources/cmdb/mapping', status: 200, body: explicitNoConvert, etag: '"12"' },
+      ...m2Routes(),
+    ])
+    const { wrapper } = await mountSourcePage((await import('@/views/CollectView.vue')).default, '/sources/cmdb/collect')
+    await flushPromises()
+    const table = wrapper.find('[data-testid="catalog-table"]')
+    // 设备 54（模型 22）→ application；设备 59（模型 19）→ 有意不转换。
+    expect(table.text()).toContain('application')
+    expect(table.text()).toContain('不转换')
+    // 已保存映射无草稿修改：不显示提示。
+    expect(wrapper.find('[data-testid="mapping-dirty-note"]').exists()).toBe(false)
+  })
+
+  it('映射草稿有未保存修改时显示提示，实体类型列仍按已保存配置计算', async () => {
+    stub = stubFetch(m2Routes())
+    const { wrapper } = await mountSourcePage((await import('@/views/CollectView.vue')).default, '/sources/cmdb/collect')
+    const draft = useSourceDraftStore()
+    expect(wrapper.find('[data-testid="mapping-dirty-note"]').exists()).toBe(false)
+    // 草稿把默认实体类型改为 service（未保存）。
+    draft.mapping = JSON.parse(
+      JSON.stringify({
+        ...mappingBody,
+        entities: [
+          { record: '22', entityType: 'application' },
+          { record: '*', entityType: 'service' },
+        ],
+      }),
+    )
+    await flushPromises()
+    const note = wrapper.find('[data-testid="mapping-dirty-note"]')
+    expect(note.exists()).toBe(true)
+    expect(note.text()).toContain('映射有未保存的修改，本列按已保存配置计算')
+    // 列按已保存配置（默认行 resource）计算，不取草稿值 service。
+    const table = wrapper.find('[data-testid="catalog-table"]')
+    expect(table.text()).toContain('resource')
+    expect(table.text()).not.toContain('service')
   })
 })
