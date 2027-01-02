@@ -179,6 +179,22 @@ export const useSourceDraftStore = defineStore('sourceDraft', {
         this.connection = null
         this.connectionETag = ''
         this.connectionConfigured = false
+        // 未配置 404 的错误响应 ETag 进不了 getWithETag 的返回路径（client.ts 对 !ok 直接抛错），
+        // 回退 If-Match 的 targetRevision 又只在 bootstrap 刷新——settings/schedule 保存推进
+        // 共享修订后即陈旧，保存与 412 重试都会用旧值必 412（BUG-9）。
+        // 失败路径顺带重读目标修订，保证成功（ETag 响应头）/失败（targetRevision）都有现行修订来源。
+        await this.refreshTargetRevision()
+      }
+    },
+
+    /** 重读活动目标修订：连接未配置时保存 If-Match 的回退来源（DiscoverView `connectionETag || targetRevision`）。 */
+    async refreshTargetRevision(): Promise<void> {
+      try {
+        const { data } = await getWithETag<{ items: TargetDTO[] }>('/targets', { limit: 100 })
+        const active = data.items.find((t) => t.active)
+        if (active && active.id === this.targetId) this.targetRevision = active.revision
+      } catch {
+        // 重读失败保留旧值：保存 412 后重读连接会再次进入本路径。
       }
     },
 
